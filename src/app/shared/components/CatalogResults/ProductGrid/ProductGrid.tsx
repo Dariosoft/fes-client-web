@@ -1,5 +1,5 @@
-import type { Publication } from '../../../shared/api/catalog/types';
-import type { CatalogLocation } from '../../../shared/lib/catalog-location/catalog-location';
+import type { Publication } from '../../../api/catalog/types';
+import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { ProductCard } from '../ProductCard/ProductCard';
 
 type ProductGridProps = {

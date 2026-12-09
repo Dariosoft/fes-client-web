@@ -1,11 +1,11 @@
 import { ImageOff } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
-import type { Publication } from '../../../shared/api/catalog/types';
-import { ProductImageCarousel } from '../../../shared/components/ProductImageCarousel/ProductImageCarousel';
-import type { CatalogLocation } from '../../../shared/lib/catalog-location/catalog-location';
-import { formatPrice } from '../../../shared/lib/format-price/format-price';
-import { STOREFRONT_COPY } from '../constants';
+import type { Publication } from '../../../api/catalog/types';
+import { ProductImageCarousel } from '../../ProductImageCarousel/ProductImageCarousel';
+import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
+import { formatPrice } from '../../../lib/format-price/format-price';
+import { CATALOG_RESULTS_COPY } from '../constants';
 
 type ProductCardProps = {
   product: Publication;
@@ -76,7 +76,7 @@ export function ProductCard({ product, from }: ProductCardProps) {
         ) : (
           <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-xl bg-muted text-muted-foreground">
             <ImageOff aria-hidden="true" className="size-10" />
-            <span className="sr-only">{STOREFRONT_COPY.missingImage}</span>
+            <span className="sr-only">{CATALOG_RESULTS_COPY.missingImage}</span>
           </div>
         )}
       </div>

@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { CATALOG_PAGE_SIZE_OPTIONS } from '../../../shared/config/catalog-search';
-import { STOREFRONT_COPY } from '../constants';
+import { CATALOG_PAGE_SIZE_OPTIONS } from '../../../config/catalog-search';
+import { CATALOG_RESULTS_COPY } from '../constants';
 
 type ProductPageSizeProps = {
   size: number;
@@ -101,7 +101,7 @@ export function ProductPageSize({ size, onSelectSize }: ProductPageSizeProps) {
   return (
     <div className="flex flex-col items-start gap-1">
       <span id={`${listboxId}-label`} className="font-display text-xs font-medium text-muted-foreground">
-        {STOREFRONT_COPY.pageSize}
+        {CATALOG_RESULTS_COPY.pageSize}
       </span>
 
       <div ref={containerRef} className="relative">

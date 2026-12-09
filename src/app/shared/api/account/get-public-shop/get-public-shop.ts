@@ -32,7 +32,7 @@ export async function getPublicShop(input: GetPublicShopInput): Promise<PublicSh
     signal: input.signal,
   });
 
-  if (response.status === 404) {
+  if (response.status === 404 || response.status === 400) {
     return null;
   }
 

@@ -2,8 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import type { Publication } from '../../../shared/api/catalog/types';
-import type { CatalogLocation } from '../../../shared/lib/catalog-location/catalog-location';
+import type { Publication } from '../../../api/catalog/types';
+import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { ProductGrid } from './ProductGrid';
 
 const catalogFrom: CatalogLocation = { name: 'silla', page: 3, size: 12 };

@@ -11,6 +11,7 @@ function LocationProbe() {
     <>
       <p data-testid="location">{`${location.pathname}${location.search}`}</p>
       <Link to="/?name=mesa&page=1">Ir a mesas</Link>
+      <Link to="/shop/otra-tienda">Otra tienda</Link>
     </>
   );
 }
@@ -26,6 +27,10 @@ function renderSearch(initialEntry = '/') {
 
 function currentLocation(): string {
   return screen.getByTestId('location').textContent ?? '';
+}
+
+function shopCheckbox() {
+  return screen.getByRole('checkbox', { name: 'Buscar solo dentro de esta tienda' });
 }
 
 describe('ProductSearch', () => {
@@ -46,7 +51,7 @@ describe('ProductSearch', () => {
 
     await user.type(searchbox, 'mesa ratona{Enter}');
 
-    expect(currentLocation()).toBe('/?page=1&name=mesa+ratona');
+    expect(currentLocation()).toBe('/?name=mesa+ratona&page=1');
   });
 
   it('applies the term with the magnifier button', async () => {
@@ -58,7 +63,7 @@ describe('ProductSearch', () => {
     await user.type(searchbox, 'lampara');
     await user.click(screen.getByRole('button', { name: 'Buscar' }));
 
-    expect(currentLocation()).toBe('/?page=1&name=lampara');
+    expect(currentLocation()).toBe('/?name=lampara&page=1');
   });
 
   it('limits the applied term to 100 characters', async () => {
@@ -72,7 +77,7 @@ describe('ProductSearch', () => {
     fireEvent.change(searchbox, { target: { value: 'a'.repeat(150) } });
     await user.keyboard('{Enter}');
 
-    expect(currentLocation()).toBe(`/?page=1&name=${'a'.repeat(100)}`);
+    expect(currentLocation()).toBe(`/?name=${'a'.repeat(100)}&page=1`);
   });
 
   it('omits the name when the term is empty or whitespace', async () => {
@@ -114,6 +119,66 @@ describe('ProductSearch', () => {
     await user.type(screen.getByRole('searchbox', { name: 'Buscar productos por nombre' }), 'mesa');
     await user.click(screen.getByRole('button', { name: 'Buscar' }));
 
-    expect(currentLocation()).toBe('/?page=1&name=mesa&size=48');
+    expect(currentLocation()).toBe('/?name=mesa&page=1&size=48');
+  });
+
+  it('does not show the search-within-shop option outside a shop page', () => {
+    renderSearch('/publication/product-1');
+
+    expect(
+      screen.queryByRole('checkbox', { name: 'Buscar solo dentro de esta tienda' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the search-within-shop option checked by default on a shop page', () => {
+    renderSearch('/shop/seller-1');
+
+    expect(shopCheckbox()).toBeChecked();
+  });
+
+  it('keeps the search inside the shop when the option stays checked', async () => {
+    const user = userEvent.setup();
+    renderSearch('/shop/seller-1');
+    const searchbox = screen.getByRole('searchbox', { name: 'Buscar productos por nombre' });
+
+    await user.type(searchbox, 'mesa{Enter}');
+
+    expect(currentLocation()).toBe('/shop/seller-1?name=mesa&page=1');
+  });
+
+  it('searches the whole catalog when the option is unchecked', async () => {
+    const user = userEvent.setup();
+    renderSearch('/shop/seller-1?page=2&size=48');
+
+    await user.click(shopCheckbox());
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar productos por nombre' }), 'mesa');
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+
+    expect(currentLocation()).toBe('/?name=mesa&page=1&size=48');
+  });
+
+  it('keeps the shop scope with an empty term', async () => {
+    const user = userEvent.setup();
+    renderSearch('/shop/seller-1?name=viejo');
+    const searchbox = screen.getByRole('searchbox', { name: 'Buscar productos por nombre' });
+
+    await user.clear(searchbox);
+    await user.type(searchbox, '   ');
+    await user.keyboard('{Enter}');
+
+    expect(currentLocation()).toBe('/shop/seller-1?page=1');
+  });
+
+  it('checks the option again when the visitor moves to another shop', async () => {
+    const user = userEvent.setup();
+    renderSearch('/shop/seller-1');
+
+    await user.click(shopCheckbox());
+    expect(shopCheckbox()).not.toBeChecked();
+
+    await user.click(screen.getByRole('link', { name: 'Otra tienda' }));
+
+    expect(currentLocation()).toBe('/shop/otra-tienda');
+    expect(shopCheckbox()).toBeChecked();
   });
 });

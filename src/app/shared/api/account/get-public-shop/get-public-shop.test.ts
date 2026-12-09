@@ -51,6 +51,12 @@ describe('getPublicShop', () => {
     await expect(getPublicShop({ sellerAccountId: 'seller-1' })).resolves.toBeNull();
   });
 
+  it('returns null when the seller identifier is invalid', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({}, 400));
+
+    await expect(getPublicShop({ sellerAccountId: 'invalid id' })).resolves.toBeNull();
+  });
+
   it('rejects a failed request with the HTTP status', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({}, 500));
 

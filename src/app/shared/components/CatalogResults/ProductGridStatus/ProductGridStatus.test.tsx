@@ -3,6 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ProductGridStatus } from './ProductGridStatus';
 
+const emptyCatalog = {
+  title: 'Todavía no hay productos publicados.',
+  hint: 'Volvé pronto: la tienda está preparando su surtido.',
+};
+
 describe('ProductGridStatus', () => {
   it('announces the loading state and reserves 24 cards of space', () => {
     const { container } = render(<ProductGridStatus status="loading" />);
@@ -16,7 +21,7 @@ describe('ProductGridStatus', () => {
   });
 
   it('explains that the active search has no matches', () => {
-    render(<ProductGridStatus status="empty" searchTerm="zapatilla" />);
+    render(<ProductGridStatus status="empty" searchTerm="zapatilla" emptyCatalog={emptyCatalog} />);
 
     expect(
       screen.getByText('No encontramos productos para “zapatilla”.'),
@@ -26,7 +31,7 @@ describe('ProductGridStatus', () => {
   });
 
   it('explains that the catalog has no published products yet', () => {
-    render(<ProductGridStatus status="empty" searchTerm="" />);
+    render(<ProductGridStatus status="empty" searchTerm="" emptyCatalog={emptyCatalog} />);
 
     expect(screen.getByText('Todavía no hay productos publicados.')).toBeInTheDocument();
     expect(

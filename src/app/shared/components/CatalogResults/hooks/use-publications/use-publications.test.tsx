@@ -1,10 +1,10 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getPublications } from '../../../../shared/api/catalog/get-publications/get-publications';
-import type { PublicationsResponse } from '../../../../shared/api/catalog/types';
+import { getPublications } from '../../../../api/catalog/get-publications/get-publications';
+import type { PublicationsResponse } from '../../../../api/catalog/types';
 import { usePublications } from './use-publications';
 
-vi.mock('../../../../shared/api/catalog/get-publications/get-publications');
+vi.mock('../../../../api/catalog/get-publications/get-publications');
 
 const getPublicationsMock = vi.mocked(getPublications);
 
@@ -44,12 +44,30 @@ describe('usePublications', () => {
   it('starts loading and resolves the first page', async () => {
     getPublicationsMock.mockResolvedValue(catalogPage(1));
 
-    const { result } = renderHook(() => usePublications('', 1, 24));
+    const { result } = renderHook(() => usePublications({ name: '', page: 1, size: 24 }));
 
     expect(result.current.state.status).toBe('loading');
     await waitFor(() => expect(result.current.state.status).toBe('success'));
     expect(result.current.state.data?.page).toBe(1);
     expect(getPublicationsMock).toHaveBeenCalledWith({
+      sellerAccountId: undefined,
+      name: '',
+      page: 1,
+      size: 24,
+      signal: expect.any(AbortSignal) as AbortSignal,
+    });
+  });
+
+  it('forwards the seller account id when searching inside a shop', async () => {
+    getPublicationsMock.mockResolvedValue(catalogPage(1));
+
+    const { result } = renderHook(() =>
+      usePublications({ sellerAccountId: 'seller-1', name: '', page: 1, size: 24 }),
+    );
+
+    await waitFor(() => expect(result.current.state.status).toBe('success'));
+    expect(getPublicationsMock).toHaveBeenCalledWith({
+      sellerAccountId: 'seller-1',
       name: '',
       page: 1,
       size: 24,
@@ -60,7 +78,7 @@ describe('usePublications', () => {
   it('exposes an error when the request fails', async () => {
     getPublicationsMock.mockRejectedValue(new Error('network down'));
 
-    const { result } = renderHook(() => usePublications('', 1, 24));
+    const { result } = renderHook(() => usePublications({ name: '', page: 1, size: 24 }));
 
     await waitFor(() => expect(result.current.state.status).toBe('error'));
     expect(result.current.state.error?.message).toBe('network down');
@@ -71,7 +89,7 @@ describe('usePublications', () => {
       .mockRejectedValueOnce(new Error('network down'))
       .mockResolvedValueOnce(catalogPage(1));
 
-    const { result } = renderHook(() => usePublications('', 1, 24));
+    const { result } = renderHook(() => usePublications({ name: '', page: 1, size: 24 }));
     await waitFor(() => expect(result.current.state.status).toBe('error'));
 
     act(() => {
@@ -83,12 +101,13 @@ describe('usePublications', () => {
     expect(getPublicationsMock).toHaveBeenCalledTimes(2);
   });
 
-  it('aborts the previous request and reloads when the query changes', () => {
+  it('aborts the previous request and reloads when the page changes', () => {
     getPublicationsMock.mockImplementation(() => new Promise(() => undefined));
 
-    const { result, rerender } = renderHook(({ page }) => usePublications('', page, 24), {
-      initialProps: { page: 1 },
-    });
+    const { result, rerender } = renderHook(
+      ({ page }) => usePublications({ name: '', page, size: 24 }),
+      { initialProps: { page: 1 } },
+    );
     const firstSignal = getPublicationsMock.mock.calls[0]?.[0].signal;
 
     rerender({ page: 2 });
@@ -98,10 +117,30 @@ describe('usePublications', () => {
     expect(result.current.state.status).toBe('loading');
   });
 
+  it.each([
+    ['name', { name: 'mesa', page: 1, size: 24 }],
+    ['size', { name: '', page: 1, size: 48 }],
+    ['sellerAccountId', { sellerAccountId: 'seller-1', name: '', page: 1, size: 24 }],
+  ])('reloads when the %s changes', (_label, nextInput) => {
+    getPublicationsMock.mockImplementation(() => new Promise(() => undefined));
+
+    const { rerender } = renderHook(
+      (input: { sellerAccountId?: string; name: string; page: number; size: number }) =>
+        usePublications(input),
+      { initialProps: { name: '', page: 1, size: 24 } },
+    );
+    const firstSignal = getPublicationsMock.mock.calls[0]?.[0].signal;
+
+    rerender(nextInput);
+
+    expect(firstSignal?.aborted).toBe(true);
+    expect(getPublicationsMock).toHaveBeenCalledTimes(2);
+  });
+
   it('aborts on unmount', () => {
     getPublicationsMock.mockImplementation(() => new Promise(() => undefined));
 
-    const { unmount } = renderHook(() => usePublications('', 1, 24));
+    const { unmount } = renderHook(() => usePublications({ name: '', page: 1, size: 24 }));
     const signal = getPublicationsMock.mock.calls[0]?.[0].signal;
 
     unmount();
@@ -116,9 +155,10 @@ describe('usePublications', () => {
       .mockReturnValueOnce(firstRequest.promise)
       .mockReturnValueOnce(secondRequest.promise);
 
-    const { result, rerender } = renderHook(({ page }) => usePublications('', page, 24), {
-      initialProps: { page: 1 },
-    });
+    const { result, rerender } = renderHook(
+      ({ page }) => usePublications({ name: '', page, size: 24 }),
+      { initialProps: { page: 1 } },
+    );
 
     rerender({ page: 2 });
     secondRequest.resolve(catalogPage(2));
@@ -145,9 +185,10 @@ describe('usePublications', () => {
         }),
     );
 
-    const { result, rerender } = renderHook(({ page }) => usePublications('', page, 24), {
-      initialProps: { page: 1 },
-    });
+    const { result, rerender } = renderHook(
+      ({ page }) => usePublications({ name: '', page, size: 24 }),
+      { initialProps: { page: 1 } },
+    );
 
     rerender({ page: 2 });
 
