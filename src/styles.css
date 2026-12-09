@@ -3,22 +3,22 @@
 @theme {
   --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: Rubik, ui-sans-serif, system-ui, sans-serif;
-  --color-primary: #059669;
-  --color-on-primary: #000000;
-  --color-secondary: #10b981;
-  --color-on-secondary: #0f172a;
-  --color-accent: #ea580c;
-  --color-on-accent: #000000;
-  --color-background: #fdfdfd;
-  --color-foreground: #064e3b;
-  --color-card: #ffffff;
-  --color-card-foreground: #064e3b;
-  --color-muted: #e8f1f3;
-  --color-muted-foreground: #475569;
-  --color-border: #a7f3d0;
+  --color-primary: #5b544e;
+  --color-on-primary: #fbfaf8;
+  --color-secondary: #7a726b;
+  --color-on-secondary: #fbfaf8;
+  --color-accent: #bd7228;
+  --color-on-accent: #1a1613;
+  --color-background: #efece8;
+  --color-foreground: #3f3a35;
+  --color-card: #f8f6f3;
+  --color-card-foreground: #3f3a35;
+  --color-muted: #e6e2dd;
+  --color-muted-foreground: #665f59;
+  --color-border: #d9d3cd;
   --color-destructive: #dc2626;
   --color-on-destructive: #ffffff;
-  --color-ring: #059669;
+  --color-ring: #7f7770;
 }
 
 body {

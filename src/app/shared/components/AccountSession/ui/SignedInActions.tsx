@@ -31,7 +31,7 @@ export function SignedInActions({ name, onLogout }: SignedInActionsProps) {
       <button
         type="button"
         aria-label="Salir"
-        className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-foreground bg-card text-sm font-bold text-foreground transition-colors duration-200 ease-out hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none sm:w-auto sm:px-4"
+        className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 bg-card text-sm font-bold bg-foreground text-background transition-colors duration-200 ease-out hover:bg-foreground/90 hover:border-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none sm:w-auto sm:px-4"
         onClick={() => {
           void handleLogoutClick();
         }}
