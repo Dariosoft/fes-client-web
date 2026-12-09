@@ -47,10 +47,10 @@ export function ProductSearch() {
     <form
       role="search"
       aria-label="Buscar productos"
-      className="flex w-full flex-col gap-2"
+      className="flex w-full items-center gap-2"
       onSubmit={handleSubmit}
     >
-      <div className="flex w-full items-center gap-2">
+      <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border-2 border-border bg-card pl-3 pr-1.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
         <label htmlFor={inputId} className="sr-only">
           Buscar productos por nombre
         </label>
@@ -63,30 +63,35 @@ export function ProductSearch() {
           maxLength={CATALOG_SEARCH_MAX_LENGTH}
           placeholder="Buscar productos"
           autoComplete="off"
-          className="min-h-11 w-full min-w-0 rounded-xl border-2 border-border bg-card px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="h-full w-full min-w-0 bg-transparent text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none"
         />
-        <button
-          type="submit"
-          aria-label="Buscar"
-          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground transition-colors duration-200 ease-out hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
-        >
-          <Search aria-hidden="true" className="size-5" />
-        </button>
+
+        {sellerAccountId !== null ? (
+          <>
+            <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
+            <label className="flex h-full shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <span className="whitespace-nowrap">Solo tienda</span>
+              <input
+                key={sellerAccountId}
+                type="checkbox"
+                name={SEARCH_WITHIN_SHOP_FIELD}
+                value="shop"
+                defaultChecked
+                aria-label="Buscar solo dentro de esta tienda"
+                className="size-4 shrink-0 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              />
+            </label>
+          </>
+        ) : null}
       </div>
 
-      {sellerAccountId !== null ? (
-        <label className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-xl px-1 text-sm font-medium text-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
-          <input
-            key={sellerAccountId}
-            type="checkbox"
-            name={SEARCH_WITHIN_SHOP_FIELD}
-            value="shop"
-            defaultChecked
-            className="size-5 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          />
-          Buscar dentro de esta tienda
-        </label>
-      ) : null}
+      <button
+        type="submit"
+        aria-label="Buscar"
+        className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground transition-colors duration-200 ease-out hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+      >
+        <Search aria-hidden="true" className="size-5" />
+      </button>
     </form>
   );
 }

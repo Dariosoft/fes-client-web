@@ -30,7 +30,7 @@ function currentLocation(): string {
 }
 
 function shopCheckbox() {
-  return screen.getByRole('checkbox', { name: 'Buscar dentro de esta tienda' });
+  return screen.getByRole('checkbox', { name: 'Buscar solo dentro de esta tienda' });
 }
 
 describe('ProductSearch', () => {
@@ -126,7 +126,7 @@ describe('ProductSearch', () => {
     renderSearch('/publication/product-1');
 
     expect(
-      screen.queryByRole('checkbox', { name: 'Buscar dentro de esta tienda' }),
+      screen.queryByRole('checkbox', { name: 'Buscar solo dentro de esta tienda' }),
     ).not.toBeInTheDocument();
   });
 

@@ -108,7 +108,7 @@ function currentLocation(): string {
 }
 
 function shopCheckbox() {
-  return screen.getByRole('checkbox', { name: 'Buscar dentro de esta tienda' });
+  return screen.getByRole('checkbox', { name: 'Buscar solo dentro de esta tienda' });
 }
 
 function searchbox() {
@@ -194,7 +194,7 @@ describe('SellerShop integration', () => {
     expect(lastRequest?.searchParams.get('page')).toBe('1');
     expect(await screen.findByText('Friendly E-Shop')).toBeInTheDocument();
     expect(
-      screen.queryByRole('checkbox', { name: 'Buscar dentro de esta tienda' }),
+      screen.queryByRole('checkbox', { name: 'Buscar solo dentro de esta tienda' }),
     ).not.toBeInTheDocument();
   });
 
