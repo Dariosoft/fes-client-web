@@ -54,7 +54,7 @@ function PublicationDetailContent({ publication, shop }: PublicationDetailConten
           <p className="whitespace-pre-line break-words text-base text-foreground">{description}</p>
         </section>
 
-        <PublicationShop shop={shop} />
+        <PublicationShop shop={shop} sellerAccountId={publication.sellerAccountId} />
       </div>
     </div>
   );

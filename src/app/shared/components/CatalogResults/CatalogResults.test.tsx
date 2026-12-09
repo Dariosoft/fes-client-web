@@ -1,0 +1,181 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { getPublications } from '../../api/catalog/get-publications/get-publications';
+import type { Publication, PublicationsResponse } from '../../api/catalog/types';
+import { CatalogResults } from './CatalogResults';
+
+vi.mock('../../api/catalog/get-publications/get-publications');
+
+const getPublicationsMock = vi.mocked(getPublications);
+
+const emptyCatalog = {
+  title: 'Todavía no hay productos publicados.',
+  hint: 'Volvé pronto: la tienda está preparando su surtido.',
+};
+
+function buildProducts(count: number): Publication[] {
+  return Array.from({ length: count }, (_value, index) => ({
+    id: `product-${String(index + 1)}`,
+    name: `Producto ${String(index + 1)}`,
+    price: 1000 + index,
+    currency: 'ARS',
+    stock: 3,
+    images: [],
+  }));
+}
+
+function catalogPage(overrides: Partial<PublicationsResponse> = {}): PublicationsResponse {
+  return {
+    items: buildProducts(24),
+    page: 1,
+    size: 24,
+    totalItems: 48,
+    totalPages: 2,
+    ...overrides,
+  };
+}
+
+function LocationProbe() {
+  const location = useLocation();
+
+  return <p data-testid="location">{`${location.pathname}${location.search}`}</p>;
+}
+
+function renderResults(initialEntry = '/', sellerAccountId?: string) {
+  return render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <CatalogResults sellerAccountId={sellerAccountId} emptyCatalog={emptyCatalog} />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+}
+
+function currentLocation(): string {
+  return screen.getByTestId('location').textContent ?? '';
+}
+
+describe('CatalogResults', () => {
+  beforeEach(() => {
+    getPublicationsMock.mockReset();
+  });
+
+  it('shows the loading skeletons while the catalog resolves', () => {
+    getPublicationsMock.mockImplementation(() => new Promise(() => undefined));
+
+    renderResults();
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando productos…');
+  });
+
+  it('renders the products of the current page', async () => {
+    getPublicationsMock.mockResolvedValue(catalogPage());
+
+    renderResults();
+
+    expect(await screen.findByRole('heading', { name: 'Producto 1' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(24);
+    expect(screen.getByText('Página 1 de 2')).toBeInTheDocument();
+  });
+
+  it('shows the error state and retries', async () => {
+    const user = userEvent.setup();
+    getPublicationsMock.mockRejectedValueOnce(new Error('network down')).mockResolvedValueOnce(
+      catalogPage(),
+    );
+
+    renderResults();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos cargar los productos. Revisá tu conexión e intentá de nuevo.',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByRole('heading', { name: 'Producto 1' })).toBeInTheDocument();
+    expect(getPublicationsMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the empty catalog copy when there is no search term', async () => {
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({ items: [], totalItems: 0, totalPages: 0 }),
+    );
+
+    renderResults();
+
+    expect(await screen.findByText(emptyCatalog.title)).toBeInTheDocument();
+    expect(screen.getByText(emptyCatalog.hint)).toBeInTheDocument();
+  });
+
+  it('shows the empty search copy when there is a search term', async () => {
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({ items: [], totalItems: 0, totalPages: 0 }),
+    );
+
+    renderResults('/?name=inexistente');
+
+    expect(
+      await screen.findByText('No encontramos productos para “inexistente”.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Probá con otro nombre o revisá la ortografía.')).toBeInTheDocument();
+  });
+
+  it('keeps the search term and page size when changing the page', async () => {
+    const user = userEvent.setup();
+    getPublicationsMock.mockImplementation(({ page }) =>
+      Promise.resolve(catalogPage({ page, totalItems: 48, totalPages: 2 })),
+    );
+
+    renderResults('/?name=mesa&size=24');
+    await screen.findByRole('heading', { name: 'Producto 1' });
+
+    await user.click(screen.getByRole('button', { name: 'Página 2' }));
+
+    await waitFor(() => expect(currentLocation()).toBe('/?name=mesa&page=2'));
+    expect(getPublicationsMock.mock.calls.at(-1)?.[0]).toMatchObject({
+      name: 'mesa',
+      page: 2,
+      size: 24,
+    });
+  });
+
+  it('reloads from page 1 and keeps the term when changing the page size', async () => {
+    const user = userEvent.setup();
+    getPublicationsMock.mockImplementation(({ page, size }) =>
+      Promise.resolve(catalogPage({ page, size, totalItems: 48, totalPages: 4 })),
+    );
+
+    renderResults('/?name=mesa&page=2');
+    await screen.findByRole('heading', { name: 'Producto 1' });
+
+    await user.click(screen.getByRole('button', { name: 'Productos por página 24' }));
+    await user.click(screen.getByRole('option', { name: '48' }));
+
+    await waitFor(() => expect(currentLocation()).toBe('/?name=mesa&page=1&size=48'));
+    expect(getPublicationsMock.mock.calls.at(-1)?.[0]).toMatchObject({
+      name: 'mesa',
+      page: 1,
+      size: 48,
+    });
+  });
+
+  it('canonicalizes an invalid page to page 1', async () => {
+    getPublicationsMock.mockResolvedValue(catalogPage());
+
+    renderResults('/?name=mesa&page=abc');
+
+    await waitFor(() => expect(currentLocation()).toBe('/?name=mesa&page=1'));
+  });
+
+  it('forwards the seller account id to the publications request', async () => {
+    getPublicationsMock.mockResolvedValue(catalogPage());
+
+    renderResults('/', 'seller-1');
+
+    await screen.findByRole('heading', { name: 'Producto 1' });
+    expect(getPublicationsMock.mock.calls.at(-1)?.[0]).toMatchObject({
+      sellerAccountId: 'seller-1',
+    });
+  });
+});

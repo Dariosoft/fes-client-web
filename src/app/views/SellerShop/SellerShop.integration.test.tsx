@@ -1,0 +1,340 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Layout } from '../Layout/Layout';
+import { PublicationDetail } from '../PublicationDetail/PublicationDetail';
+import { Storefront } from '../Storefront/Storefront';
+import { SellerShop } from './SellerShop';
+
+const publicationDetail = {
+  id: 'product-1',
+  name: 'Mesa ratona',
+  price: 45999.5,
+  currency: 'ARS',
+  stock: 2,
+  description: 'Madera maciza con terminación natural.',
+  sellerAccountId: 'seller-1',
+  images: [],
+};
+
+const publicationSummary = {
+  id: 'product-1',
+  name: 'Mesa ratona',
+  price: 45999.5,
+  currency: 'ARS',
+  stock: 2,
+  images: [],
+};
+
+function toUrl(input: Parameters<typeof fetch>[0]): URL {
+  if (input instanceof URL) {
+    return input;
+  }
+
+  return new URL(typeof input === 'string' ? input : input.url);
+}
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+type FetchTracker = {
+  catalogRequests: URL[];
+  sessionRequests: number;
+};
+
+function respond(url: URL): Response {
+  if (url.pathname === '/accounts/session') {
+    return jsonResponse({ authenticated: false });
+  }
+
+  if (url.pathname === '/catalog/publication/product-1') {
+    return jsonResponse(publicationDetail);
+  }
+
+  if (url.pathname === '/accounts/shops/seller-1') {
+    return jsonResponse({ name: 'Bazar del Sur', description: 'Artículos para el hogar.' });
+  }
+
+  if (url.pathname === '/catalog/publication') {
+    const page = Number(url.searchParams.get('page') ?? '1');
+    const size = Number(url.searchParams.get('size') ?? '24');
+    const term = url.searchParams.get('name');
+
+    return jsonResponse({
+      items: [
+        {
+          ...publicationSummary,
+          name: term === null ? 'Mesa ratona' : `Resultado de ${term}`,
+        },
+      ],
+      page,
+      size,
+      totalItems: 48,
+      totalPages: 2,
+    });
+  }
+
+  return jsonResponse({}, 404);
+}
+
+function LocationProbe() {
+  const location = useLocation();
+
+  return <p data-testid="location">{`${location.pathname}${location.search}`}</p>;
+}
+
+function renderApp(initialEntry: string) {
+  return render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <LocationProbe />
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Storefront />} />
+          <Route path="publication/:id" element={<PublicationDetail />} />
+          <Route path="shop/:sellerAccountId" element={<SellerShop />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+function currentLocation(): string {
+  return screen.getByTestId('location').textContent ?? '';
+}
+
+function shopCheckbox() {
+  return screen.getByRole('checkbox', { name: 'Buscar dentro de esta tienda' });
+}
+
+function searchbox() {
+  return screen.getByRole('searchbox', { name: 'Buscar productos por nombre' });
+}
+
+describe('SellerShop integration', () => {
+  let tracker: FetchTracker;
+
+  beforeEach(() => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    tracker = { catalogRequests: [], sessionRequests: 0 };
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = toUrl(input);
+
+      if (url.pathname === '/accounts/session') {
+        tracker.sessionRequests += 1;
+      }
+
+      if (url.pathname === '/catalog/publication') {
+        tracker.catalogRequests.push(url);
+      }
+
+      return Promise.resolve(respond(url));
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it('enters the shop from the publication detail with its brand and checked scope', async () => {
+    const user = userEvent.setup();
+    renderApp('/publication/product-1');
+
+    await screen.findByRole('heading', { level: 1, name: 'Mesa ratona' });
+    expect(screen.getByText('Friendly E-Shop')).toBeInTheDocument();
+
+    await user.click(await screen.findByRole('link', { name: 'Ver tienda Bazar del Sur' }));
+
+    await waitFor(() => expect(currentLocation()).toBe('/shop/seller-1'));
+    expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
+    expect(shopCheckbox()).toBeChecked();
+    expect(await screen.findByRole('heading', { name: 'Mesa ratona' })).toBeInTheDocument();
+    expect(tracker.catalogRequests.at(-1)?.searchParams.get('sellerAccountId')).toBe('seller-1');
+  });
+
+  it('keeps the search inside the shop when the option is checked', async () => {
+    const user = userEvent.setup();
+    renderApp('/shop/seller-1');
+
+    await screen.findByRole('heading', { name: 'Mesa ratona' });
+    const sessionRequestsAfterLoad = tracker.sessionRequests;
+    await user.type(searchbox(), 'mesa{Enter}');
+
+    await waitFor(() => expect(currentLocation()).toBe('/shop/seller-1?name=mesa&page=1'));
+
+    const lastRequest = tracker.catalogRequests.at(-1);
+
+    expect(lastRequest?.searchParams.get('sellerAccountId')).toBe('seller-1');
+    expect(lastRequest?.searchParams.get('name')).toBe('mesa');
+    expect(lastRequest?.searchParams.get('page')).toBe('1');
+    expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
+    expect(tracker.sessionRequests).toBe(sessionRequestsAfterLoad);
+  });
+
+  it('searches the whole catalog when the option is unchecked', async () => {
+    const user = userEvent.setup();
+    renderApp('/shop/seller-1');
+
+    await screen.findByRole('heading', { name: 'Mesa ratona' });
+    await user.click(shopCheckbox());
+    await user.type(searchbox(), 'mesa{Enter}');
+
+    await waitFor(() => expect(currentLocation()).toBe('/?name=mesa&page=1'));
+
+    const lastRequest = tracker.catalogRequests.at(-1);
+
+    expect(lastRequest?.searchParams.get('sellerAccountId')).toBeNull();
+    expect(lastRequest?.searchParams.get('name')).toBe('mesa');
+    expect(lastRequest?.searchParams.get('page')).toBe('1');
+    expect(await screen.findByText('Friendly E-Shop')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('checkbox', { name: 'Buscar dentro de esta tienda' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('applies an empty term with the magnifier without filtering', async () => {
+    const user = userEvent.setup();
+    renderApp('/shop/seller-1?name=viejo');
+
+    await screen.findByRole('heading', { name: 'Resultado de viejo' });
+    const input = searchbox();
+
+    await user.clear(input);
+    fireEvent.change(input, { target: { value: '   ' } });
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+
+    await waitFor(() => expect(currentLocation()).toBe('/shop/seller-1?page=1'));
+    expect(tracker.catalogRequests.at(-1)?.searchParams.get('sellerAccountId')).toBe('seller-1');
+    expect(tracker.catalogRequests.at(-1)?.searchParams.get('name')).toBeNull();
+  });
+
+  it('shows the shop brand without changing the title or description', async () => {
+    document.title = 'Friendly E-Shop';
+    renderApp('/shop/seller-1');
+
+    expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
+    expect(screen.queryByText('Friendly E-Shop')).not.toBeInTheDocument();
+    expect(document.title).toBe('Friendly E-Shop');
+    expect(screen.queryByText('Artículos para el hogar.')).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+    expect(screen.getByRole('search', { name: 'Buscar productos' })).toBeInTheDocument();
+  });
+
+  it.each([404, 400])(
+    'redirects to the global catalog when the shop answers %i',
+    async (status) => {
+      vi.mocked(globalThis.fetch).mockImplementation((input) => {
+        const url = toUrl(input);
+
+        if (url.pathname === '/accounts/session') {
+          return Promise.resolve(jsonResponse({ authenticated: false }));
+        }
+
+        if (url.pathname.startsWith('/accounts/shops/')) {
+          return Promise.resolve(jsonResponse({}, status));
+        }
+
+        return Promise.resolve(respond(url));
+      });
+
+      renderApp('/shop/seller-1');
+
+      await waitFor(() => expect(currentLocation()).toBe('/'));
+      expect(await screen.findByText('Friendly E-Shop')).toBeInTheDocument();
+    },
+  );
+
+  it('keeps the shop page on a read error and retries the shop', async () => {
+    const user = userEvent.setup();
+    let shopAttempts = 0;
+
+    vi.mocked(globalThis.fetch).mockImplementation((input) => {
+      const url = toUrl(input);
+
+      if (url.pathname === '/accounts/session') {
+        return Promise.resolve(jsonResponse({ authenticated: false }));
+      }
+
+      if (url.pathname.startsWith('/accounts/shops/')) {
+        shopAttempts += 1;
+
+        return Promise.resolve(
+          shopAttempts === 1
+            ? jsonResponse({}, 503)
+            : jsonResponse({ name: 'Bazar del Sur', description: null }),
+        );
+      }
+
+      return Promise.resolve(respond(url));
+    });
+
+    renderApp('/shop/seller-1');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos cargar la tienda. Revisá tu conexión e intentá de nuevo.',
+    );
+    expect(currentLocation()).toBe('/shop/seller-1');
+
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
+    expect(shopAttempts).toBe(2);
+  });
+
+  it('shows a publications error with retry without leaving the shop', async () => {
+    const user = userEvent.setup();
+    let catalogAttempts = 0;
+
+    vi.mocked(globalThis.fetch).mockImplementation((input) => {
+      const url = toUrl(input);
+
+      if (url.pathname === '/accounts/session') {
+        return Promise.resolve(jsonResponse({ authenticated: false }));
+      }
+
+      if (url.pathname === '/catalog/publication') {
+        catalogAttempts += 1;
+
+        return Promise.resolve(
+          catalogAttempts === 1 ? jsonResponse({}, 503) : respond(url),
+        );
+      }
+
+      return Promise.resolve(respond(url));
+    });
+
+    renderApp('/shop/seller-1');
+
+    expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos cargar los productos. Revisá tu conexión e intentá de nuevo.',
+    );
+    expect(currentLocation()).toBe('/shop/seller-1');
+
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByRole('heading', { name: 'Mesa ratona' })).toBeInTheDocument();
+    expect(catalogAttempts).toBe(2);
+  });
+
+  it('limits the shop search term to 100 characters', async () => {
+    const user = userEvent.setup();
+    renderApp('/shop/seller-1');
+
+    await screen.findByRole('heading', { name: 'Mesa ratona' });
+    const input = searchbox();
+    fireEvent.change(input, { target: { value: 'a'.repeat(150) } });
+    input.focus();
+    await user.keyboard('{Enter}');
+
+    await waitFor(() =>
+      expect(currentLocation()).toBe(`/shop/seller-1?name=${'a'.repeat(100)}&page=1`),
+    );
+  });
+});

@@ -3,6 +3,7 @@ import { CATALOG_PATHS, CATALOG_QUERY_PARAMS } from '../constants';
 import type { ProductImage, Publication, PublicationsResponse } from '../types';
 
 export type GetPublicationsInput = {
+  sellerAccountId?: string;
   name: string;
   page: number;
   size: number;
@@ -52,6 +53,10 @@ export async function getPublications(
   input: GetPublicationsInput,
 ): Promise<PublicationsResponse> {
   const url = new URL(`${getApiBaseUrl()}${CATALOG_PATHS.publication}`);
+
+  if (input.sellerAccountId !== undefined && input.sellerAccountId !== '') {
+    url.searchParams.set(CATALOG_QUERY_PARAMS.sellerAccountId, input.sellerAccountId);
+  }
 
   if (input.name !== '') {
     url.searchParams.set(CATALOG_QUERY_PARAMS.name, input.name);

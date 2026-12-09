@@ -3,7 +3,7 @@ import {
   CATALOG_PAGE_SIZE,
   CATALOG_SEARCH_PARAMS,
   normalizeCatalogSearchTerm,
-} from '../../../../shared/config/catalog-search';
+} from '../../config/catalog-search';
 
 export type CatalogSearch = {
   name: string;

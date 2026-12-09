@@ -1,7 +1,23 @@
 import { render, screen } from '@testing-library/react';
+import { useEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useOutletContext } from 'react-router-dom';
+import type { LayoutOutletContext } from '../../shared/config/shop-chrome';
 import { Layout } from './Layout';
+
+function ShopBrandSetter({ name }: { name: string }) {
+  const { setShopName } = useOutletContext<LayoutOutletContext>();
+
+  useEffect(() => {
+    setShopName(name);
+
+    return () => {
+      setShopName(null);
+    };
+  }, [name, setShopName]);
+
+  return <h1>Tienda</h1>;
+}
 
 function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -33,6 +49,25 @@ describe('Layout', () => {
     expect(screen.getByRole('search', { name: 'Buscar productos' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Página routeada' })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+  });
+
+  it('replaces the default brand with the shop name from the outlet context', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<ShopBrandSetter name="Bazar del Sur" />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
+    expect(screen.queryByText('Friendly E-Shop')).not.toBeInTheDocument();
+    expect(screen.getByRole('search', { name: 'Buscar productos' })).toBeInTheDocument();
   });
 
   it('keeps the search box available next to the account session', async () => {

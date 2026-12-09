@@ -59,6 +59,28 @@ describe('getPublications', () => {
     );
   });
 
+  it('adds the seller account id when the search is scoped to a shop', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(validResponse));
+
+    await getPublications({ sellerAccountId: 'seller/1', name: '', page: 1, size: 24 });
+
+    expect(firstFetchCall()?.[0]).toBe(
+      'http://api.friendly-e-shop.test/catalog/publication?sellerAccountId=seller%2F1&page=1&size=24',
+    );
+  });
+
+  it('omits an empty seller account id', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(validResponse));
+
+    await getPublications({ sellerAccountId: '', name: '', page: 1, size: 24 });
+
+    expect(firstFetchCall()?.[0]).toBe(
+      'http://api.friendly-e-shop.test/catalog/publication?page=1&size=24',
+    );
+  });
+
   it('forwards the abort signal to fetch', async () => {
     const controller = new AbortController();
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(validResponse));

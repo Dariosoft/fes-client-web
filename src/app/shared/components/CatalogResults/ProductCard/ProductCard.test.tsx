@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Publication } from '../../../shared/api/catalog/types';
-import type { CatalogLocation } from '../../../shared/lib/catalog-location/catalog-location';
+import type { Publication } from '../../../api/catalog/types';
+import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { ProductCard } from './ProductCard';
 
 const catalogFrom: CatalogLocation = { name: 'mesa', page: 2, size: 48 };

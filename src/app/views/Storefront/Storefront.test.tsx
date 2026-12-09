@@ -391,7 +391,7 @@ describe('Storefront', () => {
     expect(
       await screen.findByText('No encontramos productos para “inexistente”.'),
     ).toBeInTheDocument();
-    expect(currentLocation()).toBe('/?page=1&name=inexistente');
+    expect(currentLocation()).toBe('/?name=inexistente&page=1');
   });
 
   describe('search and URL integration', () => {
@@ -409,7 +409,7 @@ describe('Storefront', () => {
       await user.clear(searchbox);
       await user.type(searchbox, 'mesa{Enter}');
 
-      await waitFor(() => expect(currentLocation()).toBe('/?page=1&name=mesa'));
+      await waitFor(() => expect(currentLocation()).toBe('/?name=mesa&page=1'));
       expect(requestedUrls.at(-1)?.searchParams.get('name')).toBe('mesa');
       expect(requestedUrls.at(-1)?.searchParams.get('page')).toBe('1');
     });
@@ -442,7 +442,7 @@ describe('Storefront', () => {
 
       await user.clear(searchbox);
       await user.type(searchbox, 'nuevo{Enter}');
-      await waitFor(() => expect(currentLocation()).toBe('/?page=1&name=nuevo'));
+      await waitFor(() => expect(currentLocation()).toBe('/?name=nuevo&page=1'));
 
       await user.click(screen.getByRole('button', { name: 'Atrás' }));
 

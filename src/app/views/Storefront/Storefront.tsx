@@ -1,95 +1,13 @@
-import { useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import type { Publication } from '../../shared/api/catalog/types';
-import {
-  buildCatalogSearchParams,
-  type CatalogLocation,
-} from '../../shared/lib/catalog-location/catalog-location';
+import { CatalogResults } from '../../shared/components/CatalogResults/CatalogResults';
 import { STOREFRONT_COPY } from './constants';
-import { usePublications } from './hooks/use-publications/use-publications';
-import type { PublicationsState } from './hooks/use-publications/use-publications';
-import { readCatalogSearch } from './lib/read-catalog-search/read-catalog-search';
-import { CatalogToolbar } from './CatalogToolbar/CatalogToolbar';
-import { ProductGrid } from './ProductGrid/ProductGrid';
-import { ProductGridStatus } from './ProductGridStatus/ProductGridStatus';
-
-type StorefrontContent =
-  | { kind: 'loading' }
-  | { kind: 'error' }
-  | { kind: 'empty'; searchTerm: string }
-  | { kind: 'grid'; products: Publication[]; totalPages: number };
-
-function resolveContent(
-  state: PublicationsState,
-  searchTerm: string,
-  shouldShowLoading: boolean,
-): StorefrontContent {
-  if (shouldShowLoading || state.status === 'loading') {
-    return { kind: 'loading' };
-  }
-
-  if (state.status === 'error') {
-    return { kind: 'error' };
-  }
-
-  if (state.data.totalItems === 0) {
-    return { kind: 'empty', searchTerm };
-  }
-
-  return { kind: 'grid', products: state.data.items, totalPages: state.data.totalPages };
-}
 
 export function Storefront() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { name, page, size, shouldCanonicalizeSearch } = readCatalogSearch(searchParams);
-  const { state, retry } = usePublications(name, page, size);
-  const totalPages = state.status === 'success' ? state.data.totalPages : 0;
-  const isPageOutOfRange =
-    state.status === 'success' && (totalPages === 0 ? page > 1 : page > totalPages);
-  const shouldShowLoading = shouldCanonicalizeSearch || isPageOutOfRange;
-  const content = resolveContent(state, name, shouldShowLoading);
-  const from: CatalogLocation = { name, page, size };
-
-  useEffect(() => {
-    if (!shouldShowLoading) {
-      return;
-    }
-
-    void setSearchParams(buildCatalogSearchParams({ name, page: 1, size }), { replace: true });
-  }, [shouldShowLoading, name, size, setSearchParams]);
-
-  function handleSelectPage(nextPage: number) {
-    void setSearchParams(buildCatalogSearchParams({ name, page: nextPage, size }));
-  }
-
-  function handleSelectSize(nextSize: number) {
-    void setSearchParams(buildCatalogSearchParams({ name, page: 1, size: nextSize }));
-  }
-
-  const paginationProps =
-    content.kind === 'grid'
-      ? { page, totalPages: content.totalPages, onSelectPage: handleSelectPage }
-      : {};
-
   return (
     <section
-      aria-label={STOREFRONT_COPY.title}
+      aria-label={STOREFRONT_COPY.sectionLabel}
       className="mx-auto w-full max-w-7xl px-4 py-10 md:px-8 md:py-14"
     >
-      <div className="flex flex-col gap-4">
-        <CatalogToolbar size={size} onSelectSize={handleSelectSize} {...paginationProps} />
-
-        {content.kind === 'loading' ? <ProductGridStatus status="loading" /> : null}
-        {content.kind === 'error' ? (
-          <ProductGridStatus status="error" onRetry={retry} />
-        ) : null}
-        {content.kind === 'empty' ? (
-          <ProductGridStatus status="empty" searchTerm={content.searchTerm} />
-        ) : null}
-        {content.kind === 'grid' ? (
-          <ProductGrid products={content.products} size={size} from={from} />
-        ) : null}
-      </div>
+      <CatalogResults emptyCatalog={STOREFRONT_COPY.emptyCatalog} />
     </section>
   );
 }
