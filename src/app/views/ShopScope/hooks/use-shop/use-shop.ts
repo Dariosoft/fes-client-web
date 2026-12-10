@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getPublicShop } from '../../../../shared/api/account/get-public-shop/get-public-shop';
 import type { PublicShop } from '../../../../shared/api/account/types';
-
-export type ShopState =
-  | { status: 'loading'; shop: null }
-  | { status: 'not-found'; shop: null }
-  | { status: 'error'; shop: null; error: Error }
-  | { status: 'success'; shop: PublicShop };
+import type { ShopState } from '../../../../shared/config/shop-chrome';
 
 type SettledShop =
   | { key: string; status: 'not-found' }

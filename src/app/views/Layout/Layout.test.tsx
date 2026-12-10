@@ -1,22 +1,106 @@
-import { render, screen } from '@testing-library/react';
-import { useEffect } from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useEffect, useMemo, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useOutletContext } from 'react-router-dom';
+import type { PublicShop } from '../../shared/api/account/types';
 import type { LayoutOutletContext } from '../../shared/config/shop-chrome';
 import { Layout } from './Layout';
 
 function ShopBrandSetter({ name }: { name: string }) {
-  const { setShopName } = useOutletContext<LayoutOutletContext>();
+  const { setShopChrome } = useOutletContext<LayoutOutletContext>();
+  const shop = useMemo<PublicShop>(
+    () => ({
+      name,
+      description: null,
+      headerBackground: '#f8f6f3',
+      headerBorder: '#3f3a35',
+      primary: '#5b544e',
+      accent: '#bd7228',
+      componentBorder: '#d9d3cd',
+      logo: null,
+    }),
+    [name],
+  );
 
   useEffect(() => {
-    setShopName(name);
+    setShopChrome({ shop, themeEnabled: true });
 
     return () => {
-      setShopName(null);
+      setShopChrome({ shop: null, themeEnabled: true });
     };
-  }, [name, setShopName]);
+  }, [shop, setShopChrome]);
 
   return <h1>Tienda</h1>;
+}
+
+const themeShop: PublicShop = {
+  name: 'Bazar del Sur',
+  description: 'Artículos para el hogar.',
+  headerBackground: '#ffffff',
+  headerBorder: '#abcdef',
+  primary: '#000000',
+  accent: '#112233',
+  componentBorder: '#fedcba',
+  logo: null,
+};
+
+function ChromeController({
+  shop,
+  themeEnabled,
+}: {
+  shop: PublicShop | null;
+  themeEnabled: boolean;
+}) {
+  const { setShopChrome } = useOutletContext<LayoutOutletContext>();
+
+  useEffect(() => {
+    setShopChrome({ shop, themeEnabled });
+
+    return () => {
+      setShopChrome({ shop: null, themeEnabled: true });
+    };
+  }, [shop, themeEnabled, setShopChrome]);
+
+  return <h1>Contenido</h1>;
+}
+
+function LogoController({ initialLogo }: { initialLogo: string | null }) {
+  const { setShopChrome } = useOutletContext<LayoutOutletContext>();
+  const [logo, setLogo] = useState<string | null>(initialLogo);
+
+  useEffect(() => {
+    setShopChrome({ shop: { ...themeShop, logo }, themeEnabled: true });
+
+    return () => {
+      setShopChrome({ shop: null, themeEnabled: true });
+    };
+  }, [logo, setShopChrome]);
+
+  return (
+    <button type="button" onClick={() => setLogo('/logo-b.svg')}>
+      Cambiar logo
+    </button>
+  );
+}
+
+function headerLogo(container: HTMLElement): HTMLImageElement {
+  const logo = container.querySelector('header img');
+
+  if (!(logo instanceof HTMLImageElement)) {
+    throw new Error('Missing header logo');
+  }
+
+  return logo;
+}
+
+function rootElement(container: HTMLElement): HTMLElement {
+  const root = container.firstElementChild;
+
+  if (!(root instanceof HTMLElement)) {
+    throw new Error('Missing layout root');
+  }
+
+  return root;
 }
 
 function jsonResponse(body: unknown): Response {
@@ -95,5 +179,157 @@ describe('Layout', () => {
     expect(fetchMock).toHaveBeenCalledWith('http://api.friendly-e-shop.test/accounts/session', {
       credentials: 'include',
     });
+  });
+
+  it('applies the shop theme variables on the layout root', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    const { container } = render(
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<ChromeController shop={themeShop} themeEnabled />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
+
+    const root = rootElement(container);
+
+    expect(root.style.getPropertyValue('--color-header-bg')).toBe('#ffffff');
+    expect(root.style.getPropertyValue('--color-header-border')).toBe('#abcdef');
+    expect(root.style.getPropertyValue('--color-primary')).toBe('#000000');
+    expect(root.style.getPropertyValue('--color-accent')).toBe('#112233');
+    expect(root.style.getPropertyValue('--color-border')).toBe('#fedcba');
+    expect(root.style.getPropertyValue('--color-brand')).toBe('#000000');
+    expect(root.style.getPropertyValue('--color-on-header')).toBe('#000000');
+  });
+
+  it('uses the base tokens and the header classes outside a shop theme', () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    const { container } = render(
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<h1>Contenido global</h1>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const root = rootElement(container);
+
+    expect(root.style.getPropertyValue('--color-primary')).toBe('');
+    expect(screen.getByRole('banner')).toHaveClass('bg-header-bg');
+    expect(screen.getByRole('banner')).toHaveClass('border-header-border');
+  });
+
+  it('suppresses the theme but keeps the shop identity when disabled', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    const { container } = render(
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<ChromeController shop={themeShop} themeEnabled={false} />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
+
+    const root = rootElement(container);
+
+    expect(root.style.getPropertyValue('--color-primary')).toBe('');
+    expect(screen.getByText('Bazar del Sur')).toHaveClass('text-brand');
+  });
+
+  it('shows the shop logo in the header when it exists', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    const { container } = render(
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<LogoController initialLogo="/logo-a.svg" />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
+    expect(headerLogo(container)).toHaveAttribute('src', '/logo-a.svg');
+  });
+
+  it('keeps the default SVG when the shop has no logo', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    const { container } = render(
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<LogoController initialLogo={null} />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
+    expect(headerLogo(container)).toHaveAttribute('src', '/favicon.svg');
+  });
+
+  it('falls back to the default SVG when the logo fails to load', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    const { container } = render(
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<LogoController initialLogo="/broken.svg" />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
+
+    fireEvent.error(headerLogo(container));
+
+    expect(headerLogo(container)).toHaveAttribute('src', '/favicon.svg');
+  });
+
+  it('resets the logo fallback when the logo URL changes', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    const { container } = render(
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<LogoController initialLogo="/broken.svg" />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
+    fireEvent.error(headerLogo(container));
+    expect(headerLogo(container)).toHaveAttribute('src', '/favicon.svg');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar logo' }));
+
+    await waitFor(() =>
+      expect(headerLogo(container)).toHaveAttribute('src', '/logo-b.svg'),
+    );
   });
 });

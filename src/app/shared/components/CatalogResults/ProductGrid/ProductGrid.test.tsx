@@ -6,7 +6,12 @@ import type { Publication } from '../../../api/catalog/types';
 import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { ProductGrid } from './ProductGrid';
 
-const catalogFrom: CatalogLocation = { name: 'silla', page: 3, size: 12 };
+const catalogFrom: CatalogLocation = {
+  sellerAccountId: null,
+  name: 'silla',
+  page: 3,
+  size: 12,
+};
 
 function buildProducts(count: number): Publication[] {
   return Array.from({ length: count }, (_value, index) => ({
@@ -29,15 +34,20 @@ function LocationProbe() {
   );
 }
 
-function renderGrid(products: Publication[], size = 24) {
+function renderGrid(
+  products: Publication[],
+  size = 24,
+  from: CatalogLocation = catalogFrom,
+) {
   return render(
     <MemoryRouter initialEntries={['/']}>
       <Routes>
         <Route
           path="/"
-          element={<ProductGrid products={products} size={size} from={catalogFrom} />}
+          element={<ProductGrid products={products} size={size} from={from} />}
         />
         <Route path="/publication/:id" element={<LocationProbe />} />
+        <Route path="/shop/:sellerAccountId/publication/:id" element={<LocationProbe />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -83,7 +93,24 @@ describe('ProductGrid', () => {
     await user.click(screen.getByRole('link', { name: 'Ver Producto 1' }));
 
     expect(screen.getByTestId('destination')).toHaveTextContent(
-      '/publication/product-1|{"from":{"name":"silla","page":3,"size":12}}',
+      '/publication/product-1|{"from":{"sellerAccountId":null,"name":"silla","page":3,"size":12}}',
+    );
+  });
+
+  it('propagates the shop scope inside the from context', async () => {
+    const user = userEvent.setup();
+    const shopFrom: CatalogLocation = {
+      sellerAccountId: 'seller-1',
+      name: 'mesa',
+      page: 1,
+      size: 24,
+    };
+
+    renderGrid(buildProducts(1), 24, shopFrom);
+    await user.click(screen.getByRole('link', { name: 'Ver Producto 1' }));
+
+    expect(screen.getByTestId('destination')).toHaveTextContent(
+      '"from":{"sellerAccountId":"seller-1","name":"mesa","page":1,"size":24}',
     );
   });
 });

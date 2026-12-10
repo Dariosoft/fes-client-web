@@ -1,7 +1,7 @@
 import { ImageOff } from 'lucide-react';
-import { ProductImageCarousel } from '../../../../shared/components/ProductImageCarousel/ProductImageCarousel';
-import type { ProductImage } from '../../../../shared/api/catalog/types';
-import { PUBLICATION_DETAIL_COPY } from '../../constants';
+import { ProductImageCarousel } from '../../ProductImageCarousel/ProductImageCarousel';
+import type { ProductImage } from '../../../api/catalog/types';
+import { PUBLICATION_DETAIL_COPY } from '../constants';
 
 type PublicationGalleryProps = {
   images: ProductImage[];

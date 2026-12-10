@@ -4,6 +4,12 @@ import { getPublicShop } from './get-public-shop';
 const validResponse = {
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
+  headerBackground: '#f8f6f3',
+  headerBorder: '#3f3a35',
+  primary: '#5b544e',
+  accent: '#bd7228',
+  componentBorder: '#d9d3cd',
+  logo: 'https://cdn.friendly-e-shop.test/shops/seller-1/logo.webp',
 };
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -73,8 +79,20 @@ describe('getPublicShop', () => {
     await expect(getPublicShop({ sellerAccountId: 'seller-1' })).rejects.toThrow();
   });
 
-  it('accepts a shop without description', async () => {
-    const withoutDescription = { name: 'Bazar del Sur', description: null };
+  it('maps the public logoUrl field to the internal logo field', async () => {
+    const logoUrl = 'https://cdn.friendly-e-shop.test/shops/seller-1/logo.webp';
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      jsonResponse({ ...validResponse, logoUrl }),
+    );
+
+    await expect(getPublicShop({ sellerAccountId: 'seller-1' })).resolves.toEqual({
+      ...validResponse,
+      logo: logoUrl,
+    });
+  });
+
+  it('accepts a shop without description and without logo', async () => {
+    const withoutDescription = { ...validResponse, description: null, logo: null };
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(withoutDescription));
 
     await expect(getPublicShop({ sellerAccountId: 'seller-1' })).resolves.toEqual(
@@ -83,9 +101,16 @@ describe('getPublicShop', () => {
   });
 
   it.each([
-    ['a missing name', { description: null }],
-    ['an empty name', { name: '', description: null }],
-    ['a non-string description', { name: 'Bazar del Sur', description: 42 }],
+    ['a missing name', { ...validResponse, name: undefined }],
+    ['an empty name', { ...validResponse, name: '' }],
+    ['a non-string description', { ...validResponse, description: 42 }],
+    ['an invalid header background', { ...validResponse, headerBackground: 'f8f6f3' }],
+    ['an invalid header border', { ...validResponse, headerBorder: '#12345' }],
+    ['an invalid primary color', { ...validResponse, primary: '#GGGGGG' }],
+    ['an invalid accent color', { ...validResponse, accent: 12 }],
+    ['an invalid component border', { ...validResponse, componentBorder: null }],
+    ['a non-string logo', { ...validResponse, logo: 42 }],
+    ['a missing header background', { ...validResponse, headerBackground: undefined }],
   ])('rejects a response with %s', (_label, body) => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(body));
 

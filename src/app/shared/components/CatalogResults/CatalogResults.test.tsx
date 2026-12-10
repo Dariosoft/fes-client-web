@@ -43,11 +43,18 @@ function LocationProbe() {
   return <p data-testid="location">{`${location.pathname}${location.search}`}</p>;
 }
 
+function StateProbe() {
+  const location = useLocation();
+
+  return <p data-testid="state">{JSON.stringify(location.state ?? null)}</p>;
+}
+
 function renderResults(initialEntry = '/', sellerAccountId?: string) {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <CatalogResults sellerAccountId={sellerAccountId} emptyCatalog={emptyCatalog} />
       <LocationProbe />
+      <StateProbe />
     </MemoryRouter>,
   );
 }
@@ -177,5 +184,33 @@ describe('CatalogResults', () => {
     expect(getPublicationsMock.mock.calls.at(-1)?.[0]).toMatchObject({
       sellerAccountId: 'seller-1',
     });
+  });
+
+  it('builds the from context with the shop scope and the current search', async () => {
+    const user = userEvent.setup();
+    getPublicationsMock.mockResolvedValue(catalogPage());
+
+    renderResults('/?name=mesa&page=2&size=48', 'seller-1');
+    await screen.findByRole('heading', { name: 'Producto 1' });
+
+    await user.click(screen.getAllByRole('link', { name: /Ver Producto/ })[0]);
+
+    expect(screen.getByTestId('state')).toHaveTextContent(
+      '"from":{"sellerAccountId":"seller-1","name":"mesa","page":2,"size":48}',
+    );
+  });
+
+  it('builds the global from context with a null shop scope', async () => {
+    const user = userEvent.setup();
+    getPublicationsMock.mockResolvedValue(catalogPage());
+
+    renderResults('/?name=mesa&page=1&size=24');
+    await screen.findByRole('heading', { name: 'Producto 1' });
+
+    await user.click(screen.getAllByRole('link', { name: /Ver Producto/ })[0]);
+
+    expect(screen.getByTestId('state')).toHaveTextContent(
+      '"from":{"sellerAccountId":null,"name":"mesa","page":1,"size":24}',
+    );
   });
 });

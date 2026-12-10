@@ -8,7 +8,16 @@ vi.mock('../../../../shared/api/account/get-public-shop/get-public-shop');
 
 const getPublicShopMock = vi.mocked(getPublicShop);
 
-const shop: PublicShop = { name: 'Bazar del Sur', description: 'Artículos para el hogar.' };
+const shop: PublicShop = {
+  name: 'Bazar del Sur',
+  description: 'Artículos para el hogar.',
+  headerBackground: '#f8f6f3',
+  headerBorder: '#3f3a35',
+  primary: '#5b544e',
+  accent: '#bd7228',
+  componentBorder: '#d9d3cd',
+  logo: null,
+};
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -129,13 +138,13 @@ describe('useShop', () => {
     });
 
     rerender({ id: 'seller-2' });
-    secondRequest.resolve({ name: 'Segunda tienda', description: null });
+    secondRequest.resolve({ ...shop, name: 'Segunda tienda', description: null });
     await act(async () => {
       await Promise.resolve();
     });
     await waitFor(() => expect(result.current.state.shop?.name).toBe('Segunda tienda'));
 
-    firstRequest.resolve({ name: 'Primera tienda', description: null });
+    firstRequest.resolve({ ...shop, name: 'Primera tienda', description: null });
     await act(async () => {
       await Promise.resolve();
     });

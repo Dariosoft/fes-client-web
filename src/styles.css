@@ -16,6 +16,10 @@
   --color-muted: #e6e2dd;
   --color-muted-foreground: #665f59;
   --color-border: #d9d3cd;
+  --color-header-bg: #f8f6f3;
+  --color-header-border: #3f3a35;
+  --color-brand: #5b544e;
+  --color-on-header: #3f3a35;
   --color-destructive: #dc2626;
   --color-on-destructive: #ffffff;
   --color-ring: #7f7770;
@@ -23,4 +27,59 @@
 
 body {
   min-width: 320px;
+}
+
+.shop-description p {
+  margin: 0 0 0.5em;
+}
+
+.shop-description p:last-child {
+  margin-bottom: 0;
+}
+
+.shop-description ul,
+.shop-description ol {
+  margin: 0.25em 0;
+  padding-left: 1.25em;
+}
+
+.shop-description ul {
+  list-style: disc;
+}
+
+.shop-description ol {
+  list-style: decimal;
+}
+
+.shop-description a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.shop-description .ql-align-left {
+  text-align: left;
+}
+
+.shop-description .ql-align-center {
+  text-align: center;
+}
+
+.shop-description .ql-align-right {
+  text-align: right;
+}
+
+.shop-description .ql-align-justify {
+  text-align: justify;
+}
+
+.shop-description .ql-size-small {
+  font-size: 0.75em;
+}
+
+.shop-description .ql-size-large {
+  font-size: 1.5em;
+}
+
+.shop-description .ql-size-huge {
+  font-size: 2.5em;
 }
