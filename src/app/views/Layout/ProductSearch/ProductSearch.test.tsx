@@ -136,6 +136,33 @@ describe('ProductSearch', () => {
     expect(shopCheckbox()).toBeChecked();
   });
 
+  it('shows the search-within-shop option checked by default on a nested detail', () => {
+    renderSearch('/shop/seller-1/publication/product-1');
+
+    expect(shopCheckbox()).toBeChecked();
+  });
+
+  it('searches inside the shop from the nested detail with the option checked', async () => {
+    const user = userEvent.setup();
+    renderSearch('/shop/seller-1/publication/product-1');
+    const searchbox = screen.getByRole('searchbox', { name: 'Buscar productos por nombre' });
+
+    await user.type(searchbox, 'mesa{Enter}');
+
+    expect(currentLocation()).toBe('/shop/seller-1?name=mesa&page=1');
+  });
+
+  it('searches the whole catalog from the nested detail with the option unchecked', async () => {
+    const user = userEvent.setup();
+    renderSearch('/shop/seller-1/publication/product-1');
+
+    await user.click(shopCheckbox());
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar productos por nombre' }), 'mesa');
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+
+    expect(currentLocation()).toBe('/?name=mesa&page=1');
+  });
+
   it('keeps the search inside the shop when the option stays checked', async () => {
     const user = userEvent.setup();
     renderSearch('/shop/seller-1');

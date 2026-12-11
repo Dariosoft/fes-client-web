@@ -62,6 +62,12 @@ export function ProductCard({ product, from }: ProductCardProps) {
 
   const isClipped = nameOffset !== 0;
   const scrollSeconds = Math.max(1, Math.abs(nameOffset) / SCROLL_PIXELS_PER_SECOND);
+  const productHref =
+    from.sellerAccountId === null
+      ? `/publication/${encodeURIComponent(product.id)}`
+      : `/shop/${encodeURIComponent(from.sellerAccountId)}/publication/${encodeURIComponent(
+          product.id,
+        )}`;
 
   return (
     <article
@@ -106,7 +112,7 @@ export function ProductCard({ product, from }: ProductCardProps) {
       </p>
 
       <Link
-        to={`/publication/${encodeURIComponent(product.id)}`}
+        to={productHref}
         state={{ from }}
         aria-label={`Ver ${product.name}`}
         onKeyDown={activateWithSpace}

@@ -7,18 +7,44 @@ export type GetPublicShopInput = {
   signal?: AbortSignal;
 };
 
-function isPublicShop(value: unknown): value is PublicShop {
+const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+function isHexColor(value: unknown): value is string {
+  return typeof value === 'string' && HEX_COLOR_PATTERN.test(value);
+}
+
+function toPublicShop(value: unknown): PublicShop | null {
   if (typeof value !== 'object' || value === null) {
-    return false;
+    return null;
   }
 
   const record = value as Record<string, unknown>;
+  const logo = record.logoUrl ?? record.logo ?? null;
 
-  return (
-    typeof record.name === 'string' &&
-    record.name !== '' &&
-    (record.description === null || typeof record.description === 'string')
-  );
+  if (
+    typeof record.name !== 'string' ||
+    record.name === '' ||
+    !(record.description === null || typeof record.description === 'string') ||
+    !isHexColor(record.headerBackground) ||
+    !isHexColor(record.headerBorder) ||
+    !isHexColor(record.primary) ||
+    !isHexColor(record.accent) ||
+    !isHexColor(record.componentBorder) ||
+    !(logo === null || typeof logo === 'string')
+  ) {
+    return null;
+  }
+
+  return {
+    name: record.name,
+    description: record.description,
+    headerBackground: record.headerBackground,
+    headerBorder: record.headerBorder,
+    primary: record.primary,
+    accent: record.accent,
+    componentBorder: record.componentBorder,
+    logo,
+  };
 }
 
 export async function getPublicShop(input: GetPublicShopInput): Promise<PublicShop | null> {
@@ -41,10 +67,11 @@ export async function getPublicShop(input: GetPublicShopInput): Promise<PublicSh
   }
 
   const payload: unknown = await response.json();
+  const shop = toPublicShop(payload);
 
-  if (!isPublicShop(payload)) {
+  if (shop === null) {
     throw new Error('Shop response shape is invalid');
   }
 
-  return payload;
+  return shop;
 }

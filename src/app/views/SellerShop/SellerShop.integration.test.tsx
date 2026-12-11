@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from '../Layout/Layout';
 import { PublicationDetail } from '../PublicationDetail/PublicationDetail';
 import { Storefront } from '../Storefront/Storefront';
+import { ShopScope } from '../ShopScope/ShopScope';
 import { SellerShop } from './SellerShop';
 
 const publicationDetail = {
@@ -57,7 +58,16 @@ function respond(url: URL): Response {
   }
 
   if (url.pathname === '/accounts/shops/seller-1') {
-    return jsonResponse({ name: 'Bazar del Sur', description: 'Artículos para el hogar.' });
+    return jsonResponse({
+      name: 'Bazar del Sur',
+      description: 'Artículos para el hogar.',
+      headerBackground: '#f8f6f3',
+      headerBorder: '#3f3a35',
+      primary: '#5b544e',
+      accent: '#bd7228',
+      componentBorder: '#d9d3cd',
+      logo: null,
+    });
   }
 
   if (url.pathname === '/catalog/publication') {
@@ -96,7 +106,9 @@ function renderApp(initialEntry: string) {
         <Route element={<Layout />}>
           <Route index element={<Storefront />} />
           <Route path="publication/:id" element={<PublicationDetail />} />
-          <Route path="shop/:sellerAccountId" element={<SellerShop />} />
+          <Route path="shop/:sellerAccountId" element={<ShopScope />}>
+            <Route index element={<SellerShop />} />
+          </Route>
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -214,14 +226,14 @@ describe('SellerShop integration', () => {
     expect(tracker.catalogRequests.at(-1)?.searchParams.get('name')).toBeNull();
   });
 
-  it('shows the shop brand without changing the title or description', async () => {
+  it('shows the shop brand and description without changing the title', async () => {
     document.title = 'Friendly E-Shop';
     renderApp('/shop/seller-1');
 
     expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
     expect(screen.queryByText('Friendly E-Shop')).not.toBeInTheDocument();
     expect(document.title).toBe('Friendly E-Shop');
-    expect(screen.queryByText('Artículos para el hogar.')).not.toBeInTheDocument();
+    expect(await screen.findByText('Artículos para el hogar.')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
     expect(screen.getByRole('search', { name: 'Buscar productos' })).toBeInTheDocument();
   });
@@ -267,7 +279,16 @@ describe('SellerShop integration', () => {
         return Promise.resolve(
           shopAttempts === 1
             ? jsonResponse({}, 503)
-            : jsonResponse({ name: 'Bazar del Sur', description: null }),
+            : jsonResponse({
+                name: 'Bazar del Sur',
+                description: null,
+                headerBackground: '#f8f6f3',
+                headerBorder: '#3f3a35',
+                primary: '#5b544e',
+                accent: '#bd7228',
+                componentBorder: '#d9d3cd',
+                logo: null,
+              }),
         );
       }
 

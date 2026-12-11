@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import type { PublicShop } from '../../../../shared/api/account/types';
-import { PUBLICATION_DETAIL_COPY } from '../../constants';
+import type { PublicShop } from '../../../api/account/types';
+import { PUBLICATION_DETAIL_COPY } from '../constants';
 
 type PublicationShopProps = {
   shop: PublicShop | null;

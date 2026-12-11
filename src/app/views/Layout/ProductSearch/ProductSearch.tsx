@@ -9,8 +9,19 @@ import {
 import { buildCatalogSearchParams } from '../../../shared/lib/catalog-location/catalog-location';
 import { readCatalogSearch } from '../../../shared/lib/catalog-location/read-catalog-search';
 
+const SHOP_DETAIL_PATH = '/shop/:sellerAccountId/publication/:id';
 const SHOP_PATH = '/shop/:sellerAccountId';
 const SEARCH_WITHIN_SHOP_FIELD = 'searchWithinShop';
+
+function readSellerAccountId(pathname: string): string | null {
+  const detailMatch = matchPath(SHOP_DETAIL_PATH, pathname);
+
+  if (detailMatch !== null) {
+    return detailMatch.params.sellerAccountId ?? null;
+  }
+
+  return matchPath(SHOP_PATH, pathname)?.params.sellerAccountId ?? null;
+}
 
 function readSubmittedTerm(form: HTMLFormElement): string {
   const submittedValue = new FormData(form).get(CATALOG_SEARCH_PARAMS.name);
@@ -23,8 +34,7 @@ export function ProductSearch() {
   const location = useLocation();
   const navigate = useNavigate();
   const inputId = useId();
-  const shopMatch = matchPath(SHOP_PATH, location.pathname);
-  const sellerAccountId = shopMatch?.params.sellerAccountId ?? null;
+  const sellerAccountId = readSellerAccountId(location.pathname);
   const appliedTerm = normalizeCatalogSearchTerm(searchParams.get(CATALOG_SEARCH_PARAMS.name) ?? '');
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -78,7 +88,7 @@ export function ProductSearch() {
                 value="shop"
                 defaultChecked
                 aria-label="Buscar solo dentro de esta tienda"
-                className="size-4 shrink-0 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="size-4 shrink-0 cursor-pointer accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               />
             </label>
           </>

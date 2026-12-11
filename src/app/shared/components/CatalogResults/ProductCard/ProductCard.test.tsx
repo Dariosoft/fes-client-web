@@ -6,7 +6,12 @@ import type { Publication } from '../../../api/catalog/types';
 import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { ProductCard } from './ProductCard';
 
-const catalogFrom: CatalogLocation = { name: 'mesa', page: 2, size: 48 };
+const catalogFrom: CatalogLocation = {
+  sellerAccountId: null,
+  name: 'mesa',
+  page: 2,
+  size: 48,
+};
 
 function buildProduct(overrides: Partial<Publication> = {}): Publication {
   return {
@@ -37,7 +42,10 @@ function DestinationProbe() {
   );
 }
 
-function renderCard(product: Publication = buildProduct()) {
+function renderCard(
+  product: Publication = buildProduct(),
+  from: CatalogLocation = catalogFrom,
+) {
   return render(
     <MemoryRouter initialEntries={['/']}>
       <Routes>
@@ -45,7 +53,7 @@ function renderCard(product: Publication = buildProduct()) {
           path="/"
           element={
             <>
-              <ProductCard product={product} from={catalogFrom} />
+              <ProductCard product={product} from={from} />
               <LocationProbe />
             </>
           }
@@ -55,6 +63,15 @@ function renderCard(product: Publication = buildProduct()) {
           element={
             <>
               <h1>Detalle</h1>
+              <DestinationProbe />
+            </>
+          }
+        />
+        <Route
+          path="/shop/:sellerAccountId/publication/:id"
+          element={
+            <>
+              <h1>Detalle de tienda</h1>
               <DestinationProbe />
             </>
           }
@@ -161,7 +178,7 @@ describe('ProductCard', () => {
     await user.click(screen.getByRole('link', { name: 'Ver Zapatillas urbanas' }));
 
     expect(screen.getByTestId('destination')).toHaveTextContent(
-      '/publication/product-1|product-1|{"from":{"name":"mesa","page":2,"size":48}}',
+      '/publication/product-1|product-1|{"from":{"sellerAccountId":null,"name":"mesa","page":2,"size":48}}',
     );
   });
 
@@ -183,6 +200,28 @@ describe('ProductCard', () => {
     await user.keyboard(' ');
 
     expect(screen.getByRole('heading', { name: 'Detalle' })).toBeInTheDocument();
+  });
+
+  it('links to the nested shop detail when the catalog belongs to a shop', async () => {
+    const user = userEvent.setup();
+    const shopFrom: CatalogLocation = {
+      sellerAccountId: 'seller-1',
+      name: 'mesa',
+      page: 2,
+      size: 48,
+    };
+
+    renderCard(buildProduct(), shopFrom);
+
+    const link = screen.getByRole('link', { name: 'Ver Zapatillas urbanas' });
+
+    expect(link).toHaveAttribute('href', '/shop/seller-1/publication/product-1');
+
+    await user.click(link);
+
+    expect(screen.getByTestId('destination')).toHaveTextContent(
+      '/shop/seller-1/publication/product-1|product-1|{"from":{"sellerAccountId":"seller-1","name":"mesa","page":2,"size":48}}',
+    );
   });
 
   it('shows no stock or purchase actions', () => {

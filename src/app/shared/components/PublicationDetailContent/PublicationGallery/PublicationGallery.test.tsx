@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { ProductImage } from '../../../../shared/api/catalog/types';
+import type { ProductImage } from '../../../api/catalog/types';
 import { PublicationGallery } from './PublicationGallery';
 
 const images: ProductImage[] = [

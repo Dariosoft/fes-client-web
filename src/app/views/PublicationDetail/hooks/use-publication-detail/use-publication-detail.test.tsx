@@ -26,7 +26,16 @@ function buildPublication(overrides: Partial<PublicationDetail> = {}): Publicati
   };
 }
 
-const shop: PublicShop = { name: 'Bazar del Sur', description: null };
+const shop: PublicShop = {
+  name: 'Bazar del Sur',
+  description: null,
+  headerBackground: '#f8f6f3',
+  headerBorder: '#3f3a35',
+  primary: '#5b544e',
+  accent: '#bd7228',
+  componentBorder: '#d9d3cd',
+  logo: null,
+};
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -84,6 +93,18 @@ describe('usePublicationDetail', () => {
 
     expect(result.current.state.status).toBe('success');
     expect(result.current.state.shop).toBeNull();
+  });
+
+  it('does not read the shop when withShop is false', async () => {
+    getPublicationMock.mockResolvedValue(buildPublication());
+
+    const { result } = renderHook(() =>
+      usePublicationDetail('product-1', { withShop: false }),
+    );
+
+    await waitFor(() => expect(result.current.state.status).toBe('success'));
+    expect(result.current.state.shop).toBeNull();
+    expect(getPublicShopMock).not.toHaveBeenCalled();
   });
 
   it('keeps the publication when the shop request fails', async () => {
