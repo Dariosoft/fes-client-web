@@ -23,7 +23,7 @@ const ALLOWED_TAGS = [
 const ALLOWED_ATTR = ['href', 'target', 'rel', 'style', 'class', 'data-list'];
 
 function hasText(html: string): boolean {
-  return html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').trim().length > 0;
+  return html.replace(/<[^<>]*>/g, ' ').replace(/&nbsp;/g, ' ').trim().length > 0;
 }
 
 export function ShopDescription({ description }: ShopDescriptionProps) {
