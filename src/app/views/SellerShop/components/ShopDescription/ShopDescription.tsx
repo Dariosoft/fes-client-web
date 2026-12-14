@@ -22,6 +22,23 @@ const ALLOWED_TAGS = [
 
 const ALLOWED_ATTR = ['href', 'target', 'rel', 'style', 'class', 'data-list'];
 
+const RICH_TEXT_CLASS = [
+  'break-words text-base text-muted-foreground',
+  '[&_p]:mb-[0.5em]',
+  '[&_p]:[overflow-wrap:anywhere]',
+  '[&_p:last-child]:mb-0',
+  '[&_ul]:my-[0.25em] [&_ul]:list-disc [&_ul]:pl-[1.25em]',
+  '[&_ol]:my-[0.25em] [&_ol]:list-decimal [&_ol]:pl-[1.25em]',
+  '[&_a]:text-inherit [&_a]:underline',
+  '[&_.ql-align-left]:text-left',
+  '[&_.ql-align-center]:text-center',
+  '[&_.ql-align-right]:text-right',
+  '[&_.ql-align-justify]:text-justify',
+  '[&_.ql-size-small]:text-[0.75em]',
+  '[&_.ql-size-large]:text-[1.5em]',
+  '[&_.ql-size-huge]:text-[2.5em]',
+].join(' ');
+
 function hasText(html: string): boolean {
   return html.replace(/<[^<>]*>/g, ' ').replace(/&nbsp;/g, ' ').trim().length > 0;
 }
@@ -45,7 +62,7 @@ export function ShopDescription({ description }: ShopDescriptionProps) {
   return (
     <footer className="mx-auto w-full min-w-0 border-t-2 border-[#d9d3cd] px-4 py-3">
       <div
-        className="shop-description break-words text-base text-muted-foreground"
+        className={RICH_TEXT_CLASS}
         dangerouslySetInnerHTML={{ __html: sanitized }}
       />
     </footer>
