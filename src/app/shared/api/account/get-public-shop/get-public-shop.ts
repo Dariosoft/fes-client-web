@@ -19,17 +19,20 @@ function toPublicShop(value: unknown): PublicShop | null {
   }
 
   const record = value as Record<string, unknown>;
+  const theme = typeof record.theme === 'object' && record.theme !== null
+    ? (record.theme as Record<string, unknown>)
+    : record;
   const logo = record.logoUrl ?? record.logo ?? null;
 
   if (
     typeof record.name !== 'string' ||
     record.name === '' ||
     !(record.description === null || typeof record.description === 'string') ||
-    !isHexColor(record.headerBackground) ||
-    !isHexColor(record.headerBorder) ||
-    !isHexColor(record.primary) ||
-    !isHexColor(record.accent) ||
-    !isHexColor(record.componentBorder) ||
+    !isHexColor(theme.headerBackground) ||
+    !isHexColor(theme.headerBorder) ||
+    !isHexColor(theme.primary) ||
+    !isHexColor(theme.accent) ||
+    !isHexColor(theme.componentBorder) ||
     !(logo === null || typeof logo === 'string')
   ) {
     return null;
@@ -38,11 +41,11 @@ function toPublicShop(value: unknown): PublicShop | null {
   return {
     name: record.name,
     description: record.description,
-    headerBackground: record.headerBackground,
-    headerBorder: record.headerBorder,
-    primary: record.primary,
-    accent: record.accent,
-    componentBorder: record.componentBorder,
+    headerBackground: theme.headerBackground,
+    headerBorder: theme.headerBorder,
+    primary: theme.primary,
+    accent: theme.accent,
+    componentBorder: theme.componentBorder,
     logo,
   };
 }

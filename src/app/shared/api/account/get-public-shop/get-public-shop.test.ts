@@ -42,6 +42,24 @@ describe('getPublicShop', () => {
     expect(firstFetchCall()?.[1]?.headers).toEqual({ Accept: 'application/json' });
   });
 
+  it('maps the nested theme response shape', async () => {
+    const nestedResponse = {
+      name: validResponse.name,
+      description: validResponse.description,
+      theme: {
+        headerBackground: validResponse.headerBackground,
+        headerBorder: validResponse.headerBorder,
+        primary: validResponse.primary,
+        accent: validResponse.accent,
+        componentBorder: validResponse.componentBorder,
+      },
+      logoUrl: validResponse.logo,
+    };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(nestedResponse));
+
+    await expect(getPublicShop({ sellerAccountId: 'seller-1' })).resolves.toEqual(validResponse);
+  });
+
   it('forwards the abort signal to fetch', async () => {
     const controller = new AbortController();
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(validResponse));
