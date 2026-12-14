@@ -7,7 +7,8 @@ import { getPublicShop } from '../../shared/api/account/get-public-shop/get-publ
 import type { PublicShop } from '../../shared/api/account/types';
 import { getPublications } from '../../shared/api/catalog/get-publications/get-publications';
 import type { PublicationsResponse } from '../../shared/api/catalog/types';
-import type { LayoutOutletContext } from '../../shared/config/shop-chrome';
+import type { LayoutOutletContext, ShopChrome } from '../../shared/config/shop-chrome';
+import { ShopScope } from '../ShopScope/ShopScope';
 import { SellerShop } from './SellerShop';
 
 vi.mock('../../shared/api/account/get-public-shop/get-public-shop');
@@ -19,6 +20,12 @@ const getPublicationsMock = vi.mocked(getPublications);
 const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
+  headerBackground: '#f8f6f3',
+  headerBorder: '#3f3a35',
+  primary: '#5b544e',
+  accent: '#bd7228',
+  componentBorder: '#d9d3cd',
+  logo: null,
 };
 
 function catalogPage(overrides: Partial<PublicationsResponse> = {}): PublicationsResponse {
@@ -41,13 +48,13 @@ function catalogPage(overrides: Partial<PublicationsResponse> = {}): Publication
   };
 }
 
-function BrandsLayout() {
-  const [shopName, setShopName] = useState<string | null>(null);
-  const context = useMemo<LayoutOutletContext>(() => ({ setShopName }), []);
+function ChromeHost() {
+  const [chrome, setChrome] = useState<ShopChrome>({ shop: null, themeEnabled: true });
+  const context = useMemo<LayoutOutletContext>(() => ({ setShopChrome: setChrome }), []);
 
   return (
     <>
-      <p data-testid="brand">{shopName ?? 'Friendly E-Shop'}</p>
+      <p data-testid="brand">{chrome.shop?.name ?? 'Friendly E-Shop'}</p>
       <Outlet context={context} />
     </>
   );
@@ -57,8 +64,10 @@ function renderShop(initialEntry = '/shop/seller-1') {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <Routes>
-        <Route element={<BrandsLayout />}>
-          <Route path="/shop/:sellerAccountId" element={<SellerShop />} />
+        <Route element={<ChromeHost />}>
+          <Route path="/shop/:sellerAccountId" element={<ShopScope />}>
+            <Route index element={<SellerShop />} />
+          </Route>
           <Route path="/" element={<p>Catálogo global</p>} />
         </Route>
       </Routes>
@@ -82,7 +91,7 @@ describe('SellerShop', () => {
     expect(screen.getByTestId('brand')).toHaveTextContent('Friendly E-Shop');
   });
 
-  it('shows the shop name as brand and renders the shop grid', async () => {
+  it('shows the shop name as brand and renders the shop grid with its description', async () => {
     getPublicShopMock.mockResolvedValue(shop);
 
     renderShop('/shop/seller-1?name=mesa');
@@ -93,7 +102,16 @@ describe('SellerShop', () => {
       sellerAccountId: 'seller-1',
       name: 'mesa',
     });
-    expect(screen.queryByText('Artículos para el hogar.')).not.toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toHaveTextContent('Artículos para el hogar.');
+  });
+
+  it('does not render the description footer when the shop has no description', async () => {
+    getPublicShopMock.mockResolvedValue({ ...shop, description: null });
+
+    renderShop();
+
+    expect(await screen.findByRole('heading', { name: 'Mesa ratona' })).toBeInTheDocument();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
   });
 
   it('keeps the page with an error and retries without redirecting', async () => {

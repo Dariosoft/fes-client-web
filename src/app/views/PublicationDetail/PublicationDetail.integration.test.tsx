@@ -64,7 +64,16 @@ function respond(url: URL): Response {
   }
 
   if (url.pathname === '/accounts/shops/seller-1') {
-    return jsonResponse({ name: 'Bazar del Sur', description: null });
+    return jsonResponse({
+      name: 'Bazar del Sur',
+      description: null,
+      headerBackground: '#f8f6f3',
+      headerBorder: '#3f3a35',
+      primary: '#5b544e',
+      accent: '#bd7228',
+      componentBorder: '#d9d3cd',
+      logo: null,
+    });
   }
 
   return jsonResponse({}, 404);
@@ -124,6 +133,25 @@ describe('PublicationDetail integration', () => {
 
     await waitFor(() => expect(currentLocation()).toBe('/?name=mesa&page=2&size=48'));
     expect(await screen.findByText('Página 2 de 3')).toBeInTheDocument();
+  });
+
+  it('keeps the global detail without a shop theme or shop search option', async () => {
+    const { container } = renderApp('/publication/product-1');
+
+    await screen.findByRole('heading', { level: 1, name: 'Mesa ratona' });
+
+    expect(
+      screen.queryByRole('checkbox', { name: 'Buscar solo dentro de esta tienda' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('Friendly E-Shop')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Artículos para el hogar.'),
+    ).not.toBeInTheDocument();
+
+    const root = container.querySelector('.min-h-dvh');
+
+    expect(root).toBeInstanceOf(HTMLElement);
+    expect((root as HTMLElement).style.getPropertyValue('--color-primary')).toBe('');
   });
 
   it('opens a direct detail URL without a session and returns to the default catalog', async () => {

@@ -1,4 +1,4 @@
-import { PUBLICATION_DETAIL_COPY } from '../../constants';
+import { PUBLICATION_DETAIL_COPY } from '../constants';
 
 type PublicationDetailStatusProps =
   | { status: 'loading' }

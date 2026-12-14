@@ -53,7 +53,7 @@ export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResults
     state.status === 'success' && (totalPages === 0 ? page > 1 : page > totalPages);
   const shouldShowLoading = shouldCanonicalizeSearch || isPageOutOfRange;
   const content = resolveContent(state, name, shouldShowLoading);
-  const from: CatalogLocation = { name, page, size };
+  const from: CatalogLocation = { sellerAccountId: sellerAccountId ?? null, name, page, size };
 
   useEffect(() => {
     if (!shouldShowLoading) {

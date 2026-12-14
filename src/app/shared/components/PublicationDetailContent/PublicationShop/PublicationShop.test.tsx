@@ -1,19 +1,31 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
+import type { PublicShop } from '../../../api/account/types';
 import { PublicationShop } from './PublicationShop';
 
-function renderShop(shop: { name: string; description: string | null } | null) {
+const shop: PublicShop = {
+  name: 'Bazar del Sur',
+  description: null,
+  headerBackground: '#f8f6f3',
+  headerBorder: '#3f3a35',
+  primary: '#5b544e',
+  accent: '#bd7228',
+  componentBorder: '#d9d3cd',
+  logo: null,
+};
+
+function renderShop(currentShop: PublicShop | null) {
   return render(
     <MemoryRouter>
-      <PublicationShop shop={shop} sellerAccountId="seller/1" />
+      <PublicationShop shop={currentShop} sellerAccountId="seller/1" />
     </MemoryRouter>,
   );
 }
 
 describe('PublicationShop', () => {
   it('links to the shop with an accessible name', () => {
-    renderShop({ name: 'Bazar del Sur', description: null });
+    renderShop(shop);
 
     const link = screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' });
 
@@ -23,7 +35,7 @@ describe('PublicationShop', () => {
   });
 
   it('is reachable with the keyboard', () => {
-    renderShop({ name: 'Bazar del Sur', description: null });
+    renderShop(shop);
 
     const link = screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' });
     link.focus();

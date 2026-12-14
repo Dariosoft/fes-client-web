@@ -7,18 +7,47 @@ export type GetPublicShopInput = {
   signal?: AbortSignal;
 };
 
-function isPublicShop(value: unknown): value is PublicShop {
+const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+function isHexColor(value: unknown): value is string {
+  return typeof value === 'string' && HEX_COLOR_PATTERN.test(value);
+}
+
+function toPublicShop(value: unknown): PublicShop | null {
   if (typeof value !== 'object' || value === null) {
-    return false;
+    return null;
   }
 
   const record = value as Record<string, unknown>;
+  const theme = typeof record.theme === 'object' && record.theme !== null
+    ? (record.theme as Record<string, unknown>)
+    : record;
+  const logo = record.logoUrl ?? record.logo ?? null;
 
-  return (
-    typeof record.name === 'string' &&
-    record.name !== '' &&
-    (record.description === null || typeof record.description === 'string')
-  );
+  if (
+    typeof record.name !== 'string' ||
+    record.name === '' ||
+    !(record.description === null || typeof record.description === 'string') ||
+    !isHexColor(theme.headerBackground) ||
+    !isHexColor(theme.headerBorder) ||
+    !isHexColor(theme.primary) ||
+    !isHexColor(theme.accent) ||
+    !isHexColor(theme.componentBorder) ||
+    !(logo === null || typeof logo === 'string')
+  ) {
+    return null;
+  }
+
+  return {
+    name: record.name,
+    description: record.description,
+    headerBackground: theme.headerBackground,
+    headerBorder: theme.headerBorder,
+    primary: theme.primary,
+    accent: theme.accent,
+    componentBorder: theme.componentBorder,
+    logo,
+  };
 }
 
 export async function getPublicShop(input: GetPublicShopInput): Promise<PublicShop | null> {
@@ -41,10 +70,11 @@ export async function getPublicShop(input: GetPublicShopInput): Promise<PublicSh
   }
 
   const payload: unknown = await response.json();
+  const shop = toPublicShop(payload);
 
-  if (!isPublicShop(payload)) {
+  if (shop === null) {
     throw new Error('Shop response shape is invalid');
   }
 
-  return payload;
+  return shop;
 }

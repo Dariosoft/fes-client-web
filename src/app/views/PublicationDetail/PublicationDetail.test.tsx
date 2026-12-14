@@ -28,7 +28,16 @@ function buildPublication(overrides: Partial<PublicationDetailData> = {}): Publi
   };
 }
 
-const shop: PublicShop = { name: 'Bazar del Sur', description: null };
+const shop: PublicShop = {
+  name: 'Bazar del Sur',
+  description: null,
+  headerBackground: '#f8f6f3',
+  headerBorder: '#3f3a35',
+  primary: '#5b544e',
+  accent: '#bd7228',
+  componentBorder: '#d9d3cd',
+  logo: null,
+};
 
 function LocationProbe() {
   const location = useLocation();

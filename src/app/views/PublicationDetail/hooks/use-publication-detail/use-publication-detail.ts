@@ -44,7 +44,14 @@ function toError(value: unknown): Error {
   return value instanceof Error ? value : new Error(String(value));
 }
 
-export function usePublicationDetail(id: string | undefined): {
+export type UsePublicationDetailOptions = {
+  withShop?: boolean;
+};
+
+export function usePublicationDetail(
+  id: string | undefined,
+  { withShop = true }: UsePublicationDetailOptions = {},
+): {
   state: PublicationDetailState;
   retry: () => void;
 } {
@@ -94,7 +101,7 @@ export function usePublicationDetail(id: string | undefined): {
   const sellerAccountId = loadedPublication?.sellerAccountId;
 
   useEffect(() => {
-    if (sellerAccountId === undefined) {
+    if (!withShop || sellerAccountId === undefined) {
       return;
     }
 
@@ -121,7 +128,7 @@ export function usePublicationDetail(id: string | undefined): {
     return () => {
       controller.abort();
     };
-  }, [requestKey, sellerAccountId]);
+  }, [requestKey, sellerAccountId, withShop]);
 
   function retry() {
     setAttempt((current) => current + 1);
