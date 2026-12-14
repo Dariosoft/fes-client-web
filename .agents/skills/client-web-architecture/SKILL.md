@@ -55,6 +55,13 @@ Apply these rules to `client-web` structure and ownership.
 - Use English for code and Spanish for user-facing copy.
 - Preserve responsive behavior from 320 px, semantic HTML, keyboard operation, visible focus, and accessible status/error announcements.
 
+## Styling Ownership
+
+- Keep `src/styles.css` for global concerns only: Tailwind import, `@theme` design tokens, base element rules (for example `html`, `body`), and styles shared by the whole storefront.
+- Never add view-, route-, feature-, or component-specific selectors to `src/styles.css`. If a rule targets one screen or component, keep it colocated with that owner.
+- Prefer Tailwind utility classes in the component markup. For HTML injected through `dangerouslySetInnerHTML`, scope descendant styles under the owning wrapper with Tailwind arbitrary variants (for example `[&_p]:mb-[0.5em]`) or a colocated CSS module/stylesheet imported by that component.
+- Promote a style to `src/styles.css` only when it is genuinely global chrome or a reusable design token; otherwise encapsulation wins.
+
 ## Dependencies And Verification
 
 - Pin dependency versions exactly and update the lockfile.
