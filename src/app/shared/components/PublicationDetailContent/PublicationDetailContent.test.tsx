@@ -13,6 +13,7 @@ const publication: PublicationDetail = {
   stock: 3,
   description: 'Suela de goma, talle 42, uso diario.',
   sellerAccountId: 'seller-1',
+  category: null,
   images: [{ id: 'image-1', url: 'https://cdn.fes.test/zapatillas.webp' }],
 };
 
@@ -65,5 +66,35 @@ describe('PublicationDetailContent', () => {
     expect(screen.getByText('Este producto no tiene descripción.')).toBeInTheDocument();
     expect(screen.getByText('Disponible')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2, name: 'Tienda' })).not.toBeInTheDocument();
+  });
+
+  it('renders the category pill between the name and the price', () => {
+    renderContent({
+      ...publication,
+      category: { id: 'cat-1', name: 'Calzado' },
+    });
+
+    const name = screen.getByRole('heading', { level: 1, name: 'Zapatillas urbanas' });
+    const pill = screen.getByLabelText('Categoría: Calzado');
+    const price = screen.getByText(/\$\s45\.999,50/);
+
+    expect(pill).toHaveTextContent('Calzado');
+    expect(
+      name.compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      pill.compareDocumentPosition(price) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Zapatillas urbanas' })).toBeInTheDocument();
+    expect(screen.getByText('3 disponibles')).toBeInTheDocument();
+    expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
+  });
+
+  it('does not render the category pill when the publication has no category', () => {
+    renderContent({ ...publication, category: null });
+
+    expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
+    expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
   });
 });

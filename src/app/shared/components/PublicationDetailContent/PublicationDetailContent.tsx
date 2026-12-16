@@ -3,6 +3,7 @@ import type { PublicationDetail as PublicationDetailData } from '../../api/catal
 import { formatPrice } from '../../lib/format-price/format-price';
 import { formatStockLabel } from '../../lib/format-stock-label/format-stock-label';
 import { PUBLICATION_DETAIL_COPY } from './constants';
+import { PublicationCategoryPill } from './PublicationCategoryPill/PublicationCategoryPill';
 import { PublicationGallery } from './PublicationGallery/PublicationGallery';
 import { PublicationShop } from './PublicationShop/PublicationShop';
 
@@ -27,6 +28,8 @@ export function PublicationDetailContent({ publication, shop }: PublicationDetai
         <h1 className="min-w-0 break-words font-display text-2xl font-bold text-foreground sm:text-3xl">
           {publication.name}
         </h1>
+
+        <PublicationCategoryPill category={publication.category} />
 
         <p className="font-display text-2xl font-bold text-foreground">
           {formatPrice(publication.price, publication.currency)}

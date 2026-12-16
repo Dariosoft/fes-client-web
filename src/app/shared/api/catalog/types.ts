@@ -3,12 +3,18 @@ export type ProductImage = {
   url: string;
 };
 
+export type PublicationCategory = {
+  id: string;
+  name: string;
+};
+
 export type Publication = {
   id: string;
   name: string;
   price: number;
   currency: string;
   stock: number | null;
+  category: PublicationCategory | null;
   images: ProductImage[];
 };
 
@@ -20,6 +26,7 @@ export type PublicationDetail = {
   stock: number | null;
   description: string | null;
   sellerAccountId: string;
+  category: PublicationCategory | null;
   images: ProductImage[];
 };
 

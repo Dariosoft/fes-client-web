@@ -37,6 +37,7 @@ function catalogPage(overrides: Partial<PublicationsResponse> = {}): Publication
         price: 45999.5,
         currency: 'ARS',
         stock: 3,
+        category: null,
         images: [],
       },
     ],
@@ -46,6 +47,29 @@ function catalogPage(overrides: Partial<PublicationsResponse> = {}): Publication
     totalPages: 1,
     ...overrides,
   };
+}
+
+function categorizedItems() {
+  return [
+    {
+      id: 'product-zapatillas',
+      name: 'Zapatillas urbanas',
+      price: 45999.5,
+      currency: 'ARS',
+      stock: 3,
+      category: { id: 'cat-calzado', name: 'Calzado' },
+      images: [],
+    },
+    {
+      id: 'product-bufanda',
+      name: 'Bufanda',
+      price: 8999,
+      currency: 'ARS',
+      stock: 2,
+      category: { id: 'cat-accesorios', name: 'Accesorios' },
+      images: [],
+    },
+  ];
 }
 
 function ChromeHost() {
@@ -89,6 +113,7 @@ describe('SellerShop', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Cargando tienda…');
     expect(screen.getByTestId('brand')).toHaveTextContent('Friendly E-Shop');
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
   });
 
   it('shows the shop name as brand and renders the shop grid with its description', async () => {
@@ -126,6 +151,7 @@ describe('SellerShop', () => {
       'No pudimos cargar la tienda. Revisá tu conexión e intentá de nuevo.',
     );
     expect(screen.queryByText('Catálogo global')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
@@ -140,5 +166,92 @@ describe('SellerShop', () => {
 
     expect(await screen.findByText('Catálogo global')).toBeInTheDocument();
     await waitFor(() => expect(getPublicationsMock).not.toHaveBeenCalled());
+  });
+
+  it('groups the shop products by category and omits Sin categoria when all are categorized', async () => {
+    getPublicShopMock.mockResolvedValue(shop);
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({ items: categorizedItems(), totalItems: 2, totalPages: 1 }),
+    );
+
+    renderShop();
+
+    expect(await screen.findByRole('button', { name: 'Accesorios' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Calzado' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
+  });
+
+  it('shows Sin categoria only when the current page has uncategorized products', async () => {
+    getPublicShopMock.mockResolvedValue(shop);
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({
+        items: [...categorizedItems(), ...catalogPage().items],
+        totalItems: 3,
+        totalPages: 1,
+      }),
+    );
+
+    renderShop();
+
+    expect(await screen.findByRole('button', { name: 'Sin categoria' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Calzado' })).toBeInTheDocument();
+  });
+
+  it('keeps grouping the shop results when searching inside the shop', async () => {
+    getPublicShopMock.mockResolvedValue(shop);
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({ items: categorizedItems(), totalItems: 2, totalPages: 1 }),
+    );
+
+    renderShop('/shop/seller-1?name=zapatillas');
+
+    expect(await screen.findByRole('button', { name: 'Calzado' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Accesorios' })).toBeInTheDocument();
+    expect(getPublicationsMock.mock.calls.at(-1)?.[0]).toMatchObject({
+      sellerAccountId: 'seller-1',
+      name: 'zapatillas',
+    });
+  });
+
+  it('does not render groups while the shop catalog is loading, fails or is empty', async () => {
+    getPublicShopMock.mockResolvedValue(shop);
+
+    getPublicationsMock.mockImplementationOnce(() => new Promise(() => undefined));
+
+    const loadingView = renderShop('/shop/seller-1');
+
+    expect(await screen.findByText('Cargando productos…')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
+    loadingView.unmount();
+
+    getPublicationsMock.mockRejectedValueOnce(new Error('network down'));
+
+    const errorView = renderShop('/shop/seller-1');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos cargar los productos. Revisá tu conexión e intentá de nuevo.',
+    );
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
+    errorView.unmount();
+
+    getPublicationsMock.mockResolvedValueOnce(
+      catalogPage({ items: [], totalItems: 0, totalPages: 0 }),
+    );
+
+    renderShop('/shop/seller-1');
+
+    expect(
+      await screen.findByText('Esta tienda todavía no tiene productos disponibles.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
   });
 });

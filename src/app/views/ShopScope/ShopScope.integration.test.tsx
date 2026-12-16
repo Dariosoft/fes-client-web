@@ -28,6 +28,7 @@ const publicationDetail = {
   stock: 2,
   description: 'Madera maciza con terminación natural.',
   sellerAccountId: 'seller-1',
+  category: null,
   images: [],
 };
 

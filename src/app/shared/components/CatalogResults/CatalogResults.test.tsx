@@ -22,9 +22,40 @@ function buildProducts(count: number): Publication[] {
     price: 1000 + index,
     currency: 'ARS',
     stock: 3,
+    category: null,
     images: [],
   }));
 }
+
+const categorizedProducts: Publication[] = [
+  {
+    id: 'product-zapatillas',
+    name: 'Zapatillas urbanas',
+    price: 45999.5,
+    currency: 'ARS',
+    stock: 3,
+    category: { id: 'cat-calzado', name: 'Calzado' },
+    images: [],
+  },
+  {
+    id: 'product-bufanda',
+    name: 'Bufanda',
+    price: 8999,
+    currency: 'ARS',
+    stock: 2,
+    category: { id: 'cat-accesorios', name: 'Accesorios' },
+    images: [],
+  },
+  {
+    id: 'product-billetera',
+    name: 'Billetera',
+    price: 18999,
+    currency: 'ARS',
+    stock: null,
+    category: null,
+    images: [],
+  },
+];
 
 function catalogPage(overrides: Partial<PublicationsResponse> = {}): PublicationsResponse {
   return {
@@ -212,5 +243,128 @@ describe('CatalogResults', () => {
     expect(screen.getByTestId('state')).toHaveTextContent(
       '"from":{"sellerAccountId":null,"name":"mesa","page":1,"size":24}',
     );
+  });
+
+  it('groups products by category when the catalog belongs to a shop', async () => {
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({ items: categorizedProducts, totalItems: 3, totalPages: 1 }),
+    );
+
+    renderResults('/shop/seller-1', 'seller-1');
+
+    expect(await screen.findByRole('button', { name: 'Accesorios' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Calzado' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Sin categoria' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByRole('heading', { name: 'Bufanda' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Zapatillas urbanas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Billetera' })).toBeInTheDocument();
+  });
+
+  it('renders a flat grid without groups when there is no seller account', async () => {
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({ items: categorizedProducts, totalItems: 3, totalPages: 1 }),
+    );
+
+    renderResults();
+
+    expect(await screen.findByRole('heading', { name: 'Zapatillas urbanas' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: 'Calzado' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Accesorios' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
+  });
+
+  it('keeps grouping the current page when searching inside a shop', async () => {
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({ items: categorizedProducts, totalItems: 3, totalPages: 1 }),
+    );
+
+    renderResults('/shop/seller-1?name=zapatillas', 'seller-1');
+
+    expect(await screen.findByRole('button', { name: 'Calzado' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sin categoria' })).toBeInTheDocument();
+    expect(getPublicationsMock.mock.calls.at(-1)?.[0]).toMatchObject({
+      sellerAccountId: 'seller-1',
+      name: 'zapatillas',
+    });
+  });
+
+  it('does not render groups while loading a shop catalog', () => {
+    getPublicationsMock.mockImplementation(() => new Promise(() => undefined));
+
+    renderResults('/shop/seller-1', 'seller-1');
+
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+
+  it('does not render groups when the shop catalog fails', async () => {
+    getPublicationsMock.mockRejectedValue(new Error('network down'));
+
+    renderResults('/shop/seller-1', 'seller-1');
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+
+  it('does not render groups when the shop catalog is empty', async () => {
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({ items: [], totalItems: 0, totalPages: 0 }),
+    );
+
+    renderResults('/shop/seller-1', 'seller-1');
+
+    expect(await screen.findByText(emptyCatalog.title)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+
+  it('keeps grouped pagination and page size changes using the API total pages', async () => {
+    const user = userEvent.setup();
+    getPublicationsMock.mockImplementation(({ page, size }) =>
+      Promise.resolve(
+        catalogPage({
+          page,
+          size,
+          items: categorizedProducts,
+          totalItems: 3,
+          totalPages: 2,
+        }),
+      ),
+    );
+
+    renderResults('/shop/seller-1?page=1&size=24', 'seller-1');
+    await screen.findByRole('button', { name: 'Calzado' });
+    expect(screen.getByText('Página 1 de 2')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Página 2' }));
+
+    await waitFor(() => expect(currentLocation()).toBe('/shop/seller-1?page=2'));
+    expect(getPublicationsMock.mock.calls.at(-1)?.[0]).toMatchObject({
+      sellerAccountId: 'seller-1',
+      page: 2,
+      size: 24,
+    });
+    expect(screen.getByRole('button', { name: 'Accesorios' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Productos por página 24' }));
+    await user.click(screen.getByRole('option', { name: '48' }));
+
+    await waitFor(() => expect(currentLocation()).toBe('/shop/seller-1?page=1&size=48'));
+    expect(getPublicationsMock.mock.calls.at(-1)?.[0]).toMatchObject({
+      sellerAccountId: 'seller-1',
+      page: 1,
+      size: 48,
+    });
   });
 });

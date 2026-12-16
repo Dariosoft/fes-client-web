@@ -7,9 +7,11 @@ import {
 } from '../../lib/catalog-location/catalog-location';
 import { readCatalogSearch } from '../../lib/catalog-location/read-catalog-search';
 import { CatalogToolbar } from './CatalogToolbar/CatalogToolbar';
+import { ProductCategoryGroups } from './ProductCategoryGroups/ProductCategoryGroups';
 import { ProductGrid } from './ProductGrid/ProductGrid';
 import { ProductGridStatus } from './ProductGridStatus/ProductGridStatus';
 import type { CatalogEmptyCopy } from './constants';
+import { groupProductsByCategory } from './group-products-by-category/group-products-by-category';
 import { usePublications } from './hooks/use-publications/use-publications';
 import type { PublicationsState } from './hooks/use-publications/use-publications';
 
@@ -54,6 +56,7 @@ export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResults
   const shouldShowLoading = shouldCanonicalizeSearch || isPageOutOfRange;
   const content = resolveContent(state, name, shouldShowLoading);
   const from: CatalogLocation = { sellerAccountId: sellerAccountId ?? null, name, page, size };
+  const isShopCatalog = sellerAccountId !== undefined && sellerAccountId !== '';
 
   useEffect(() => {
     if (!shouldShowLoading) {
@@ -89,7 +92,14 @@ export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResults
           emptyCatalog={emptyCatalog}
         />
       ) : null}
-      {content.kind === 'grid' ? (
+      {content.kind === 'grid' && isShopCatalog ? (
+        <ProductCategoryGroups
+          groups={groupProductsByCategory(content.products)}
+          size={size}
+          from={from}
+        />
+      ) : null}
+      {content.kind === 'grid' && !isShopCatalog ? (
         <ProductGrid products={content.products} size={size} from={from} />
       ) : null}
     </div>

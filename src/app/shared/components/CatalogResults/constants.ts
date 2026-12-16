@@ -10,6 +10,7 @@ export const CATALOG_RESULTS_COPY = {
   error: 'No pudimos cargar los productos. Revisá tu conexión e intentá de nuevo.',
   retry: 'Reintentar',
   pageSize: 'Productos por página',
+  uncategorizedGroup: 'Sin categoria',
 } as const;
 
 export function buildEmptySearchMessage(searchTerm: string): string {

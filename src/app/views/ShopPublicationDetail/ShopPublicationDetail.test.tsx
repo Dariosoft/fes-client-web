@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useMemo } from 'react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
@@ -41,6 +41,7 @@ function buildPublication(overrides: Partial<PublicationDetailData> = {}): Publi
     stock: 3,
     description: 'Suela de goma, talle 42, uso diario.',
     sellerAccountId: 'seller-1',
+    category: null,
     images: [{ id: 'image-1', url: 'https://cdn.fes.test/zapatillas.webp' }],
     ...overrides,
   };
@@ -165,11 +166,52 @@ describe('ShopPublicationDetail', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
     expect(screen.getByText('Bazar del Sur')).toBeInTheDocument();
     expect(screen.queryByText('Artículos para el hogar.')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
+  });
+
+  it('renders the category pill with the same text and appearance as the global detail', async () => {
+    getPublicationMock.mockResolvedValue(
+      buildPublication({ category: { id: 'cat-1', name: 'Calzado' } }),
+    );
+
+    renderDetail();
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
+    ).toBeInTheDocument();
+    const pill = screen.getByLabelText('Categoría: Calzado');
+
+    expect(pill).toHaveTextContent('Calzado');
+    expect(pill).toHaveClass(
+      'max-w-full',
+      'min-w-0',
+      'whitespace-normal',
+      'break-words',
+      'rounded-full',
+      'bg-muted',
+    );
+    expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
+  });
+
+  it('does not render the category pill when the publication has no category', async () => {
+    getPublicationMock.mockResolvedValue(buildPublication({ category: null }));
+
+    renderDetail();
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
   });
 
   it('treats a publication from another seller as not found and suppresses the theme', async () => {
     const setThemeEnabled = vi.fn();
-    getPublicationMock.mockResolvedValue(buildPublication({ sellerAccountId: 'seller-2' }));
+    getPublicationMock.mockResolvedValue(
+      buildPublication({
+        sellerAccountId: 'seller-2',
+        category: { id: 'cat-1', name: 'Calzado' },
+      }),
+    );
 
     renderDetail({ setThemeEnabled });
 
@@ -178,7 +220,8 @@ describe('ShopPublicationDetail', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('Bazar del Sur')).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2, name: 'Tienda' })).not.toBeInTheDocument();
-    expect(setThemeEnabled).toHaveBeenLastCalledWith(false);
+    expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
+    await waitFor(() => expect(setThemeEnabled).toHaveBeenLastCalledWith(false));
     expect(backLink()).toHaveAttribute('href', '/shop/seller-1');
   });
 
@@ -189,7 +232,7 @@ describe('ShopPublicationDetail', () => {
     const { unmount } = renderDetail({ setThemeEnabled });
 
     await screen.findByRole('heading', { level: 1, name: 'Publicación no encontrada' });
-    expect(setThemeEnabled).toHaveBeenLastCalledWith(false);
+    await waitFor(() => expect(setThemeEnabled).toHaveBeenLastCalledWith(false));
 
     unmount();
 

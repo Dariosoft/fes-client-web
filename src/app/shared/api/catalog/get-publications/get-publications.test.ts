@@ -9,6 +9,7 @@ const validResponse = {
       price: 45999.5,
       currency: 'ARS',
       stock: 3,
+      category: { id: 'cat-1', name: 'Calzado' },
       images: [{ id: 'image-1', url: 'https://cdn.friendly-e-shop.test/zapatillas.webp' }],
     },
   ],
@@ -156,6 +157,36 @@ describe('getPublications', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(withoutStock));
 
     await expect(getPublications({ name: '', page: 1, size: 24 })).resolves.toEqual(withoutStock);
+  });
+
+  it('accepts a product without a category', async () => {
+    const withoutCategory = {
+      ...validResponse,
+      items: [{ ...validResponse.items[0], category: null }],
+    };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(withoutCategory));
+
+    await expect(getPublications({ name: '', page: 1, size: 24 })).resolves.toEqual(
+      withoutCategory,
+    );
+  });
+
+  it.each([
+    ['a missing category', { category: undefined }],
+    ['a non-object category', { category: 'cat-1' }],
+    ['a category without id', { category: { name: 'Calzado' } }],
+    ['a category with an empty id', { category: { id: '', name: 'Calzado' } }],
+    ['a category without name', { category: { id: 'cat-1' } }],
+    ['a category with an empty name', { category: { id: 'cat-1', name: '' } }],
+  ])('rejects a product with %s', (_label, overrides) => {
+    const invalidProduct = { ...validResponse.items[0], ...overrides };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      jsonResponse({ ...validResponse, items: [invalidProduct] }),
+    );
+
+    return expect(getPublications({ name: '', page: 1, size: 24 })).rejects.toThrow(
+      'Catalog response shape is invalid',
+    );
   });
 
   it('propagates the abort error from fetch', async () => {

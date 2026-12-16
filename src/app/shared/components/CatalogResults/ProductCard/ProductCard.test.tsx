@@ -20,6 +20,7 @@ function buildProduct(overrides: Partial<Publication> = {}): Publication {
     price: 45999.5,
     currency: 'ARS',
     stock: 7,
+    category: null,
     images: [{ id: 'image-1', url: 'https://cdn.friendly-e-shop.test/zapatillas.webp' }],
     ...overrides,
   };

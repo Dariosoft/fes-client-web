@@ -17,6 +17,7 @@ function catalogPage(page: number, totalPages = 3): PublicationsResponse {
         price: 12000,
         currency: 'ARS',
         stock: 4,
+        category: null,
         images: [],
       },
     ],

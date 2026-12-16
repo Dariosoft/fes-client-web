@@ -1,6 +1,11 @@
 import { getApiBaseUrl } from '../../../config/api-base-url';
 import { CATALOG_PATHS, CATALOG_QUERY_PARAMS } from '../constants';
-import type { ProductImage, Publication, PublicationsResponse } from '../types';
+import type {
+  ProductImage,
+  Publication,
+  PublicationCategory,
+  PublicationsResponse,
+} from '../types';
 
 export type GetPublicationsInput = {
   sellerAccountId?: string;
@@ -22,6 +27,20 @@ function isProductImage(value: unknown): value is ProductImage {
   return isRecord(value) && typeof value.id === 'string' && typeof value.url === 'string';
 }
 
+function isPublicationCategory(value: unknown): value is PublicationCategory {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    value.id !== '' &&
+    typeof value.name === 'string' &&
+    value.name !== ''
+  );
+}
+
+function isCategory(value: unknown): value is PublicationCategory | null {
+  return value === null || isPublicationCategory(value);
+}
+
 function isPublication(value: unknown): value is Publication {
   return (
     isRecord(value) &&
@@ -32,6 +51,7 @@ function isPublication(value: unknown): value is Publication {
     typeof value.currency === 'string' &&
     value.currency !== '' &&
     (value.stock === null || typeof value.stock === 'number') &&
+    isCategory(value.category) &&
     Array.isArray(value.images) &&
     value.images.every(isProductImage)
   );

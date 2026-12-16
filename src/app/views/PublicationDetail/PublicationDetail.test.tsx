@@ -23,6 +23,7 @@ function buildPublication(overrides: Partial<PublicationDetailData> = {}): Publi
     stock: 3,
     description: 'Suela de goma, talle 42, uso diario.',
     sellerAccountId: 'seller-1',
+    category: null,
     images: [{ id: 'image-1', url: 'https://cdn.fes.test/zapatillas.webp' }],
     ...overrides,
   };
@@ -122,8 +123,38 @@ describe('PublicationDetail', () => {
     expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
     expect(screen.getByText('Bazar del Sur')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByText(/carrito|checkout|comprar ahora/i)).not.toBeInTheDocument();
+  });
+
+  it('renders the category pill without hiding the rest of the detail', async () => {
+    getPublicationMock.mockResolvedValue(
+      buildPublication({ category: { id: 'cat-1', name: 'Calzado' } }),
+    );
+    getPublicShopMock.mockResolvedValue(shop);
+
+    renderDetail();
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Categoría: Calzado')).toHaveTextContent('Calzado');
+    expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
+    expect(screen.getByText('3 disponibles')).toBeInTheDocument();
+    expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
+  });
+
+  it('does not render the category pill when the publication has no category', async () => {
+    getPublicationMock.mockResolvedValue(buildPublication({ category: null }));
+
+    renderDetail();
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
   });
 
   it('shows unlimited stock and the alternative description', async () => {
