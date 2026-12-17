@@ -159,6 +159,23 @@ describe('getPublications', () => {
     await expect(getPublications({ name: '', page: 1, size: 24 })).resolves.toEqual(withoutStock);
   });
 
+  it('accepts the hasCategories flag from the page contract', async () => {
+    const withFlag = { ...validResponse, hasCategories: true };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(withFlag));
+
+    await expect(getPublications({ name: '', page: 1, size: 24 })).resolves.toEqual(withFlag);
+  });
+
+  it('rejects an invalid hasCategories flag', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      jsonResponse({ ...validResponse, hasCategories: 'yes' }),
+    );
+
+    await expect(getPublications({ name: '', page: 1, size: 24 })).rejects.toThrow(
+      'Catalog response shape is invalid',
+    );
+  });
+
   it('accepts a product without a category', async () => {
     const withoutCategory = {
       ...validResponse,

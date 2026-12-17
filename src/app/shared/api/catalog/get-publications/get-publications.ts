@@ -83,7 +83,8 @@ function isPublicationsResponse(value: unknown): value is PublicationsResponse {
     isCount(value.page, 1) &&
     isCount(value.size, 1) &&
     isCount(value.totalItems, 0) &&
-    isCount(value.totalPages, 0)
+    isCount(value.totalPages, 0) &&
+    (value.hasCategories === undefined || typeof value.hasCategories === 'boolean')
   );
 }
 

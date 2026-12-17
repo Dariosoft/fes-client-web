@@ -282,6 +282,25 @@ describe('CatalogResults', () => {
     expect(screen.queryByRole('button', { name: 'Producto 1' })).not.toBeInTheDocument();
   });
 
+  it('keeps the Sin categoria group on a shop page with only uncategorized items when the shop has categories', async () => {
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({
+        items: buildProducts(2),
+        totalItems: 2,
+        totalPages: 1,
+        hasCategories: true,
+      }),
+    );
+
+    renderResults('/shop/seller-1', 'seller-1');
+
+    expect(await screen.findByRole('button', { name: 'Sin categoria' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+  });
+
   it('renders a flat grid without groups when there is no seller account', async () => {
     getPublicationsMock.mockResolvedValue(
       catalogPage({ items: categorizedProducts, totalItems: 3, totalPages: 1 }),

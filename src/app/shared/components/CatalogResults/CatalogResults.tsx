@@ -24,7 +24,7 @@ type CatalogContent =
   | { kind: 'loading' }
   | { kind: 'error' }
   | { kind: 'empty'; searchTerm: string }
-  | { kind: 'grid'; products: Publication[]; totalPages: number };
+  | { kind: 'grid'; products: Publication[]; totalPages: number; hasCategories: boolean };
 
 function resolveContent(
   state: PublicationsState,
@@ -43,7 +43,16 @@ function resolveContent(
     return { kind: 'empty', searchTerm };
   }
 
-  return { kind: 'grid', products: state.data.items, totalPages: state.data.totalPages };
+  const hasCategories =
+    state.data.hasCategories ??
+    state.data.items.some((product) => product.category !== null);
+
+  return {
+    kind: 'grid',
+    products: state.data.items,
+    totalPages: state.data.totalPages,
+    hasCategories,
+  };
 }
 
 export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResultsProps) {
@@ -57,9 +66,10 @@ export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResults
   const content = resolveContent(state, name, shouldShowLoading);
   const from: CatalogLocation = { sellerAccountId: sellerAccountId ?? null, name, page, size };
   const isShopCatalog = sellerAccountId !== undefined && sellerAccountId !== '';
+  const showCategoryGroups =
+    content.kind === 'grid' && isShopCatalog && content.hasCategories;
   const categoryGroups =
-    content.kind === 'grid' && isShopCatalog ? groupProductsByCategory(content.products) : [];
-  const showCategoryGroups = categoryGroups.some((group) => group.categoryId !== null);
+    content.kind === 'grid' && showCategoryGroups ? groupProductsByCategory(content.products) : [];
 
   useEffect(() => {
     if (!shouldShowLoading) {

@@ -39,4 +39,5 @@ export type PublicationsResponse = {
   size: number;
   totalItems: number;
   totalPages: number;
+  hasCategories?: boolean;
 };
