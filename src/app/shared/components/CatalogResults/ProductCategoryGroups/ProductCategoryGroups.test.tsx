@@ -86,7 +86,8 @@ describe('ProductCategoryGroups', () => {
     await user.click(accesoriosButton);
 
     expect(accesoriosButton).toHaveAttribute('aria-expanded', 'false');
-    expect(panel).toHaveAttribute('hidden');
+    expect(panel).toHaveAttribute('aria-hidden', 'true');
+    expect(panel).toHaveAttribute('inert');
     expect(
       within(panel as HTMLElement).getByRole('heading', { name: 'Bufanda', hidden: true }),
     ).toBeInTheDocument();
@@ -96,7 +97,8 @@ describe('ProductCategoryGroups', () => {
     await user.click(accesoriosButton);
 
     expect(accesoriosButton).toHaveAttribute('aria-expanded', 'true');
-    expect(panel).not.toHaveAttribute('hidden');
+    expect(panel).not.toHaveAttribute('aria-hidden');
+    expect(panel).not.toHaveAttribute('inert');
     expect(screen.getByRole('heading', { name: 'Bufanda' })).toBeVisible();
     expect(calzadoButton).toHaveAttribute('aria-expanded', 'true');
   });

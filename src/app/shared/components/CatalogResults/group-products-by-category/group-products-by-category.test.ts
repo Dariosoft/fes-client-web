@@ -19,7 +19,7 @@ function buildProduct(
 }
 
 describe('groupProductsByCategory', () => {
-  it('groups by category id and sorts groups alphabetically ignoring case', () => {
+  it('groups by category id and sorts groups alphabetically when no order is present', () => {
     const products = [
       buildProduct('1', { id: 'cat-zapatillas', name: 'Zapatillas' }),
       buildProduct('2', { id: 'cat-accesorios', name: 'accesorios' }),
@@ -30,6 +30,22 @@ describe('groupProductsByCategory', () => {
       'accesorios',
       'Bolsos',
       'Zapatillas',
+    ]);
+  });
+
+  it('sorts groups by their stored category order and keeps uncategorized last', () => {
+    const products = [
+      buildProduct('1', { id: 'cat-zapatillas', name: 'Zapatillas', order: 1 }),
+      buildProduct('2', { id: 'cat-accesorios', name: 'Accesorios', order: 3 }),
+      buildProduct('3', { id: 'cat-bolsos', name: 'Bolsos', order: 2 }),
+      buildProduct('4', null),
+    ];
+
+    expect(groupProductsByCategory(products).map((group) => group.name)).toEqual([
+      'Zapatillas',
+      'Bolsos',
+      'Accesorios',
+      'Sin categoria',
     ]);
   });
 

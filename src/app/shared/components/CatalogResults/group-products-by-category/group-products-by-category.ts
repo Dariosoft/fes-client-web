@@ -5,6 +5,7 @@ export type ProductCategoryGroup = {
   key: string;
   name: string;
   categoryId: string | null;
+  order: number | null;
   products: Publication[];
 };
 
@@ -17,6 +18,12 @@ function compareGroups(first: ProductCategoryGroup, second: ProductCategoryGroup
 
   if (second.categoryId === null) {
     return -1;
+  }
+
+  const firstOrder = first.order ?? Number.MAX_SAFE_INTEGER;
+  const secondOrder = second.order ?? Number.MAX_SAFE_INTEGER;
+  if (firstOrder !== secondOrder) {
+    return firstOrder - secondOrder;
   }
 
   return (
@@ -42,6 +49,7 @@ export function groupProductsByCategory(products: Publication[]): ProductCategor
       key,
       name: category === null ? CATALOG_RESULTS_COPY.uncategorizedGroup : category.name,
       categoryId: category === null ? null : category.id,
+      order: category === null ? null : (category.order ?? null),
       products: [product],
     });
   }

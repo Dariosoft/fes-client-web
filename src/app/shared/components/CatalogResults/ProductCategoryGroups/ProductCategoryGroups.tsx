@@ -19,7 +19,7 @@ type CategoryGroupSectionProps = {
 };
 
 const GROUP_BUTTON_CLASS =
-  'flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl border-2 border-border bg-card px-3 py-2 text-left font-display text-base font-semibold text-foreground transition-colors duration-200 ease-out hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:text-lg';
+  'flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left font-display text-base font-semibold text-foreground transition-colors duration-200 ease-out hover:bg-muted/50 focus-visible:outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ring motion-reduce:transition-none sm:text-lg';
 
 function CategoryGroupSection({
   group,
@@ -32,7 +32,10 @@ function CategoryGroupSection({
   const panelId = useId();
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+    <section
+      aria-labelledby={headingId}
+      className="overflow-hidden rounded-2xl border-2 border-border bg-card"
+    >
       <h2 id={headingId} className="min-w-0">
         <button
           type="button"
@@ -50,8 +53,20 @@ function CategoryGroupSection({
           />
         </button>
       </h2>
-      <div id={panelId} hidden={isCollapsed}>
-        <ProductGrid products={group.products} size={size} from={from} />
+      <div
+        className="grid transition-[grid-template-rows] duration-500 ease-in-out-circ motion-reduce:transition-none"
+        style={{ gridTemplateRows: isCollapsed ? '0fr' : '1fr' }}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div
+            id={panelId}
+            className="border-t-2 border-border p-3 sm:p-4"
+            aria-hidden={isCollapsed ? true : undefined}
+            inert={isCollapsed ? true : undefined}
+          >
+            <ProductGrid products={group.products} size={size} from={from} />
+          </div>
+        </div>
       </div>
     </section>
   );

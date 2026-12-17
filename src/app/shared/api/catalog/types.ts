@@ -6,6 +6,7 @@ export type ProductImage = {
 export type PublicationCategory = {
   id: string;
   name: string;
+  order?: number;
 };
 
 export type Publication = {

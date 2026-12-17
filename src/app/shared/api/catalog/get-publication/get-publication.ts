@@ -26,8 +26,20 @@ function isStock(value: unknown): value is number | null {
   );
 }
 
+function isCategoryOrder(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (typeof value === 'number' && Number.isInteger(value) && value >= 0)
+  );
+}
+
 function isPublicationCategory(value: unknown): value is PublicationCategory {
-  return isRecord(value) && isNonEmptyString(value.id) && isNonEmptyString(value.name);
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(value.name) &&
+    isCategoryOrder(value.order)
+  );
 }
 
 function isCategory(value: unknown): value is PublicationCategory | null {

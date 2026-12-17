@@ -27,13 +27,21 @@ function isProductImage(value: unknown): value is ProductImage {
   return isRecord(value) && typeof value.id === 'string' && typeof value.url === 'string';
 }
 
+function isCategoryOrder(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (typeof value === 'number' && Number.isInteger(value) && value >= 0)
+  );
+}
+
 function isPublicationCategory(value: unknown): value is PublicationCategory {
   return (
     isRecord(value) &&
     typeof value.id === 'string' &&
     value.id !== '' &&
     typeof value.name === 'string' &&
-    value.name !== ''
+    value.name !== '' &&
+    isCategoryOrder(value.order)
   );
 }
 
