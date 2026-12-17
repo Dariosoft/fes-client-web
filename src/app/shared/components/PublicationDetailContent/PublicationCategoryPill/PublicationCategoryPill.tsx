@@ -1,4 +1,5 @@
 import type { PublicationCategory } from '../../../api/catalog/types';
+import { deriveReadableTextColor } from '../../../lib/shop-theme/shop-theme';
 import { PUBLICATION_DETAIL_COPY } from '../constants';
 
 type PublicationCategoryPillProps = {
@@ -13,10 +14,24 @@ export function PublicationCategoryPill({ category }: PublicationCategoryPillPro
     return null;
   }
 
+  const hasCustomBackground = category.backgroundColor != null;
+  const hasCustomBorder = category.borderColor != null;
+  const style =
+    hasCustomBackground || hasCustomBorder
+      ? {
+          backgroundColor: category.backgroundColor ?? undefined,
+          borderColor: category.borderColor ?? undefined,
+          color: hasCustomBackground
+            ? deriveReadableTextColor(category.backgroundColor ?? '#ffffff')
+            : undefined,
+        }
+      : undefined;
+
   return (
     <span
       aria-label={`${PUBLICATION_DETAIL_COPY.categoryLabel}: ${category.name}`}
       className={CATEGORY_PILL_CLASS}
+      style={style}
     >
       {category.name}
     </span>

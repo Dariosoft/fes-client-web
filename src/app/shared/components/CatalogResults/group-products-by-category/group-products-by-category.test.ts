@@ -49,6 +49,24 @@ describe('groupProductsByCategory', () => {
     ]);
   });
 
+  it('keeps the category colors and order in the group', () => {
+    const groups = groupProductsByCategory([
+      buildProduct('1', {
+        id: 'cat-1',
+        name: 'Calzado',
+        order: 2,
+        backgroundColor: '#ffffff',
+        borderColor: '#123456',
+      }),
+    ]);
+
+    expect(groups[0]).toMatchObject({
+      order: 2,
+      backgroundColor: '#ffffff',
+      borderColor: '#123456',
+    });
+  });
+
   it('merges products with the same category id and preserves the input order', () => {
     const first = buildProduct('1', { id: 'cat-1', name: 'Calzado' });
     const second = buildProduct('2', { id: 'cat-1', name: 'Calzado' });

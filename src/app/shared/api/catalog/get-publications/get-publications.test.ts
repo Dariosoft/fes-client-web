@@ -178,6 +178,14 @@ describe('getPublications', () => {
     ['a category with an empty id', { category: { id: '', name: 'Calzado' } }],
     ['a category without name', { category: { id: 'cat-1' } }],
     ['a category with an empty name', { category: { id: 'cat-1', name: '' } }],
+    [
+      'a category with an invalid background color',
+      { category: { id: 'cat-1', name: 'Calzado', backgroundColor: 'white' } },
+    ],
+    [
+      'a category with an invalid border color',
+      { category: { id: 'cat-1', name: 'Calzado', borderColor: '#123' } },
+    ],
   ])('rejects a product with %s', (_label, overrides) => {
     const invalidProduct = { ...validResponse.items[0], ...overrides };
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(

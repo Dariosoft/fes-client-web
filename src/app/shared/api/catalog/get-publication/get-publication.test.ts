@@ -110,6 +110,14 @@ describe('getPublication', () => {
     ['a non-object category', { ...validResponse, category: 'cat-1' }],
     ['a category with an empty id', { ...validResponse, category: { id: '', name: 'Calzado' } }],
     ['a category with an empty name', { ...validResponse, category: { id: 'cat-1', name: '' } }],
+    [
+      'a category with an invalid background color',
+      { ...validResponse, category: { id: 'cat-1', name: 'Calzado', backgroundColor: 'white' } },
+    ],
+    [
+      'a category with an invalid border color',
+      { ...validResponse, category: { id: 'cat-1', name: 'Calzado', borderColor: '#123' } },
+    ],
     ['a non-array images field', { ...validResponse, images: null }],
     ['an image without url', { ...validResponse, images: [{ id: 'image-1' }] }],
     ['an empty image url', { ...validResponse, images: [{ id: 'image-1', url: '' }] }],

@@ -122,6 +122,38 @@ describe('ProductCategoryGroups', () => {
     expect(button).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('applies custom category colors as the section palette with readable text', () => {
+    renderGroups(
+      groupProductsByCategory([
+        buildProduct('product-1', 'Zapatillas urbanas', {
+          id: 'cat-calzado',
+          name: 'Calzado',
+          backgroundColor: '#123456',
+          borderColor: '#abcdef',
+        }),
+      ]),
+    );
+
+    const section = screen.getByRole('button', { name: 'Calzado' }).closest('section');
+    const panel = document.getElementById(
+      screen.getByRole('button', { name: 'Calzado' }).getAttribute('aria-controls') ?? '',
+    );
+
+    expect(section?.style.backgroundColor).toBe('rgb(18, 52, 86)');
+    expect(section?.style.borderColor).toBe('rgb(171, 205, 239)');
+    expect(section?.style.color).toBe('rgb(255, 255, 255)');
+    expect(panel?.style.borderColor).toBe('rgb(171, 205, 239)');
+  });
+
+  it('falls back to white background and the shop border color', () => {
+    renderGroups();
+
+    const section = screen.getByRole('button', { name: 'Calzado' }).closest('section');
+
+    expect(section?.style.backgroundColor).toBe('rgb(255, 255, 255)');
+    expect(section?.style.borderColor).toBe('var(--color-border)');
+  });
+
   it('renders cards without showing their category inside the card', () => {
     renderGroups();
 

@@ -19,6 +19,24 @@ describe('PublicationCategoryPill', () => {
     );
   });
 
+  it('applies custom category colors when present', () => {
+    render(
+      <PublicationCategoryPill
+        category={{
+          id: 'cat-1',
+          name: 'Calzado',
+          backgroundColor: '#123456',
+          borderColor: '#abcdef',
+        }}
+      />,
+    );
+
+    const pill = screen.getByText('Calzado');
+    expect(pill.style.backgroundColor).toBe('rgb(18, 52, 86)');
+    expect(pill.style.borderColor).toBe('rgb(171, 205, 239)');
+    expect(pill.style.color).toBe('rgb(255, 255, 255)');
+  });
+
   it('renders a long category name in full', () => {
     const longName = 'Accesorios para el hogar y la cocina con un nombre muy largo';
     render(<PublicationCategoryPill category={{ id: 'cat-2', name: longName }} />);

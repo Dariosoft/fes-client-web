@@ -57,6 +57,9 @@ export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResults
   const content = resolveContent(state, name, shouldShowLoading);
   const from: CatalogLocation = { sellerAccountId: sellerAccountId ?? null, name, page, size };
   const isShopCatalog = sellerAccountId !== undefined && sellerAccountId !== '';
+  const categoryGroups =
+    content.kind === 'grid' && isShopCatalog ? groupProductsByCategory(content.products) : [];
+  const showCategoryGroups = categoryGroups.some((group) => group.categoryId !== null);
 
   useEffect(() => {
     if (!shouldShowLoading) {
@@ -92,14 +95,10 @@ export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResults
           emptyCatalog={emptyCatalog}
         />
       ) : null}
-      {content.kind === 'grid' && isShopCatalog ? (
-        <ProductCategoryGroups
-          groups={groupProductsByCategory(content.products)}
-          size={size}
-          from={from}
-        />
+      {content.kind === 'grid' && isShopCatalog && showCategoryGroups ? (
+        <ProductCategoryGroups groups={categoryGroups} size={size} from={from} />
       ) : null}
-      {content.kind === 'grid' && !isShopCatalog ? (
+      {content.kind === 'grid' && (!isShopCatalog || !showCategoryGroups) ? (
         <ProductGrid products={content.products} size={size} from={from} />
       ) : null}
     </div>

@@ -7,6 +7,8 @@ export type PublicationCategory = {
   id: string;
   name: string;
   order?: number;
+  backgroundColor?: string | null;
+  borderColor?: string | null;
 };
 
 export type Publication = {

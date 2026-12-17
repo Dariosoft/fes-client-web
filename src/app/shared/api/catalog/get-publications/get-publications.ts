@@ -34,6 +34,14 @@ function isCategoryOrder(value: unknown): boolean {
   );
 }
 
+function isCategoryColor(value: unknown): boolean {
+  return (
+    value === undefined ||
+    value === null ||
+    (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value))
+  );
+}
+
 function isPublicationCategory(value: unknown): value is PublicationCategory {
   return (
     isRecord(value) &&
@@ -41,7 +49,9 @@ function isPublicationCategory(value: unknown): value is PublicationCategory {
     value.id !== '' &&
     typeof value.name === 'string' &&
     value.name !== '' &&
-    isCategoryOrder(value.order)
+    isCategoryOrder(value.order) &&
+    isCategoryColor(value.backgroundColor) &&
+    isCategoryColor(value.borderColor)
   );
 }
 

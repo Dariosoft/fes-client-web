@@ -6,6 +6,8 @@ export type ProductCategoryGroup = {
   name: string;
   categoryId: string | null;
   order: number | null;
+  backgroundColor: string | null;
+  borderColor: string | null;
   products: Publication[];
 };
 
@@ -50,6 +52,8 @@ export function groupProductsByCategory(products: Publication[]): ProductCategor
       name: category === null ? CATALOG_RESULTS_COPY.uncategorizedGroup : category.name,
       categoryId: category === null ? null : category.id,
       order: category === null ? null : (category.order ?? null),
+      backgroundColor: category === null ? null : (category.backgroundColor ?? null),
+      borderColor: category === null ? null : (category.borderColor ?? null),
       products: [product],
     });
   }

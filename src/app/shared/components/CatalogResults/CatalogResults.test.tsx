@@ -269,6 +269,19 @@ describe('CatalogResults', () => {
     expect(screen.getByRole('heading', { name: 'Billetera' })).toBeInTheDocument();
   });
 
+  it('renders a flat grid in a shop when all products are uncategorized', async () => {
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({ items: buildProducts(2), totalItems: 2, totalPages: 1 }),
+    );
+
+    renderResults('/shop/seller-1', 'seller-1');
+
+    expect(await screen.findByRole('heading', { name: 'Producto 1' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Producto 1' })).not.toBeInTheDocument();
+  });
+
   it('renders a flat grid without groups when there is no seller account', async () => {
     getPublicationsMock.mockResolvedValue(
       catalogPage({ items: categorizedProducts, totalItems: 3, totalPages: 1 }),
