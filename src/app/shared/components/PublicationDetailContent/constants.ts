@@ -11,4 +11,5 @@ export const PUBLICATION_DETAIL_COPY = {
   missingDescription: 'Este producto no tiene descripción.',
   shopTitle: 'Tienda',
   missingImage: 'Sin imagen',
+  categoryLabel: 'Categoría',
 } as const;

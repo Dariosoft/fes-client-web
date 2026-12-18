@@ -9,6 +9,7 @@ const validResponse = {
   stock: 3,
   description: 'Suela de goma, talle 42, uso diario.',
   sellerAccountId: 'seller-1',
+  category: { id: 'cat-1', name: 'Calzado' },
   images: [{ id: 'image-1', url: 'https://cdn.friendly-e-shop.test/zapatillas.webp' }],
 };
 
@@ -80,6 +81,23 @@ describe('getPublication', () => {
     await expect(getPublication({ id: 'product-1' })).resolves.toEqual(withoutOptionalFields);
   });
 
+  it('accepts a publication without a category', async () => {
+    const withoutCategory = { ...validResponse, category: null };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(withoutCategory));
+
+    await expect(getPublication({ id: 'product-1' })).resolves.toEqual(withoutCategory);
+  });
+
+  it('rejects a response without category', () => {
+    const body = { ...validResponse } as Record<string, unknown>;
+    delete body.category;
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(body));
+
+    return expect(getPublication({ id: 'product-1' })).rejects.toThrow(
+      'Publication response shape is invalid',
+    );
+  });
+
   it.each([
     ['a missing id', { ...validResponse, id: '' }],
     ['a non-string name', { ...validResponse, name: 1 }],
@@ -89,6 +107,17 @@ describe('getPublication', () => {
     ['a fractional stock', { ...validResponse, stock: 1.5 }],
     ['a non-string description', { ...validResponse, description: 42 }],
     ['a missing seller', { ...validResponse, sellerAccountId: '' }],
+    ['a non-object category', { ...validResponse, category: 'cat-1' }],
+    ['a category with an empty id', { ...validResponse, category: { id: '', name: 'Calzado' } }],
+    ['a category with an empty name', { ...validResponse, category: { id: 'cat-1', name: '' } }],
+    [
+      'a category with an invalid background color',
+      { ...validResponse, category: { id: 'cat-1', name: 'Calzado', backgroundColor: 'white' } },
+    ],
+    [
+      'a category with an invalid border color',
+      { ...validResponse, category: { id: 'cat-1', name: 'Calzado', borderColor: '#123' } },
+    ],
     ['a non-array images field', { ...validResponse, images: null }],
     ['an image without url', { ...validResponse, images: [{ id: 'image-1' }] }],
     ['an empty image url', { ...validResponse, images: [{ id: 'image-1', url: '' }] }],

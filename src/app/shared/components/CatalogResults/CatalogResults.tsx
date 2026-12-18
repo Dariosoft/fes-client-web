@@ -7,9 +7,11 @@ import {
 } from '../../lib/catalog-location/catalog-location';
 import { readCatalogSearch } from '../../lib/catalog-location/read-catalog-search';
 import { CatalogToolbar } from './CatalogToolbar/CatalogToolbar';
+import { ProductCategoryGroups } from './ProductCategoryGroups/ProductCategoryGroups';
 import { ProductGrid } from './ProductGrid/ProductGrid';
 import { ProductGridStatus } from './ProductGridStatus/ProductGridStatus';
 import type { CatalogEmptyCopy } from './constants';
+import { groupProductsByCategory } from './group-products-by-category/group-products-by-category';
 import { usePublications } from './hooks/use-publications/use-publications';
 import type { PublicationsState } from './hooks/use-publications/use-publications';
 
@@ -22,7 +24,7 @@ type CatalogContent =
   | { kind: 'loading' }
   | { kind: 'error' }
   | { kind: 'empty'; searchTerm: string }
-  | { kind: 'grid'; products: Publication[]; totalPages: number };
+  | { kind: 'grid'; products: Publication[]; totalPages: number; hasCategories: boolean };
 
 function resolveContent(
   state: PublicationsState,
@@ -41,7 +43,16 @@ function resolveContent(
     return { kind: 'empty', searchTerm };
   }
 
-  return { kind: 'grid', products: state.data.items, totalPages: state.data.totalPages };
+  const hasCategories =
+    state.data.hasCategories ??
+    state.data.items.some((product) => product.category !== null);
+
+  return {
+    kind: 'grid',
+    products: state.data.items,
+    totalPages: state.data.totalPages,
+    hasCategories,
+  };
 }
 
 export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResultsProps) {
@@ -54,6 +65,11 @@ export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResults
   const shouldShowLoading = shouldCanonicalizeSearch || isPageOutOfRange;
   const content = resolveContent(state, name, shouldShowLoading);
   const from: CatalogLocation = { sellerAccountId: sellerAccountId ?? null, name, page, size };
+  const isShopCatalog = sellerAccountId !== undefined && sellerAccountId !== '';
+  const showCategoryGroups =
+    content.kind === 'grid' && isShopCatalog && content.hasCategories;
+  const categoryGroups =
+    content.kind === 'grid' && showCategoryGroups ? groupProductsByCategory(content.products) : [];
 
   useEffect(() => {
     if (!shouldShowLoading) {
@@ -89,7 +105,10 @@ export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResults
           emptyCatalog={emptyCatalog}
         />
       ) : null}
-      {content.kind === 'grid' ? (
+      {content.kind === 'grid' && isShopCatalog && showCategoryGroups ? (
+        <ProductCategoryGroups groups={categoryGroups} size={size} from={from} />
+      ) : null}
+      {content.kind === 'grid' && (!isShopCatalog || !showCategoryGroups) ? (
         <ProductGrid products={content.products} size={size} from={from} />
       ) : null}
     </div>

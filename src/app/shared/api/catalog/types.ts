@@ -3,12 +3,23 @@ export type ProductImage = {
   url: string;
 };
 
+export type PublicationCategory = {
+  id: string;
+  name: string;
+  order?: number;
+  backgroundColor?: string | null;
+  borderColor?: string | null;
+  backgroundColorEnabled?: boolean;
+  borderColorEnabled?: boolean;
+};
+
 export type Publication = {
   id: string;
   name: string;
   price: number;
   currency: string;
   stock: number | null;
+  category: PublicationCategory | null;
   images: ProductImage[];
 };
 
@@ -20,6 +31,7 @@ export type PublicationDetail = {
   stock: number | null;
   description: string | null;
   sellerAccountId: string;
+  category: PublicationCategory | null;
   images: ProductImage[];
 };
 
@@ -29,4 +41,5 @@ export type PublicationsResponse = {
   size: number;
   totalItems: number;
   totalPages: number;
+  hasCategories?: boolean;
 };

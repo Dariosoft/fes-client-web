@@ -2,13 +2,15 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import type { PublicationDetail as PublicationDetailData } from '../../shared/api/catalog/types';
 import { Layout } from '../Layout/Layout';
 import { PublicationDetail } from '../PublicationDetail/PublicationDetail';
 import { Storefront } from '../Storefront/Storefront';
+import { ShopPublicationDetail } from '../ShopPublicationDetail/ShopPublicationDetail';
 import { ShopScope } from '../ShopScope/ShopScope';
 import { SellerShop } from './SellerShop';
 
-const publicationDetail = {
+const publicationDetail: PublicationDetailData = {
   id: 'product-1',
   name: 'Mesa ratona',
   price: 45999.5,
@@ -16,6 +18,7 @@ const publicationDetail = {
   stock: 2,
   description: 'Madera maciza con terminación natural.',
   sellerAccountId: 'seller-1',
+  category: null,
   images: [],
 };
 
@@ -25,8 +28,94 @@ const publicationSummary = {
   price: 45999.5,
   currency: 'ARS',
   stock: 2,
+  category: null,
   images: [],
 };
+
+const productDetailsById: Record<string, PublicationDetailData> = {
+  'product-1': publicationDetail,
+  'product-2': {
+    ...publicationDetail,
+    id: 'product-2',
+    name: 'Zapatillas urbanas',
+    category: { id: 'cat-calzado', name: 'Calzado' },
+  },
+};
+
+function buildShopPageItems(page: number) {
+  if (page === 2) {
+    return [
+      {
+        ...publicationSummary,
+        id: 'product-5',
+        name: 'Lámpara',
+        category: { id: 'cat-iluminacion', name: 'Iluminacion' },
+      },
+      {
+        ...publicationSummary,
+        id: 'product-6',
+        name: 'Almohadón',
+        category: { id: 'cat-hogar', name: 'Hogar' },
+      },
+    ];
+  }
+
+  return [
+    publicationSummary,
+    {
+      ...publicationSummary,
+      id: 'product-2',
+      name: 'Zapatillas urbanas',
+      category: { id: 'cat-calzado', name: 'Calzado' },
+    },
+    {
+      ...publicationSummary,
+      id: 'product-3',
+      name: 'Bufanda',
+      category: { id: 'cat-accesorios', name: 'Accesorios' },
+    },
+    {
+      ...publicationSummary,
+      id: 'product-4',
+      name: 'Billetera',
+      category: { id: 'cat-bolsos', name: 'bolsos' },
+    },
+  ];
+}
+
+function buildShopSearchItems(term: string, page: number) {
+  if (page === 2) {
+    return [
+      {
+        ...publicationSummary,
+        id: 'product-9',
+        name: `Otro resultado de ${term}`,
+        category: { id: 'cat-hogar', name: 'Hogar' },
+      },
+    ];
+  }
+
+  return [
+    {
+      ...publicationSummary,
+      id: 'product-2',
+      name: `Resultado de ${term}`,
+      category: { id: 'cat-calzado', name: 'Calzado' },
+    },
+    {
+      ...publicationSummary,
+      id: 'product-3',
+      name: `Accesorio de ${term}`,
+      category: { id: 'cat-accesorios', name: 'Accesorios' },
+    },
+    {
+      ...publicationSummary,
+      id: 'product-1',
+      name: `Sin categoria de ${term}`,
+      category: null,
+    },
+  ];
+}
 
 function toUrl(input: Parameters<typeof fetch>[0]): URL {
   if (input instanceof URL) {
@@ -53,8 +142,11 @@ function respond(url: URL): Response {
     return jsonResponse({ authenticated: false });
   }
 
-  if (url.pathname === '/catalog/publication/product-1') {
-    return jsonResponse(publicationDetail);
+  if (url.pathname.startsWith('/catalog/publication/')) {
+    const productId = decodeURIComponent(url.pathname.split('/').at(-1) ?? '');
+    const detail = productDetailsById[productId];
+
+    return detail === undefined ? jsonResponse({}, 404) : jsonResponse(detail);
   }
 
   if (url.pathname === '/accounts/shops/seller-1') {
@@ -76,15 +168,13 @@ function respond(url: URL): Response {
     const term = url.searchParams.get('name');
 
     return jsonResponse({
-      items: [
-        {
-          ...publicationSummary,
-          name: term === null ? 'Mesa ratona' : `Resultado de ${term}`,
-        },
-      ],
+      items:
+        term === null
+          ? buildShopPageItems(page)
+          : buildShopSearchItems(term, page),
       page,
       size,
-      totalItems: 48,
+      totalItems: 6,
       totalPages: 2,
     });
   }
@@ -102,12 +192,14 @@ function renderApp(initialEntry: string) {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <LocationProbe />
+      <div data-testid="spa-mount-node" />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Storefront />} />
           <Route path="publication/:id" element={<PublicationDetail />} />
           <Route path="shop/:sellerAccountId" element={<ShopScope />}>
             <Route index element={<SellerShop />} />
+            <Route path="publication/:id" element={<ShopPublicationDetail />} />
           </Route>
         </Route>
       </Routes>
@@ -125,6 +217,12 @@ function shopCheckbox() {
 
 function searchbox() {
   return screen.getByRole('searchbox', { name: 'Buscar productos por nombre' });
+}
+
+function groupLabels(): string[] {
+  return Array.from(document.querySelectorAll('section[aria-labelledby] h2 button')).map(
+    (button) => button.textContent?.trim() ?? '',
+  );
 }
 
 describe('SellerShop integration', () => {
@@ -357,5 +455,83 @@ describe('SellerShop integration', () => {
     await waitFor(() =>
       expect(currentLocation()).toBe(`/shop/seller-1?name=${'a'.repeat(100)}&page=1`),
     );
+  });
+
+  it('groups the shop catalog in case-insensitive order with Sin categoria last', async () => {
+    renderApp('/shop/seller-1');
+
+    expect(await screen.findByRole('heading', { name: 'Mesa ratona' })).toBeInTheDocument();
+    expect(groupLabels()).toEqual(['Accesorios', 'bolsos', 'Calzado', 'Sin categoria']);
+    expect(
+      screen.getAllByRole('button').filter((button) => button.hasAttribute('aria-expanded')),
+    ).not.toHaveLength(0);
+  });
+
+  it('opens the nested detail with the category pill from a grouped card', async () => {
+    const user = userEvent.setup();
+    renderApp('/shop/seller-1');
+
+    await user.click(await screen.findByRole('link', { name: 'Ver Zapatillas urbanas' }));
+
+    await waitFor(() =>
+      expect(currentLocation()).toBe('/shop/seller-1/publication/product-2'),
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Categoría: Calzado')).toHaveTextContent('Calzado');
+  });
+
+  it('groups the shop search results consistently', async () => {
+    renderApp('/shop/seller-1?name=mesa&page=1');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Resultado de mesa' }),
+    ).toBeInTheDocument();
+    expect(groupLabels()).toEqual(['Accesorios', 'Calzado', 'Sin categoria']);
+    expect(tracker.catalogRequests.at(-1)?.searchParams.get('sellerAccountId')).toBe('seller-1');
+    expect(tracker.catalogRequests.at(-1)?.searchParams.get('name')).toBe('mesa');
+  });
+
+  it('regroups only the new page products while keeping the search term and page size', async () => {
+    const user = userEvent.setup();
+    renderApp('/shop/seller-1?name=mesa&page=1&size=48');
+
+    await screen.findByRole('heading', { name: 'Resultado de mesa' });
+    expect(groupLabels()).toEqual(['Accesorios', 'Calzado', 'Sin categoria']);
+
+    await user.click(screen.getByRole('button', { name: 'Página 2' }));
+
+    await waitFor(() =>
+      expect(currentLocation()).toBe('/shop/seller-1?name=mesa&page=2&size=48'),
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Otro resultado de mesa' }),
+    ).toBeInTheDocument();
+    expect(groupLabels()).toEqual(['Hogar']);
+    expect(screen.queryByRole('heading', { name: 'Resultado de mesa' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Calzado' })).not.toBeInTheDocument();
+    expect(tracker.catalogRequests.at(-1)?.searchParams.get('name')).toBe('mesa');
+    expect(tracker.catalogRequests.at(-1)?.searchParams.get('size')).toBe('48');
+  });
+
+  it('navigates to the global catalog without groups and without a full reload', async () => {
+    const user = userEvent.setup();
+    renderApp('/shop/seller-1');
+
+    await screen.findByRole('heading', { name: 'Mesa ratona' });
+    const mountNode = screen.getByTestId('spa-mount-node');
+    const sessionRequestsAfterLoad = tracker.sessionRequests;
+
+    await user.click(shopCheckbox());
+    await user.type(searchbox(), 'mesa{Enter}');
+
+    await waitFor(() => expect(currentLocation()).toBe('/?name=mesa&page=1'));
+    expect(await screen.findByText('Friendly E-Shop')).toBeInTheDocument();
+    expect(groupLabels()).toEqual([]);
+    expect(document.querySelector('section[aria-labelledby]')).toBeNull();
+    expect(screen.getAllByRole('article').length).toBeGreaterThan(0);
+    expect(tracker.sessionRequests).toBe(sessionRequestsAfterLoad);
+    expect(screen.getByTestId('spa-mount-node')).toBe(mountNode);
   });
 });

@@ -1,6 +1,12 @@
 import { getApiBaseUrl } from '../../../config/api-base-url';
 import { CATALOG_PATHS, CATALOG_QUERY_PARAMS } from '../constants';
-import type { ProductImage, Publication, PublicationsResponse } from '../types';
+import type { Publication, PublicationsResponse } from '../types';
+import {
+  isCategory,
+  isNonEmptyString,
+  isProductImage,
+  isRecord,
+} from '../validators';
 
 export type GetPublicationsInput = {
   sellerAccountId?: string;
@@ -10,16 +16,8 @@ export type GetPublicationsInput = {
   signal?: AbortSignal;
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
 function isCount(value: unknown, minimum: number): boolean {
   return typeof value === 'number' && Number.isInteger(value) && value >= minimum;
-}
-
-function isProductImage(value: unknown): value is ProductImage {
-  return isRecord(value) && typeof value.id === 'string' && typeof value.url === 'string';
 }
 
 function isPublication(value: unknown): value is Publication {
@@ -29,9 +27,9 @@ function isPublication(value: unknown): value is Publication {
     typeof value.name === 'string' &&
     typeof value.price === 'number' &&
     Number.isFinite(value.price) &&
-    typeof value.currency === 'string' &&
-    value.currency !== '' &&
+    isNonEmptyString(value.currency) &&
     (value.stock === null || typeof value.stock === 'number') &&
+    isCategory(value.category) &&
     Array.isArray(value.images) &&
     value.images.every(isProductImage)
   );
@@ -45,7 +43,8 @@ function isPublicationsResponse(value: unknown): value is PublicationsResponse {
     isCount(value.page, 1) &&
     isCount(value.size, 1) &&
     isCount(value.totalItems, 0) &&
-    isCount(value.totalPages, 0)
+    isCount(value.totalPages, 0) &&
+    (value.hasCategories === undefined || typeof value.hasCategories === 'boolean')
   );
 }
 

@@ -13,6 +13,12 @@ function buildProducts(count: number): Publication[] {
     price: 1000 + index,
     currency: 'ARS',
     stock: 3,
+    category:
+      index % 3 === 0
+        ? null
+        : index % 2 === 0
+          ? { id: 'cat-calzado', name: 'Calzado' }
+          : { id: 'cat-accesorios', name: 'Accesorios' },
     images: [],
   }));
 }
@@ -150,6 +156,7 @@ describe('Storefront', () => {
     renderStorefront();
 
     expect(screen.getByRole('status')).toHaveTextContent('Cargando productos…');
+    expect(document.querySelector('section[aria-labelledby]')).toBeNull();
   });
 
   it('renders the published products of the first page', async () => {
@@ -161,6 +168,21 @@ describe('Storefront', () => {
     expect(screen.getAllByRole('article')).toHaveLength(24);
     expect(screen.getByText('Página 1 de 2')).toBeInTheDocument();
     expect(requestedUrls[0]?.search).toBe('?page=1&size=24');
+  });
+
+  it('keeps the global catalog flat without category groups or collapse controls', async () => {
+    mockCatalogFetch(() =>
+      jsonResponse(catalogResponse({ items: buildProducts(6), totalItems: 6, totalPages: 1 })),
+    );
+
+    renderStorefront();
+
+    expect(await screen.findByRole('heading', { name: 'Producto 1' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(6);
+    expect(document.querySelector('section[aria-labelledby]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Accesorios' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Calzado' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
   });
 
   it('queries the name and page from the URL', async () => {
@@ -345,6 +367,7 @@ describe('Storefront', () => {
 
     expect(await screen.findByText('Todavía no hay productos publicados.')).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Buscar productos por nombre' })).toBeInTheDocument();
+    expect(document.querySelector('section[aria-labelledby]')).toBeNull();
   });
 
   it('shows the error state, keeps the search box and retries', async () => {
@@ -359,6 +382,7 @@ describe('Storefront', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No pudimos cargar los productos. Revisá tu conexión e intentá de nuevo.',
     );
+    expect(document.querySelector('section[aria-labelledby]')).toBeNull();
     expect(screen.getByRole('searchbox', { name: 'Buscar productos por nombre' })).toHaveValue(
       'mesa',
     );

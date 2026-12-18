@@ -1,23 +1,17 @@
 import { getApiBaseUrl } from '../../../config/api-base-url';
 import { CATALOG_PATHS } from '../constants';
-import type { ProductImage, PublicationDetail } from '../types';
+import type { PublicationDetail } from '../types';
+import {
+  isCategory,
+  isNonEmptyString,
+  isProductImage,
+  isRecord,
+} from '../validators';
 
 export type GetPublicationInput = {
   id: string;
   signal?: AbortSignal;
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value !== '';
-}
-
-function isProductImage(value: unknown): value is ProductImage {
-  return isRecord(value) && isNonEmptyString(value.id) && isNonEmptyString(value.url);
-}
 
 function isStock(value: unknown): value is number | null {
   return (
@@ -37,6 +31,7 @@ function isPublicationDetail(value: unknown): value is PublicationDetail {
     isStock(value.stock) &&
     (value.description === null || typeof value.description === 'string') &&
     isNonEmptyString(value.sellerAccountId) &&
+    isCategory(value.category) &&
     Array.isArray(value.images) &&
     value.images.every(isProductImage)
   );

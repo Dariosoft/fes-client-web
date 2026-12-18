@@ -20,6 +20,7 @@ function buildProducts(count: number): Publication[] {
     price: 1000 + index,
     currency: 'ARS',
     stock: 2,
+    category: null,
     images: [],
   }));
 }

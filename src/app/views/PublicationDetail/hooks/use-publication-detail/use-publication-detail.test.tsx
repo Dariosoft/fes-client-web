@@ -21,6 +21,7 @@ function buildPublication(overrides: Partial<PublicationDetail> = {}): Publicati
     stock: 3,
     description: 'Suela de goma.',
     sellerAccountId: 'seller-1',
+    category: null,
     images: [],
     ...overrides,
   };
