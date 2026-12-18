@@ -1,65 +1,23 @@
 import { getApiBaseUrl } from '../../../config/api-base-url';
 import { CATALOG_PATHS } from '../constants';
-import type { ProductImage, PublicationCategory, PublicationDetail } from '../types';
+import type { PublicationDetail } from '../types';
+import {
+  isCategory,
+  isNonEmptyString,
+  isProductImage,
+  isRecord,
+} from '../validators';
 
 export type GetPublicationInput = {
   id: string;
   signal?: AbortSignal;
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value !== '';
-}
-
-function isProductImage(value: unknown): value is ProductImage {
-  return isRecord(value) && isNonEmptyString(value.id) && isNonEmptyString(value.url);
-}
-
 function isStock(value: unknown): value is number | null {
   return (
     value === null ||
     (typeof value === 'number' && Number.isInteger(value) && value >= 0)
   );
-}
-
-function isCategoryOrder(value: unknown): boolean {
-  return (
-    value === undefined ||
-    (typeof value === 'number' && Number.isInteger(value) && value >= 0)
-  );
-}
-
-function isCategoryColor(value: unknown): boolean {
-  return (
-    value === undefined ||
-    value === null ||
-    (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value))
-  );
-}
-
-function isCategoryFlag(value: unknown): boolean {
-  return value === undefined || value === null || typeof value === 'boolean';
-}
-
-function isPublicationCategory(value: unknown): value is PublicationCategory {
-  return (
-    isRecord(value) &&
-    isNonEmptyString(value.id) &&
-    isNonEmptyString(value.name) &&
-    isCategoryOrder(value.order) &&
-    isCategoryColor(value.backgroundColor) &&
-    isCategoryColor(value.borderColor) &&
-    isCategoryFlag(value.backgroundColorEnabled) &&
-    isCategoryFlag(value.borderColorEnabled)
-  );
-}
-
-function isCategory(value: unknown): value is PublicationCategory | null {
-  return value === null || isPublicationCategory(value);
 }
 
 function isPublicationDetail(value: unknown): value is PublicationDetail {
