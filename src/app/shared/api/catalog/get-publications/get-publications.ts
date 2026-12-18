@@ -42,6 +42,10 @@ function isCategoryColor(value: unknown): boolean {
   );
 }
 
+function isCategoryFlag(value: unknown): boolean {
+  return value === undefined || value === null || typeof value === 'boolean';
+}
+
 function isPublicationCategory(value: unknown): value is PublicationCategory {
   return (
     isRecord(value) &&
@@ -51,7 +55,9 @@ function isPublicationCategory(value: unknown): value is PublicationCategory {
     value.name !== '' &&
     isCategoryOrder(value.order) &&
     isCategoryColor(value.backgroundColor) &&
-    isCategoryColor(value.borderColor)
+    isCategoryColor(value.borderColor) &&
+    isCategoryFlag(value.backgroundColorEnabled) &&
+    isCategoryFlag(value.borderColorEnabled)
   );
 }
 

@@ -9,6 +9,8 @@ export type PublicationCategory = {
   order?: number;
   backgroundColor?: string | null;
   borderColor?: string | null;
+  backgroundColorEnabled?: boolean;
+  borderColorEnabled?: boolean;
 };
 
 export type Publication = {

@@ -8,22 +8,28 @@ type PublicationCategoryPillProps = {
 
 const CATEGORY_PILL_CLASS =
   'inline-flex w-fit max-w-full min-w-0 items-center rounded-full border-2 border-border bg-muted px-3 py-1 font-display text-xs font-semibold text-foreground whitespace-normal break-words sm:text-sm';
+const DEFAULT_APP_BACKGROUND = '#efece8';
 
 export function PublicationCategoryPill({ category }: PublicationCategoryPillProps) {
   if (category === null) {
     return null;
   }
 
-  const hasCustomBackground = category.backgroundColor != null;
-  const hasCustomBorder = category.borderColor != null;
+  const backgroundColor =
+    category.backgroundColorEnabled === false
+      ? DEFAULT_APP_BACKGROUND
+      : (category.backgroundColor ?? undefined);
+  const borderColor =
+    category.borderColorEnabled === false
+      ? DEFAULT_APP_BACKGROUND
+      : (category.borderColor ?? undefined);
   const style =
-    hasCustomBackground || hasCustomBorder
+    backgroundColor !== undefined || borderColor !== undefined
       ? {
-          backgroundColor: category.backgroundColor ?? undefined,
-          borderColor: category.borderColor ?? undefined,
-          color: hasCustomBackground
-            ? deriveReadableTextColor(category.backgroundColor ?? '#ffffff')
-            : undefined,
+          backgroundColor,
+          borderColor,
+          color:
+            backgroundColor !== undefined ? deriveReadableTextColor(backgroundColor) : undefined,
         }
       : undefined;
 

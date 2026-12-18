@@ -145,6 +145,30 @@ describe('ProductCategoryGroups', () => {
     expect(panel?.style.borderColor).toBe('rgb(171, 205, 239)');
   });
 
+  it('uses the client app background when background or border are disabled', () => {
+    renderGroups(
+      groupProductsByCategory([
+        buildProduct('product-1', 'Zapatillas urbanas', {
+          id: 'cat-calzado',
+          name: 'Calzado',
+          backgroundColor: '#123456',
+          borderColor: '#abcdef',
+          backgroundColorEnabled: false,
+          borderColorEnabled: false,
+        }),
+      ]),
+    );
+
+    const button = screen.getByRole('button', { name: 'Calzado' });
+    const section = button.closest('section');
+    const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+
+    expect(section?.style.backgroundColor).toBe('rgb(239, 236, 232)');
+    expect(section?.style.borderColor).toBe('rgb(239, 236, 232)');
+    expect(section?.style.color).toBe('rgb(0, 0, 0)');
+    expect(panel?.style.borderColor).toBe('rgb(239, 236, 232)');
+  });
+
   it('falls back to white background and the shop border color', () => {
     renderGroups();
 

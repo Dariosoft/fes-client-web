@@ -64,6 +64,8 @@ describe('groupProductsByCategory', () => {
       order: 2,
       backgroundColor: '#ffffff',
       borderColor: '#123456',
+      backgroundColorEnabled: true,
+      borderColorEnabled: true,
     });
   });
 

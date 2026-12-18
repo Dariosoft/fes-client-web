@@ -8,6 +8,8 @@ export type ProductCategoryGroup = {
   order: number | null;
   backgroundColor: string | null;
   borderColor: string | null;
+  backgroundColorEnabled: boolean;
+  borderColorEnabled: boolean;
   products: Publication[];
 };
 
@@ -54,6 +56,8 @@ export function groupProductsByCategory(products: Publication[]): ProductCategor
       order: category === null ? null : (category.order ?? null),
       backgroundColor: category === null ? null : (category.backgroundColor ?? null),
       borderColor: category === null ? null : (category.borderColor ?? null),
+      backgroundColorEnabled: category === null ? true : (category.backgroundColorEnabled ?? true),
+      borderColorEnabled: category === null ? true : (category.borderColorEnabled ?? true),
       products: [product],
     });
   }

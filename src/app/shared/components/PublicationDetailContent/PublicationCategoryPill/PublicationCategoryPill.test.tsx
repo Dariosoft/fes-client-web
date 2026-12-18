@@ -37,6 +37,26 @@ describe('PublicationCategoryPill', () => {
     expect(pill.style.color).toBe('rgb(255, 255, 255)');
   });
 
+  it('uses the client app background when category colors are disabled', () => {
+    render(
+      <PublicationCategoryPill
+        category={{
+          id: 'cat-1',
+          name: 'Calzado',
+          backgroundColor: '#123456',
+          borderColor: '#abcdef',
+          backgroundColorEnabled: false,
+          borderColorEnabled: false,
+        }}
+      />,
+    );
+
+    const pill = screen.getByText('Calzado');
+    expect(pill.style.backgroundColor).toBe('rgb(239, 236, 232)');
+    expect(pill.style.borderColor).toBe('rgb(239, 236, 232)');
+    expect(pill.style.color).toBe('rgb(0, 0, 0)');
+  });
+
   it('renders a long category name in full', () => {
     const longName = 'Accesorios para el hogar y la cocina con un nombre muy largo';
     render(<PublicationCategoryPill category={{ id: 'cat-2', name: longName }} />);

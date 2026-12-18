@@ -6,6 +6,7 @@ import { ProductGrid } from '../ProductGrid/ProductGrid';
 import type { ProductCategoryGroup } from '../group-products-by-category/group-products-by-category';
 
 const DEFAULT_CATEGORY_BACKGROUND = '#ffffff';
+const DEFAULT_APP_BACKGROUND = '#efece8';
 
 type ProductCategoryGroupsProps = {
   groups: ProductCategoryGroup[];
@@ -33,8 +34,12 @@ function CategoryGroupSection({
 }: CategoryGroupSectionProps) {
   const headingId = useId();
   const panelId = useId();
-  const backgroundColor = group.backgroundColor ?? DEFAULT_CATEGORY_BACKGROUND;
-  const borderColor = group.borderColor ?? 'var(--color-border)';
+  const backgroundColor = group.backgroundColorEnabled
+    ? (group.backgroundColor ?? DEFAULT_CATEGORY_BACKGROUND)
+    : DEFAULT_APP_BACKGROUND;
+  const borderColor = group.borderColorEnabled
+    ? (group.borderColor ?? 'var(--color-border)')
+    : DEFAULT_APP_BACKGROUND;
 
   return (
     <section
