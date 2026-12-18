@@ -3,7 +3,7 @@ import { buildGoogleLoginUrl } from '../../../api/account/build-google-login-url
 
 export function GuestActions() {
   function handleLoginClick() {
-    window.location.assign(buildGoogleLoginUrl(window.location.origin));
+    window.location.assign(buildGoogleLoginUrl(window.location.href));
   }
 
   return (
