@@ -7,7 +7,7 @@ import type { CatalogLocation } from '../../../lib/catalog-location/catalog-loca
 import { ProductCard } from './ProductCard';
 
 const catalogFrom: CatalogLocation = {
-  sellerAccountId: null,
+  shopSlug: null,
   name: 'mesa',
   page: 2,
   size: 48,
@@ -16,6 +16,8 @@ const catalogFrom: CatalogLocation = {
 function buildProduct(overrides: Partial<Publication> = {}): Publication {
   return {
     id: 'product-1',
+    slug: 'product-1-slug',
+    publicId: 'pub-product-1',
     name: 'Zapatillas urbanas',
     price: 45999.5,
     currency: 'ARS',
@@ -38,7 +40,7 @@ function DestinationProbe() {
 
   return (
     <p data-testid="destination">
-      {`${location.pathname}|${String(params.id)}|${JSON.stringify(location.state)}`}
+      {`${location.pathname}|${String(params.productRef)}|${JSON.stringify(location.state)}`}
     </p>
   );
 }
@@ -60,7 +62,7 @@ function renderCard(
           }
         />
         <Route
-          path="/publication/:id"
+          path="/publication/:productRef"
           element={
             <>
               <h1>Detalle</h1>
@@ -69,7 +71,7 @@ function renderCard(
           }
         />
         <Route
-          path="/shop/:sellerAccountId/publication/:id"
+          path="/shop/:shopSlug/publication/:productRef"
           element={
             <>
               <h1>Detalle de tienda</h1>
@@ -167,7 +169,7 @@ describe('ProductCard', () => {
 
     const link = screen.getByRole('link', { name: 'Ver Zapatillas urbanas' });
 
-    expect(link).toHaveAttribute('href', '/publication/product-1');
+    expect(link).toHaveAttribute('href', '/publication/product-1-slug-pub-product-1');
     link.focus();
     expect(link).toHaveFocus();
   });
@@ -179,7 +181,7 @@ describe('ProductCard', () => {
     await user.click(screen.getByRole('link', { name: 'Ver Zapatillas urbanas' }));
 
     expect(screen.getByTestId('destination')).toHaveTextContent(
-      '/publication/product-1|product-1|{"from":{"sellerAccountId":null,"name":"mesa","page":2,"size":48}}',
+      '/publication/product-1-slug-pub-product-1|product-1-slug-pub-product-1|{"from":{"shopSlug":null,"name":"mesa","page":2,"size":48}}',
     );
   });
 
@@ -206,7 +208,7 @@ describe('ProductCard', () => {
   it('links to the nested shop detail when the catalog belongs to a shop', async () => {
     const user = userEvent.setup();
     const shopFrom: CatalogLocation = {
-      sellerAccountId: 'seller-1',
+      shopSlug: 'seller-1',
       name: 'mesa',
       page: 2,
       size: 48,
@@ -216,12 +218,12 @@ describe('ProductCard', () => {
 
     const link = screen.getByRole('link', { name: 'Ver Zapatillas urbanas' });
 
-    expect(link).toHaveAttribute('href', '/shop/seller-1/publication/product-1');
+    expect(link).toHaveAttribute('href', '/shop/seller-1/publication/product-1-slug-pub-product-1');
 
     await user.click(link);
 
     expect(screen.getByTestId('destination')).toHaveTextContent(
-      '/shop/seller-1/publication/product-1|product-1|{"from":{"sellerAccountId":"seller-1","name":"mesa","page":2,"size":48}}',
+      '/shop/seller-1/publication/product-1-slug-pub-product-1|product-1-slug-pub-product-1|{"from":{"shopSlug":"seller-1","name":"mesa","page":2,"size":48}}',
     );
   });
 

@@ -2,6 +2,7 @@ import { getApiBaseUrl } from '../../../config/api-base-url';
 import { CATALOG_PATHS } from '../constants';
 import type { PublicationDetail } from '../types';
 import {
+  hasPublicationIdentity,
   isCategory,
   isNonEmptyString,
   isProductImage,
@@ -9,7 +10,7 @@ import {
 } from '../validators';
 
 export type GetPublicationInput = {
-  id: string;
+  productRef: string;
   signal?: AbortSignal;
 };
 
@@ -24,6 +25,7 @@ function isPublicationDetail(value: unknown): value is PublicationDetail {
   return (
     isRecord(value) &&
     isNonEmptyString(value.id) &&
+    hasPublicationIdentity(value) &&
     typeof value.name === 'string' &&
     typeof value.price === 'number' &&
     Number.isFinite(value.price) &&
@@ -40,7 +42,9 @@ function isPublicationDetail(value: unknown): value is PublicationDetail {
 export async function getPublication(
   input: GetPublicationInput,
 ): Promise<PublicationDetail | null> {
-  const url = `${getApiBaseUrl()}${CATALOG_PATHS.publication}/${encodeURIComponent(input.id)}`;
+  const url = `${getApiBaseUrl()}${CATALOG_PATHS.publication}/${encodeURIComponent(
+    input.productRef,
+  )}`;
 
   const response = await fetch(url, {
     headers: { Accept: 'application/json' },

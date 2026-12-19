@@ -7,6 +7,8 @@ import { PublicationDetailContent } from './PublicationDetailContent';
 
 const publication: PublicationDetail = {
   id: 'product-1',
+  slug: 'product-1-slug',
+  publicId: 'pub-product-1',
   name: 'Zapatillas urbanas',
   price: 45999.5,
   currency: 'ARS',
@@ -18,6 +20,9 @@ const publication: PublicationDetail = {
 };
 
 const shop: PublicShop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#f8f6f3',
@@ -52,6 +57,10 @@ describe('PublicationDetailContent', () => {
     expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
     expect(screen.getByText('Bazar del Sur')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' })).toHaveAttribute(
+      'href',
+      '/shop/bazar-del-sur-b7k2m9',
+    );
   });
 
   it('does not render the shop description inside the detail', () => {

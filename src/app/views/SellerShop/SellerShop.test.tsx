@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useMemo, useState } from 'react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getPublicShop } from '../../shared/api/account/get-public-shop/get-public-shop';
+import { getPublicShopBySlug } from '../../shared/api/account/get-public-shop-by-slug/get-public-shop-by-slug';
 import type { PublicShop } from '../../shared/api/account/types';
 import { getPublications } from '../../shared/api/catalog/get-publications/get-publications';
 import type { PublicationsResponse } from '../../shared/api/catalog/types';
@@ -11,13 +11,16 @@ import type { LayoutOutletContext, ShopChrome } from '../../shared/config/shop-c
 import { ShopScope } from '../ShopScope/ShopScope';
 import { SellerShop } from './SellerShop';
 
-vi.mock('../../shared/api/account/get-public-shop/get-public-shop');
+vi.mock('../../shared/api/account/get-public-shop-by-slug/get-public-shop-by-slug');
 vi.mock('../../shared/api/catalog/get-publications/get-publications');
 
-const getPublicShopMock = vi.mocked(getPublicShop);
+const getPublicShopMock = vi.mocked(getPublicShopBySlug);
 const getPublicationsMock = vi.mocked(getPublications);
 
 const shop: PublicShop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#f8f6f3',
@@ -33,6 +36,8 @@ function catalogPage(overrides: Partial<PublicationsResponse> = {}): Publication
     items: [
       {
         id: 'product-1',
+        slug: 'product-1-slug',
+        publicId: 'pub-product-1',
         name: 'Mesa ratona',
         price: 45999.5,
         currency: 'ARS',
@@ -53,6 +58,8 @@ function categorizedItems() {
   return [
     {
       id: 'product-zapatillas',
+      slug: 'product-zapatillas-slug',
+      publicId: 'pub-product-zapatillas',
       name: 'Zapatillas urbanas',
       price: 45999.5,
       currency: 'ARS',
@@ -62,6 +69,8 @@ function categorizedItems() {
     },
     {
       id: 'product-bufanda',
+      slug: 'product-bufanda-slug',
+      publicId: 'pub-product-bufanda',
       name: 'Bufanda',
       price: 8999,
       currency: 'ARS',
@@ -84,12 +93,12 @@ function ChromeHost() {
   );
 }
 
-function renderShop(initialEntry = '/shop/seller-1') {
+function renderShop(initialEntry = '/shop/bazar-del-sur-b7k2m9') {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <Routes>
         <Route element={<ChromeHost />}>
-          <Route path="/shop/:sellerAccountId" element={<ShopScope />}>
+          <Route path="/shop/:shopSlug" element={<ShopScope />}>
             <Route index element={<SellerShop />} />
           </Route>
           <Route path="/" element={<p>Catálogo global</p>} />
@@ -119,7 +128,7 @@ describe('SellerShop', () => {
   it('shows the shop name as brand and renders the shop grid with its description', async () => {
     getPublicShopMock.mockResolvedValue(shop);
 
-    renderShop('/shop/seller-1?name=mesa');
+    renderShop('/shop/bazar-del-sur-b7k2m9?name=mesa');
 
     expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Mesa ratona' })).toBeInTheDocument();
@@ -212,7 +221,7 @@ describe('SellerShop', () => {
       catalogPage({ items: categorizedItems(), totalItems: 2, totalPages: 1 }),
     );
 
-    renderShop('/shop/seller-1?name=zapatillas');
+    renderShop('/shop/bazar-del-sur-b7k2m9?name=zapatillas');
 
     expect(await screen.findByRole('button', { name: 'Calzado' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Accesorios' })).toBeInTheDocument();
@@ -227,7 +236,7 @@ describe('SellerShop', () => {
 
     getPublicationsMock.mockImplementationOnce(() => new Promise(() => undefined));
 
-    const loadingView = renderShop('/shop/seller-1');
+    const loadingView = renderShop('/shop/bazar-del-sur-b7k2m9');
 
     expect(await screen.findByText('Cargando productos…')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sin categoria' })).not.toBeInTheDocument();
@@ -235,7 +244,7 @@ describe('SellerShop', () => {
 
     getPublicationsMock.mockRejectedValueOnce(new Error('network down'));
 
-    const errorView = renderShop('/shop/seller-1');
+    const errorView = renderShop('/shop/bazar-del-sur-b7k2m9');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No pudimos cargar los productos. Revisá tu conexión e intentá de nuevo.',
@@ -247,7 +256,7 @@ describe('SellerShop', () => {
       catalogPage({ items: [], totalItems: 0, totalPages: 0 }),
     );
 
-    renderShop('/shop/seller-1');
+    renderShop('/shop/bazar-del-sur-b7k2m9');
 
     expect(
       await screen.findByText('Esta tienda todavía no tiene productos disponibles.'),

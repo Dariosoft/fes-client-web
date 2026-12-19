@@ -2,21 +2,23 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { getPublicShop } from '../../shared/api/account/get-public-shop/get-public-shop';
+import { getPublicShopByAccount } from '../../shared/api/account/get-public-shop-by-account/get-public-shop-by-account';
 import type { PublicShop } from '../../shared/api/account/types';
 import { getPublication } from '../../shared/api/catalog/get-publication/get-publication';
 import type { PublicationDetail as PublicationDetailData } from '../../shared/api/catalog/types';
 import { PublicationDetail } from './PublicationDetail';
 
 vi.mock('../../shared/api/catalog/get-publication/get-publication');
-vi.mock('../../shared/api/account/get-public-shop/get-public-shop');
+vi.mock('../../shared/api/account/get-public-shop-by-account/get-public-shop-by-account');
 
 const getPublicationMock = vi.mocked(getPublication);
-const getPublicShopMock = vi.mocked(getPublicShop);
+const getPublicShopMock = vi.mocked(getPublicShopByAccount);
 
 function buildPublication(overrides: Partial<PublicationDetailData> = {}): PublicationDetailData {
   return {
     id: 'product-1',
+    slug: 'product-1-slug',
+    publicId: 'pub-product-1',
     name: 'Zapatillas urbanas',
     price: 45999.5,
     currency: 'ARS',
@@ -30,6 +32,9 @@ function buildPublication(overrides: Partial<PublicationDetailData> = {}): Publi
 }
 
 const shop: PublicShop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
   name: 'Bazar del Sur',
   description: null,
   headerBackground: '#f8f6f3',
@@ -43,21 +48,38 @@ const shop: PublicShop = {
 function LocationProbe() {
   const location = useLocation();
 
-  return <p data-testid="location">{`${location.pathname}${location.search}`}</p>;
+  return (
+    <>
+      <p data-testid="location">{`${location.pathname}${location.search}${location.hash}`}</p>
+      <p data-testid="location-state">{JSON.stringify(location.state ?? null)}</p>
+    </>
+  );
 }
 
 type RenderDetailOptions = {
-  id?: string;
+  productRef?: string;
   state?: unknown;
+  search?: string;
+  hash?: string;
 };
 
-function renderDetail({ id = 'product-1', state }: RenderDetailOptions = {}) {
+const CANONICAL_PRODUCT_REF = 'product-1-slug-pub-product-1';
+
+function renderDetail({
+  productRef = CANONICAL_PRODUCT_REF,
+  state,
+  search = '',
+  hash = '',
+}: RenderDetailOptions = {}) {
   return render(
-    <MemoryRouter initialEntries={[{ pathname: `/publication/${id}`, state }]}>
+    <MemoryRouter
+      initialEntries={[{ pathname: `/publication/${productRef}`, search, hash, state }]}
+    >
       <Routes>
-        <Route path="/publication/:id" element={<PublicationDetail />} />
-        <Route path="/" element={<><p>Catálogo</p><LocationProbe /></>} />
+        <Route path="/publication/:productRef" element={<PublicationDetail />} />
+        <Route path="/" element={<p>Catálogo</p>} />
       </Routes>
+      <LocationProbe />
     </MemoryRouter>,
   );
 }
@@ -123,6 +145,10 @@ describe('PublicationDetail', () => {
     expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
     expect(screen.getByText('Bazar del Sur')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' })).toHaveAttribute(
+      'href',
+      '/shop/bazar-del-sur-b7k2m9',
+    );
     expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByText(/carrito|checkout|comprar ahora/i)).not.toBeInTheDocument();
@@ -207,5 +233,50 @@ describe('PublicationDetail', () => {
     await user.click(backLink);
 
     expect(screen.getByTestId('location')).toHaveTextContent('/');
+  });
+
+  it('redirects a previous product slug to the canonical url preserving search, hash and state', async () => {
+    getPublicationMock.mockResolvedValue(buildPublication());
+    const state = { from: { shopSlug: null, name: 'mesa', page: 2, size: 48 } };
+
+    renderDetail({
+      productRef: 'old-slug-pub-product-1',
+      search: '?name=mesa',
+      hash: '#detalle',
+      state,
+    });
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        `/${'publication'}/${CANONICAL_PRODUCT_REF}?name=mesa#detalle`,
+      ),
+    );
+    expect(screen.getByTestId('location-state')).toHaveTextContent(
+      '"from":{"shopSlug":null,"name":"mesa","page":2,"size":48}',
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the detail without redirecting when the product ref is the plain public id', async () => {
+    getPublicationMock.mockResolvedValue(buildPublication());
+
+    renderDetail({ productRef: 'pub-product-1' });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/publication/pub-product-1');
+    expect(getPublicationMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows not found for a UUID product ref without fetching', async () => {
+    renderDetail({ productRef: '8f1c2b7a-3d4e-5f60-7a8b-9c0d1e2f3a4b' });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Publicación no encontrada' }),
+    ).toBeInTheDocument();
+    expect(getPublicationMock).not.toHaveBeenCalled();
   });
 });

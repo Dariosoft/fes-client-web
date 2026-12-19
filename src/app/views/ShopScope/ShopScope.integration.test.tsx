@@ -1,7 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigationType,
+} from 'react-router-dom';
 import { Layout } from '../Layout/Layout';
 import { PublicationDetail } from '../PublicationDetail/PublicationDetail';
 import { SellerShop } from '../SellerShop/SellerShop';
@@ -10,6 +16,9 @@ import { Storefront } from '../Storefront/Storefront';
 import { ShopScope } from './ShopScope';
 
 const shop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#f8f6f3',
@@ -22,6 +31,8 @@ const shop = {
 
 const publicationDetail = {
   id: 'product-1',
+  slug: 'product-1-slug',
+  publicId: 'pub-product-1',
   name: 'Mesa ratona',
   price: 45999.5,
   currency: 'ARS',
@@ -49,6 +60,9 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 type FetchTracker = {
   catalogRequests: URL[];
+  sessionRequests: number;
+  shopRequests: string[];
+  publicationRequests: string[];
 };
 
 function respond(url: URL): Response {
@@ -56,11 +70,14 @@ function respond(url: URL): Response {
     return jsonResponse({ authenticated: false });
   }
 
-  if (url.pathname === '/accounts/shops/seller-1') {
+  if (
+    url.pathname === '/accounts/shops/bazar-del-sur-b7k2m9' ||
+    url.pathname === '/accounts/shops/old-slug-b7k2m9'
+  ) {
     return jsonResponse(shop);
   }
 
-  if (url.pathname === '/catalog/publication/product-1') {
+  if (url.pathname.startsWith('/catalog/publication/')) {
     return jsonResponse(publicationDetail);
   }
 
@@ -84,21 +101,32 @@ function respond(url: URL): Response {
 
 function LocationProbe() {
   const location = useLocation();
+  const navigationType = useNavigationType();
 
-  return <p data-testid="location">{`${location.pathname}${location.search}`}</p>;
+  return (
+    <>
+      <p data-testid="location">{`${location.pathname}${location.search}${location.hash}`}</p>
+      <p data-testid="location-state">{JSON.stringify(location.state ?? null)}</p>
+      <p data-testid="navigation-type">{navigationType}</p>
+    </>
+  );
 }
 
-function renderApp(initialEntry: string) {
+type Entry =
+  | string
+  | { pathname: string; search?: string; hash?: string; state?: unknown };
+
+function renderApp(initialEntry: Entry) {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <LocationProbe />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Storefront />} />
-          <Route path="publication/:id" element={<PublicationDetail />} />
-          <Route path="shop/:sellerAccountId" element={<ShopScope />}>
+          <Route path="publication/:productRef" element={<PublicationDetail />} />
+          <Route path="shop/:shopSlug" element={<ShopScope />}>
             <Route index element={<SellerShop />} />
-            <Route path="publication/:id" element={<ShopPublicationDetail />} />
+            <Route path="publication/:productRef" element={<ShopPublicationDetail />} />
           </Route>
         </Route>
       </Routes>
@@ -143,10 +171,27 @@ describe('ShopScope integration', () => {
 
   beforeEach(() => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
-    tracker = { catalogRequests: [] };
+    tracker = {
+      catalogRequests: [],
+      sessionRequests: 0,
+      shopRequests: [],
+      publicationRequests: [],
+    };
 
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
       const url = toUrl(input);
+
+      if (url.pathname === '/accounts/session') {
+        tracker.sessionRequests += 1;
+      }
+
+      if (url.pathname.startsWith('/accounts/shops/')) {
+        tracker.shopRequests.push(url.pathname);
+      }
+
+      if (url.pathname.startsWith('/catalog/publication/')) {
+        tracker.publicationRequests.push(url.pathname);
+      }
 
       if (url.pathname === '/catalog/publication') {
         tracker.catalogRequests.push(url);
@@ -163,7 +208,7 @@ describe('ShopScope integration', () => {
 
   it('navigates from the shop catalog to the themed nested detail and back', async () => {
     const user = userEvent.setup();
-    const { container } = renderApp('/shop/seller-1');
+    const { container } = renderApp('/shop/bazar-del-sur-b7k2m9');
 
     expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { level: 2, name: 'Mesa ratona' })).toBeInTheDocument();
@@ -173,7 +218,7 @@ describe('ShopScope integration', () => {
     await user.click(screen.getByRole('link', { name: 'Ver Mesa ratona' }));
 
     await waitFor(() =>
-      expect(currentLocation()).toBe('/shop/seller-1/publication/product-1'),
+      expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9/publication/product-1-slug-pub-product-1'),
     );
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Mesa ratona' }),
@@ -183,13 +228,13 @@ describe('ShopScope integration', () => {
 
     await user.click(screen.getByRole('link', { name: 'Volver al catálogo' }));
 
-    await waitFor(() => expect(currentLocation()).toBe('/shop/seller-1'));
+    await waitFor(() => expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9'));
     expect(await screen.findByRole('heading', { level: 2, name: 'Mesa ratona' })).toBeInTheDocument();
   });
 
   it('searches inside the shop or the whole catalog from the nested detail', async () => {
     const user = userEvent.setup();
-    const { container } = renderApp('/shop/seller-1/publication/product-1');
+    const { container } = renderApp('/shop/bazar-del-sur-b7k2m9/publication/product-1');
 
     await screen.findByRole('heading', { level: 1, name: 'Mesa ratona' });
     expect(shopCheckbox()).toBeChecked();
@@ -198,7 +243,7 @@ describe('ShopScope integration', () => {
     await user.type(searchbox(), 'silla{Enter}');
 
     await waitFor(() =>
-      expect(currentLocation()).toBe('/shop/seller-1?name=silla&page=1'),
+      expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9?name=silla&page=1'),
     );
     expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
     expect(tracker.catalogRequests.at(-1)?.searchParams.get('sellerAccountId')).toBe('seller-1');
@@ -218,23 +263,23 @@ describe('ShopScope integration', () => {
 
   it('keeps the shop, term, page and size when returning from the nested detail', async () => {
     const user = userEvent.setup();
-    renderApp('/shop/seller-1?name=mesa&page=2&size=48');
+    renderApp('/shop/bazar-del-sur-b7k2m9?name=mesa&page=2&size=48');
 
     await screen.findByRole('heading', { level: 2, name: 'Resultado de mesa' });
     await user.click(screen.getByRole('link', { name: 'Ver Resultado de mesa' }));
 
     await waitFor(() =>
-      expect(currentLocation()).toBe('/shop/seller-1/publication/product-1'),
+      expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9/publication/product-1-slug-pub-product-1'),
     );
 
     const backLink = await screen.findByRole('link', { name: 'Volver al catálogo' });
 
-    expect(backLink).toHaveAttribute('href', '/shop/seller-1?name=mesa&page=2&size=48');
+    expect(backLink).toHaveAttribute('href', '/shop/bazar-del-sur-b7k2m9?name=mesa&page=2&size=48');
 
     await user.click(backLink);
 
     await waitFor(() =>
-      expect(currentLocation()).toBe('/shop/seller-1?name=mesa&page=2&size=48'),
+      expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9?name=mesa&page=2&size=48'),
     );
     expect(tracker.catalogRequests.at(-1)?.searchParams.get('sellerAccountId')).toBe('seller-1');
     expect(tracker.catalogRequests.at(-1)?.searchParams.get('page')).toBe('2');
@@ -254,14 +299,14 @@ describe('ShopScope integration', () => {
       return Promise.resolve(respond(url));
     });
 
-    const { container } = renderApp('/shop/seller-1/publication/product-1');
+    const { container } = renderApp('/shop/bazar-del-sur-b7k2m9/publication/product-1');
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Publicación no encontrada' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver al catálogo' })).toHaveAttribute(
       'href',
-      '/shop/seller-1',
+      '/shop/bazar-del-sur-b7k2m9',
     );
     expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
     await waitFor(() => expect(themeVariable(container)).toBe(''));
@@ -269,18 +314,18 @@ describe('ShopScope integration', () => {
 
   it('returns to the default shop catalog on a direct nested detail entry', async () => {
     const user = userEvent.setup();
-    const { container } = renderApp('/shop/seller-1/publication/product-1');
+    const { container } = renderApp('/shop/bazar-del-sur-b7k2m9/publication/product-1');
 
     await screen.findByRole('heading', { level: 1, name: 'Mesa ratona' });
     await waitFor(() => expect(themeVariable(container)).toBe(shop.headerBackground));
 
     const backLink = screen.getByRole('link', { name: 'Volver al catálogo' });
 
-    expect(backLink).toHaveAttribute('href', '/shop/seller-1');
+    expect(backLink).toHaveAttribute('href', '/shop/bazar-del-sur-b7k2m9');
 
     await user.click(backLink);
 
-    await waitFor(() => expect(currentLocation()).toBe('/shop/seller-1'));
+    await waitFor(() => expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9'));
     expect(await screen.findByRole('heading', { level: 2, name: 'Mesa ratona' })).toBeInTheDocument();
   });
 
@@ -291,7 +336,7 @@ describe('ShopScope integration', () => {
     vi.mocked(globalThis.fetch).mockImplementation((input) => {
       const url = toUrl(input);
 
-      if (url.pathname === '/accounts/shops/seller-1') {
+      if (url.pathname === '/accounts/shops/bazar-del-sur-b7k2m9') {
         shopAttempts += 1;
 
         return Promise.resolve(
@@ -302,12 +347,12 @@ describe('ShopScope integration', () => {
       return Promise.resolve(respond(url));
     });
 
-    const { container } = renderApp('/shop/seller-1');
+    const { container } = renderApp('/shop/bazar-del-sur-b7k2m9');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No pudimos cargar la tienda. Revisá tu conexión e intentá de nuevo.',
     );
-    expect(currentLocation()).toBe('/shop/seller-1');
+    expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9');
     expect(themeVariable(container)).toBe('');
     expect(headerLogoSrc(container)).toBe('/favicon.svg');
 
@@ -316,5 +361,212 @@ describe('ShopScope integration', () => {
     expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
     await waitFor(() => expect(themeVariable(container)).toBe(shop.headerBackground));
     expect(shopAttempts).toBe(2);
+  });
+
+  it('redirects a previous shop slug to the canonical catalog url with replace preserving query, hash and state', async () => {
+    renderApp({
+      pathname: '/shop/old-slug-b7k2m9',
+      search: '?name=mesa&page=2&size=48',
+      hash: '#resultados',
+      state: { from: { shopSlug: 'old-slug-b7k2m9', name: 'mesa', page: 2, size: 48 } },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        '/shop/bazar-del-sur-b7k2m9?name=mesa&page=2&size=48#resultados',
+      ),
+    );
+    expect(screen.getByTestId('location-state')).toHaveTextContent(
+      '"from":{"shopSlug":"old-slug-b7k2m9","name":"mesa","page":2,"size":48}',
+    );
+    expect(screen.getByTestId('navigation-type')).toHaveTextContent('REPLACE');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Resultado de mesa' })).toBeInTheDocument();
+    expect(tracker.sessionRequests).toBe(1);
+  });
+
+  it('redirects a previous shop slug in a nested detail preserving child path, query, hash and state', async () => {
+    renderApp({
+      pathname: '/shop/old-slug-b7k2m9/publication/product-1-slug-pub-product-1',
+      search: '?name=mesa',
+      hash: '#detalle',
+      state: { from: { shopSlug: 'old-slug-b7k2m9', name: 'mesa', page: 2, size: 48 } },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        '/shop/bazar-del-sur-b7k2m9/publication/product-1-slug-pub-product-1?name=mesa#detalle',
+      ),
+    );
+    expect(screen.getByTestId('location-state')).toHaveTextContent(
+      '"from":{"shopSlug":"old-slug-b7k2m9","name":"mesa","page":2,"size":48}',
+    );
+    expect(screen.getByTestId('navigation-type')).toHaveTextContent('REPLACE');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mesa ratona' })).toBeInTheDocument();
+    expect(tracker.sessionRequests).toBe(1);
+  });
+
+  it('redirects a previous product slug in a nested detail preserving query, hash and state', async () => {
+    renderApp({
+      pathname: '/shop/bazar-del-sur-b7k2m9/publication/old-slug-pub-product-1',
+      search: '?name=mesa',
+      hash: '#detalle',
+      state: { from: { shopSlug: 'bazar-del-sur-b7k2m9', name: 'mesa', page: 2, size: 48 } },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        '/shop/bazar-del-sur-b7k2m9/publication/product-1-slug-pub-product-1?name=mesa#detalle',
+      ),
+    );
+    expect(screen.getByTestId('location-state')).toHaveTextContent(
+      '"from":{"shopSlug":"bazar-del-sur-b7k2m9","name":"mesa","page":2,"size":48}',
+    );
+    expect(screen.getByTestId('navigation-type')).toHaveTextContent('REPLACE');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mesa ratona' })).toBeInTheDocument();
+  });
+
+  it('shows the nested detail without redirecting for the plain public id', async () => {
+    renderApp('/shop/bazar-del-sur-b7k2m9/publication/pub-product-1');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mesa ratona' }),
+    ).toBeInTheDocument();
+    expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9/publication/pub-product-1');
+    expect(screen.getByTestId('navigation-type')).toHaveTextContent('POP');
+  });
+
+  it('keeps the canonical shop url without redirecting', async () => {
+    renderApp('/shop/bazar-del-sur-b7k2m9');
+
+    expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
+    expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9');
+    expect(screen.getByTestId('navigation-type')).toHaveTextContent('POP');
+  });
+
+  it('redirects a UUID shop slug to the global catalog without querying the shop', async () => {
+    renderApp('/shop/8f1c2b7a-3d4e-5f60-7a8b-9c0d1e2f3a4b');
+
+    await waitFor(() => expect(currentLocation()).toBe('/'));
+    expect(await screen.findByText('Friendly E-Shop')).toBeInTheDocument();
+    expect(tracker.shopRequests).toEqual([]);
+  });
+
+  it.each([404, 400])('redirects a shop with status %i to the global catalog', async (status) => {
+    vi.mocked(globalThis.fetch).mockImplementation((input) => {
+      const url = toUrl(input);
+
+      if (url.pathname.startsWith('/accounts/shops/')) {
+        return Promise.resolve(jsonResponse({}, status));
+      }
+
+      return Promise.resolve(respond(url));
+    });
+
+    renderApp('/shop/bazar-del-sur-b7k2m9');
+
+    await waitFor(() => expect(currentLocation()).toBe('/'));
+    expect(await screen.findByText('Friendly E-Shop')).toBeInTheDocument();
+  });
+
+  it('shows not found for a UUID product ref in a nested detail without querying the publication', async () => {
+    renderApp('/shop/bazar-del-sur-b7k2m9/publication/8f1c2b7a-3d4e-5f60-7a8b-9c0d1e2f3a4b');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Publicación no encontrada' }),
+    ).toBeInTheDocument();
+    expect(tracker.publicationRequests).toEqual([]);
+    expect(screen.getByRole('link', { name: 'Volver al catálogo' })).toHaveAttribute(
+      'href',
+      '/shop/bazar-del-sur-b7k2m9',
+    );
+  });
+
+  it('shows not found for a missing publication in the shop context', async () => {
+    vi.mocked(globalThis.fetch).mockImplementation((input) => {
+      const url = toUrl(input);
+
+      if (url.pathname.startsWith('/catalog/publication/')) {
+        return Promise.resolve(jsonResponse({}, 404));
+      }
+
+      return Promise.resolve(respond(url));
+    });
+
+    renderApp('/shop/bazar-del-sur-b7k2m9/publication/product-1-slug-pub-product-1');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Publicación no encontrada' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Volver al catálogo' })).toHaveAttribute(
+      'href',
+      '/shop/bazar-del-sur-b7k2m9',
+    );
+  });
+
+  it('keeps the nested detail error state and retries', async () => {
+    const user = userEvent.setup();
+    let detailAttempts = 0;
+
+    vi.mocked(globalThis.fetch).mockImplementation((input) => {
+      const url = toUrl(input);
+
+      if (url.pathname.startsWith('/catalog/publication/')) {
+        detailAttempts += 1;
+
+        return Promise.resolve(detailAttempts === 1 ? jsonResponse({}, 503) : respond(url));
+      }
+
+      return Promise.resolve(respond(url));
+    });
+
+    renderApp('/shop/bazar-del-sur-b7k2m9/publication/product-1-slug-pub-product-1');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar la publicación');
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mesa ratona' }),
+    ).toBeInTheDocument();
+    expect(detailAttempts).toBe(2);
+  });
+
+  it('keeps the global catalog without theme, seller filter or grouping', async () => {
+    document.title = 'Friendly E-Shop';
+    vi.mocked(globalThis.fetch).mockImplementation((input) => {
+      const url = toUrl(input);
+
+      if (url.pathname === '/catalog/publication') {
+        tracker.catalogRequests.push(url);
+
+        return Promise.resolve(
+          jsonResponse({
+            items: [
+              {
+                ...publicationDetail,
+                category: { id: 'cat-calzado', name: 'Calzado' },
+              },
+            ],
+            page: 1,
+            size: 24,
+            totalItems: 1,
+            totalPages: 1,
+            hasCategories: true,
+          }),
+        );
+      }
+
+      return Promise.resolve(respond(url));
+    });
+
+    const { container } = renderApp('/');
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Mesa ratona' })).toBeInTheDocument();
+    expect(screen.getByText('Friendly E-Shop')).toBeInTheDocument();
+    expect(themeVariable(container)).toBe('');
+    expect(headerLogoSrc(container)).toBe('/favicon.svg');
+    expect(tracker.catalogRequests.at(-1)?.searchParams.get('sellerAccountId')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Calzado' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Buscar solo dentro de esta tienda' })).not.toBeInTheDocument();
+    expect(document.title).toBe('Friendly E-Shop');
   });
 });

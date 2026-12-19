@@ -5,6 +5,8 @@ const validResponse = {
   items: [
     {
       id: 'product-1',
+      slug: 'zapatillas-urbanas',
+      publicId: 'p4x8q1',
       name: 'Zapatillas urbanas',
       price: 45999.5,
       currency: 'ARS',
@@ -189,6 +191,12 @@ describe('getPublications', () => {
   });
 
   it.each([
+    ['a missing slug', { slug: undefined }],
+    ['an empty slug', { slug: '' }],
+    ['a non-string slug', { slug: 42 }],
+    ['a missing public id', { publicId: undefined }],
+    ['an empty public id', { publicId: '' }],
+    ['a non-string public id', { publicId: 42 }],
     ['a missing category', { category: undefined }],
     ['a non-object category', { category: 'cat-1' }],
     ['a category without id', { category: { name: 'Calzado' } }],

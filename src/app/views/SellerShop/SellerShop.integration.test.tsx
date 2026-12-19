@@ -12,6 +12,8 @@ import { SellerShop } from './SellerShop';
 
 const publicationDetail: PublicationDetailData = {
   id: 'product-1',
+  slug: 'product-1-slug',
+  publicId: 'pub-product-1',
   name: 'Mesa ratona',
   price: 45999.5,
   currency: 'ARS',
@@ -24,6 +26,8 @@ const publicationDetail: PublicationDetailData = {
 
 const publicationSummary = {
   id: 'product-1',
+  slug: 'product-1-slug',
+  publicId: 'pub-product-1',
   name: 'Mesa ratona',
   price: 45999.5,
   currency: 'ARS',
@@ -37,6 +41,8 @@ const productDetailsById: Record<string, PublicationDetailData> = {
   'product-2': {
     ...publicationDetail,
     id: 'product-2',
+    slug: 'product-2-slug',
+    publicId: 'pub-product-2',
     name: 'Zapatillas urbanas',
     category: { id: 'cat-calzado', name: 'Calzado' },
   },
@@ -48,12 +54,16 @@ function buildShopPageItems(page: number) {
       {
         ...publicationSummary,
         id: 'product-5',
+        slug: 'product-5-slug',
+        publicId: 'pub-product-5',
         name: 'Lámpara',
         category: { id: 'cat-iluminacion', name: 'Iluminacion' },
       },
       {
         ...publicationSummary,
         id: 'product-6',
+        slug: 'product-6-slug',
+        publicId: 'pub-product-6',
         name: 'Almohadón',
         category: { id: 'cat-hogar', name: 'Hogar' },
       },
@@ -65,18 +75,24 @@ function buildShopPageItems(page: number) {
     {
       ...publicationSummary,
       id: 'product-2',
+      slug: 'product-2-slug',
+      publicId: 'pub-product-2',
       name: 'Zapatillas urbanas',
       category: { id: 'cat-calzado', name: 'Calzado' },
     },
     {
       ...publicationSummary,
       id: 'product-3',
+      slug: 'product-3-slug',
+      publicId: 'pub-product-3',
       name: 'Bufanda',
       category: { id: 'cat-accesorios', name: 'Accesorios' },
     },
     {
       ...publicationSummary,
       id: 'product-4',
+      slug: 'product-4-slug',
+      publicId: 'pub-product-4',
       name: 'Billetera',
       category: { id: 'cat-bolsos', name: 'bolsos' },
     },
@@ -89,6 +105,8 @@ function buildShopSearchItems(term: string, page: number) {
       {
         ...publicationSummary,
         id: 'product-9',
+        slug: 'product-9-slug',
+        publicId: 'pub-product-9',
         name: `Otro resultado de ${term}`,
         category: { id: 'cat-hogar', name: 'Hogar' },
       },
@@ -99,18 +117,24 @@ function buildShopSearchItems(term: string, page: number) {
     {
       ...publicationSummary,
       id: 'product-2',
+      slug: 'product-2-slug',
+      publicId: 'pub-product-2',
       name: `Resultado de ${term}`,
       category: { id: 'cat-calzado', name: 'Calzado' },
     },
     {
       ...publicationSummary,
       id: 'product-3',
+      slug: 'product-3-slug',
+      publicId: 'pub-product-3',
       name: `Accesorio de ${term}`,
       category: { id: 'cat-accesorios', name: 'Accesorios' },
     },
     {
       ...publicationSummary,
       id: 'product-1',
+      slug: 'product-1-slug',
+      publicId: 'pub-product-1',
       name: `Sin categoria de ${term}`,
       category: null,
     },
@@ -144,13 +168,22 @@ function respond(url: URL): Response {
 
   if (url.pathname.startsWith('/catalog/publication/')) {
     const productId = decodeURIComponent(url.pathname.split('/').at(-1) ?? '');
-    const detail = productDetailsById[productId];
+    const detail = Object.values(productDetailsById).find(
+      (product) => product.id === productId || `${product.slug}-${product.publicId}` === productId,
+    );
 
     return detail === undefined ? jsonResponse({}, 404) : jsonResponse(detail);
   }
 
-  if (url.pathname === '/accounts/shops/seller-1') {
+  if (
+    url.pathname === '/accounts/shops/seller-1' ||
+    url.pathname === '/accounts/shops/bazar-del-sur-b7k2m9' ||
+    url.pathname === '/accounts/shops/by-account/seller-1'
+  ) {
     return jsonResponse({
+      sellerAccountId: 'seller-1',
+      slug: 'bazar-del-sur',
+      publicId: 'b7k2m9',
       name: 'Bazar del Sur',
       description: 'Artículos para el hogar.',
       headerBackground: '#f8f6f3',
@@ -196,10 +229,10 @@ function renderApp(initialEntry: string) {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Storefront />} />
-          <Route path="publication/:id" element={<PublicationDetail />} />
-          <Route path="shop/:sellerAccountId" element={<ShopScope />}>
+          <Route path="publication/:productRef" element={<PublicationDetail />} />
+          <Route path="shop/:shopSlug" element={<ShopScope />}>
             <Route index element={<SellerShop />} />
-            <Route path="publication/:id" element={<ShopPublicationDetail />} />
+            <Route path="publication/:productRef" element={<ShopPublicationDetail />} />
           </Route>
         </Route>
       </Routes>
@@ -261,7 +294,7 @@ describe('SellerShop integration', () => {
 
     await user.click(await screen.findByRole('link', { name: 'Ver tienda Bazar del Sur' }));
 
-    await waitFor(() => expect(currentLocation()).toBe('/shop/seller-1'));
+    await waitFor(() => expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9'));
     expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
     expect(shopCheckbox()).toBeChecked();
     expect(await screen.findByRole('heading', { name: 'Mesa ratona' })).toBeInTheDocument();
@@ -270,13 +303,13 @@ describe('SellerShop integration', () => {
 
   it('keeps the search inside the shop when the option is checked', async () => {
     const user = userEvent.setup();
-    renderApp('/shop/seller-1');
+    renderApp('/shop/bazar-del-sur-b7k2m9');
 
     await screen.findByRole('heading', { name: 'Mesa ratona' });
     const sessionRequestsAfterLoad = tracker.sessionRequests;
     await user.type(searchbox(), 'mesa{Enter}');
 
-    await waitFor(() => expect(currentLocation()).toBe('/shop/seller-1?name=mesa&page=1'));
+    await waitFor(() => expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9?name=mesa&page=1'));
 
     const lastRequest = tracker.catalogRequests.at(-1);
 
@@ -289,7 +322,7 @@ describe('SellerShop integration', () => {
 
   it('searches the whole catalog when the option is unchecked', async () => {
     const user = userEvent.setup();
-    renderApp('/shop/seller-1');
+    renderApp('/shop/bazar-del-sur-b7k2m9');
 
     await screen.findByRole('heading', { name: 'Mesa ratona' });
     await user.click(shopCheckbox());
@@ -310,7 +343,7 @@ describe('SellerShop integration', () => {
 
   it('applies an empty term with the magnifier without filtering', async () => {
     const user = userEvent.setup();
-    renderApp('/shop/seller-1?name=viejo');
+    renderApp('/shop/bazar-del-sur-b7k2m9?name=viejo');
 
     await screen.findByRole('heading', { name: 'Resultado de viejo' });
     const input = searchbox();
@@ -319,14 +352,14 @@ describe('SellerShop integration', () => {
     fireEvent.change(input, { target: { value: '   ' } });
     await user.click(screen.getByRole('button', { name: 'Buscar' }));
 
-    await waitFor(() => expect(currentLocation()).toBe('/shop/seller-1?page=1'));
+    await waitFor(() => expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9?page=1'));
     expect(tracker.catalogRequests.at(-1)?.searchParams.get('sellerAccountId')).toBe('seller-1');
     expect(tracker.catalogRequests.at(-1)?.searchParams.get('name')).toBeNull();
   });
 
   it('shows the shop brand and description without changing the title', async () => {
     document.title = 'Friendly E-Shop';
-    renderApp('/shop/seller-1');
+    renderApp('/shop/bazar-del-sur-b7k2m9');
 
     expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
     expect(screen.queryByText('Friendly E-Shop')).not.toBeInTheDocument();
@@ -353,7 +386,7 @@ describe('SellerShop integration', () => {
         return Promise.resolve(respond(url));
       });
 
-      renderApp('/shop/seller-1');
+      renderApp('/shop/bazar-del-sur-b7k2m9');
 
       await waitFor(() => expect(currentLocation()).toBe('/'));
       expect(await screen.findByText('Friendly E-Shop')).toBeInTheDocument();
@@ -378,6 +411,9 @@ describe('SellerShop integration', () => {
           shopAttempts === 1
             ? jsonResponse({}, 503)
             : jsonResponse({
+                sellerAccountId: 'seller-1',
+                slug: 'bazar-del-sur',
+                publicId: 'b7k2m9',
                 name: 'Bazar del Sur',
                 description: null,
                 headerBackground: '#f8f6f3',
@@ -393,12 +429,12 @@ describe('SellerShop integration', () => {
       return Promise.resolve(respond(url));
     });
 
-    renderApp('/shop/seller-1');
+    renderApp('/shop/bazar-del-sur-b7k2m9');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No pudimos cargar la tienda. Revisá tu conexión e intentá de nuevo.',
     );
-    expect(currentLocation()).toBe('/shop/seller-1');
+    expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9');
 
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
@@ -428,13 +464,13 @@ describe('SellerShop integration', () => {
       return Promise.resolve(respond(url));
     });
 
-    renderApp('/shop/seller-1');
+    renderApp('/shop/bazar-del-sur-b7k2m9');
 
     expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No pudimos cargar los productos. Revisá tu conexión e intentá de nuevo.',
     );
-    expect(currentLocation()).toBe('/shop/seller-1');
+    expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9');
 
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
@@ -444,7 +480,7 @@ describe('SellerShop integration', () => {
 
   it('limits the shop search term to 100 characters', async () => {
     const user = userEvent.setup();
-    renderApp('/shop/seller-1');
+    renderApp('/shop/bazar-del-sur-b7k2m9');
 
     await screen.findByRole('heading', { name: 'Mesa ratona' });
     const input = searchbox();
@@ -453,12 +489,12 @@ describe('SellerShop integration', () => {
     await user.keyboard('{Enter}');
 
     await waitFor(() =>
-      expect(currentLocation()).toBe(`/shop/seller-1?name=${'a'.repeat(100)}&page=1`),
+      expect(currentLocation()).toBe(`/shop/bazar-del-sur-b7k2m9?name=${'a'.repeat(100)}&page=1`),
     );
   });
 
   it('groups the shop catalog in case-insensitive order with Sin categoria last', async () => {
-    renderApp('/shop/seller-1');
+    renderApp('/shop/bazar-del-sur-b7k2m9');
 
     expect(await screen.findByRole('heading', { name: 'Mesa ratona' })).toBeInTheDocument();
     expect(groupLabels()).toEqual(['Accesorios', 'bolsos', 'Calzado', 'Sin categoria']);
@@ -469,12 +505,12 @@ describe('SellerShop integration', () => {
 
   it('opens the nested detail with the category pill from a grouped card', async () => {
     const user = userEvent.setup();
-    renderApp('/shop/seller-1');
+    renderApp('/shop/bazar-del-sur-b7k2m9');
 
     await user.click(await screen.findByRole('link', { name: 'Ver Zapatillas urbanas' }));
 
     await waitFor(() =>
-      expect(currentLocation()).toBe('/shop/seller-1/publication/product-2'),
+      expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9/publication/product-2-slug-pub-product-2'),
     );
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
@@ -483,7 +519,7 @@ describe('SellerShop integration', () => {
   });
 
   it('groups the shop search results consistently', async () => {
-    renderApp('/shop/seller-1?name=mesa&page=1');
+    renderApp('/shop/bazar-del-sur-b7k2m9?name=mesa&page=1');
 
     expect(
       await screen.findByRole('heading', { name: 'Resultado de mesa' }),
@@ -495,7 +531,7 @@ describe('SellerShop integration', () => {
 
   it('regroups only the new page products while keeping the search term and page size', async () => {
     const user = userEvent.setup();
-    renderApp('/shop/seller-1?name=mesa&page=1&size=48');
+    renderApp('/shop/bazar-del-sur-b7k2m9?name=mesa&page=1&size=48');
 
     await screen.findByRole('heading', { name: 'Resultado de mesa' });
     expect(groupLabels()).toEqual(['Accesorios', 'Calzado', 'Sin categoria']);
@@ -503,7 +539,7 @@ describe('SellerShop integration', () => {
     await user.click(screen.getByRole('button', { name: 'Página 2' }));
 
     await waitFor(() =>
-      expect(currentLocation()).toBe('/shop/seller-1?name=mesa&page=2&size=48'),
+      expect(currentLocation()).toBe('/shop/bazar-del-sur-b7k2m9?name=mesa&page=2&size=48'),
     );
     expect(
       await screen.findByRole('heading', { name: 'Otro resultado de mesa' }),
@@ -517,7 +553,7 @@ describe('SellerShop integration', () => {
 
   it('navigates to the global catalog without groups and without a full reload', async () => {
     const user = userEvent.setup();
-    renderApp('/shop/seller-1');
+    renderApp('/shop/bazar-del-sur-b7k2m9');
 
     await screen.findByRole('heading', { name: 'Mesa ratona' });
     const mountNode = screen.getByTestId('spa-mount-node');

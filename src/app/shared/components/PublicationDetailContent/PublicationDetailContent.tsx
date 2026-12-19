@@ -46,7 +46,7 @@ export function PublicationDetailContent({ publication, shop }: PublicationDetai
           <p className="whitespace-pre-line break-words text-base text-foreground">{description}</p>
         </section>
 
-        <PublicationShop shop={shop} sellerAccountId={publication.sellerAccountId} />
+        <PublicationShop shop={shop} />
       </div>
     </div>
   );

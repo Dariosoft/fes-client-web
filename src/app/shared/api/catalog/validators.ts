@@ -8,6 +8,10 @@ export function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value !== '';
 }
 
+export function hasPublicationIdentity(value: Record<string, unknown>): boolean {
+  return isNonEmptyString(value.slug) && isNonEmptyString(value.publicId);
+}
+
 export function isProductImage(value: unknown): value is ProductImage {
   return isRecord(value) && isNonEmptyString(value.id) && isNonEmptyString(value.url);
 }

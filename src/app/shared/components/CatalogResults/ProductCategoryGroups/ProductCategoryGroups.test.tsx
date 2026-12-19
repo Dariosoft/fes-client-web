@@ -8,7 +8,7 @@ import { groupProductsByCategory } from '../group-products-by-category/group-pro
 import { ProductCategoryGroups } from './ProductCategoryGroups';
 
 const shopFrom: CatalogLocation = {
-  sellerAccountId: 'seller-1',
+  shopSlug: 'seller-1',
   name: '',
   page: 1,
   size: 24,
@@ -21,6 +21,8 @@ function buildProduct(
 ): Publication {
   return {
     id,
+    slug: `${id}-slug`,
+    publicId: `pub-${id}`,
     name,
     price: 1000,
     currency: 'ARS',
@@ -52,7 +54,7 @@ function renderGroups(groups = buildGroups()) {
           path="/shop/seller-1"
           element={<ProductCategoryGroups groups={groups} size={24} from={shopFrom} />}
         />
-        <Route path="/shop/:sellerAccountId/publication/:id" element={<LocationProbe />} />
+        <Route path="/shop/:shopSlug/publication/:productRef" element={<LocationProbe />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -193,10 +195,10 @@ describe('ProductCategoryGroups', () => {
 
     const link = screen.getByRole('link', { name: 'Ver Zapatillas urbanas' });
 
-    expect(link).toHaveAttribute('href', '/shop/seller-1/publication/product-1');
+    expect(link).toHaveAttribute('href', '/shop/seller-1/publication/product-1-slug-pub-product-1');
     await user.click(link);
     expect(screen.getByTestId('location')).toHaveTextContent(
-      '/shop/seller-1/publication/product-1',
+      '/shop/seller-1/publication/product-1-slug-pub-product-1',
     );
   });
 

@@ -15,11 +15,11 @@ export const router = createBrowserRouter([
         element: <Storefront />,
       },
       {
-        path: 'publication/:id',
+        path: 'publication/:productRef',
         element: <PublicationDetail />,
       },
       {
-        path: 'shop/:sellerAccountId',
+        path: 'shop/:shopSlug',
         element: <ShopScope />,
         children: [
           {
@@ -27,7 +27,7 @@ export const router = createBrowserRouter([
             element: <SellerShop />,
           },
           {
-            path: 'publication/:id',
+            path: 'publication/:productRef',
             element: <ShopPublicationDetail />,
           },
         ],

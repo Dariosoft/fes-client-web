@@ -13,6 +13,8 @@ function catalogPage(page: number, totalPages = 3): PublicationsResponse {
     items: [
       {
         id: `product-${String(page)}`,
+        slug: `product-${String(page)}-slug`,
+        publicId: `pub-product-${String(page)}`,
         name: 'Silla de madera',
         price: 12000,
         currency: 'ARS',

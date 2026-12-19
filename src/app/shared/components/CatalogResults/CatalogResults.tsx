@@ -17,6 +17,7 @@ import type { PublicationsState } from './hooks/use-publications/use-publication
 
 type CatalogResultsProps = {
   sellerAccountId?: string;
+  shopSlug?: string;
   emptyCatalog: CatalogEmptyCopy;
 };
 
@@ -55,7 +56,11 @@ function resolveContent(
   };
 }
 
-export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResultsProps) {
+export function CatalogResults({
+  sellerAccountId,
+  shopSlug,
+  emptyCatalog,
+}: CatalogResultsProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { name, page, size, shouldCanonicalizeSearch } = readCatalogSearch(searchParams);
   const { state, retry } = usePublications({ sellerAccountId, name, page, size });
@@ -64,7 +69,7 @@ export function CatalogResults({ sellerAccountId, emptyCatalog }: CatalogResults
     state.status === 'success' && (totalPages === 0 ? page > 1 : page > totalPages);
   const shouldShowLoading = shouldCanonicalizeSearch || isPageOutOfRange;
   const content = resolveContent(state, name, shouldShowLoading);
-  const from: CatalogLocation = { sellerAccountId: sellerAccountId ?? null, name, page, size };
+  const from: CatalogLocation = { shopSlug: shopSlug ?? null, name, page, size };
   const isShopCatalog = sellerAccountId !== undefined && sellerAccountId !== '';
   const showCategoryGroups =
     content.kind === 'grid' && isShopCatalog && content.hasCategories;

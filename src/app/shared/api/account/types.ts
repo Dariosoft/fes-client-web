@@ -3,6 +3,9 @@ export type AccountSessionResponse =
   | { authenticated: true; id: string; email: string; name: string };
 
 export type PublicShop = {
+  sellerAccountId: string;
+  slug: string;
+  publicId: string;
   name: string;
   description: string | null;
   headerBackground: string;
