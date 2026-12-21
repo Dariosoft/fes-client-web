@@ -6,7 +6,7 @@ import {
   resolveBackHref,
 } from './catalog-location';
 
-const globalLocation = { sellerAccountId: null, name: '', page: 1, size: 24 };
+const globalLocation = { shopSlug: null, name: '', page: 1, size: 24 };
 
 describe('buildCatalogSearchParams', () => {
   it('only keeps the page for the default catalog location', () => {
@@ -38,32 +38,30 @@ describe('buildCatalogHref', () => {
   });
 
   it('builds a global query string for a search context', () => {
-    expect(buildCatalogHref({ sellerAccountId: null, name: 'mesa', page: 2, size: 48 })).toBe(
+    expect(buildCatalogHref({ shopSlug: null, name: 'mesa', page: 2, size: 48 })).toBe(
       '/?name=mesa&page=2&size=48',
     );
   });
 
   it('includes the page even when the name is empty', () => {
-    expect(buildCatalogHref({ sellerAccountId: null, name: '', page: 2, size: 24 })).toBe(
-      '/?page=2',
-    );
+    expect(buildCatalogHref({ shopSlug: null, name: '', page: 2, size: 24 })).toBe('/?page=2');
   });
 
   it('returns the shop path without query for the default shop location', () => {
-    expect(buildCatalogHref({ sellerAccountId: 'seller-1', name: '', page: 1, size: 24 })).toBe(
-      '/shop/seller-1',
-    );
+    expect(
+      buildCatalogHref({ shopSlug: 'bazar-del-sur-b7k2m9', name: '', page: 1, size: 24 }),
+    ).toBe('/shop/bazar-del-sur-b7k2m9');
   });
 
   it('builds a shop query string when there is context to keep', () => {
     expect(
-      buildCatalogHref({ sellerAccountId: 'seller-1', name: 'mesa', page: 2, size: 48 }),
-    ).toBe('/shop/seller-1?name=mesa&page=2&size=48');
+      buildCatalogHref({ shopSlug: 'bazar-del-sur-b7k2m9', name: 'mesa', page: 2, size: 48 }),
+    ).toBe('/shop/bazar-del-sur-b7k2m9?name=mesa&page=2&size=48');
   });
 
-  it('encodes the seller account id', () => {
-    expect(buildCatalogHref({ sellerAccountId: 'seller/1', name: '', page: 1, size: 24 })).toBe(
-      '/shop/seller%2F1',
+  it('encodes the shop slug', () => {
+    expect(buildCatalogHref({ shopSlug: 'bazar del/sur-b7k2m9', name: '', page: 1, size: 24 })).toBe(
+      '/shop/bazar%20del%2Fsur-b7k2m9',
     );
   });
 });
@@ -72,22 +70,22 @@ describe('readCatalogReturnState', () => {
   it('reads a valid global from context', () => {
     expect(
       readCatalogReturnState({
-        from: { sellerAccountId: null, name: '  mesa  ', page: 2, size: 48 },
+        from: { shopSlug: null, name: '  mesa  ', page: 2, size: 48 },
       }),
-    ).toEqual({ sellerAccountId: null, name: 'mesa', page: 2, size: 48 });
+    ).toEqual({ shopSlug: null, name: 'mesa', page: 2, size: 48 });
   });
 
   it('reads a valid shop from context', () => {
     expect(
       readCatalogReturnState({
-        from: { sellerAccountId: 'seller-1', name: 'mesa', page: 2, size: 48 },
+        from: { shopSlug: 'bazar-del-sur-b7k2m9', name: 'mesa', page: 2, size: 48 },
       }),
-    ).toEqual({ sellerAccountId: 'seller-1', name: 'mesa', page: 2, size: 48 });
+    ).toEqual({ shopSlug: 'bazar-del-sur-b7k2m9', name: 'mesa', page: 2, size: 48 });
   });
 
-  it('treats a missing seller account id as global scope', () => {
+  it('treats a missing shop slug as global scope', () => {
     expect(readCatalogReturnState({ from: { name: 'mesa', page: 1, size: 24 } })).toEqual({
-      sellerAccountId: null,
+      shopSlug: null,
       name: 'mesa',
       page: 1,
       size: 24,
@@ -96,8 +94,8 @@ describe('readCatalogReturnState', () => {
 
   it('accepts the maximum page size', () => {
     expect(
-      readCatalogReturnState({ from: { sellerAccountId: null, name: '', page: 1, size: 100 } }),
-    ).toEqual({ sellerAccountId: null, name: '', page: 1, size: 100 });
+      readCatalogReturnState({ from: { shopSlug: null, name: '', page: 1, size: 100 } }),
+    ).toEqual({ shopSlug: null, name: '', page: 1, size: 100 });
   });
 
   it.each([
@@ -116,22 +114,34 @@ describe('readCatalogReturnState', () => {
     { from: { page: 1, size: 24 } },
     { from: { name: '', size: 24 } },
     { from: { name: '', page: 1 } },
-    { from: { sellerAccountId: 42, name: '', page: 1, size: 24 } },
-    { from: { sellerAccountId: '', name: '', page: 1, size: 24 } },
+    { from: { shopSlug: 42, name: '', page: 1, size: 24 } },
+    { from: { shopSlug: '', name: '', page: 1, size: 24 } },
   ])('rejects an invalid state %j', (state) => {
     expect(readCatalogReturnState(state)).toBeNull();
   });
 });
 
 describe('resolveBackHref', () => {
-  it('keeps the shop context when a valid from state exists', () => {
+  it('keeps the current shop context and the valid from search state', () => {
     expect(
-      resolveBackHref({ sellerAccountId: 'seller-1', name: 'mesa', page: 2, size: 48 }, 'seller-2'),
-    ).toBe('/shop/seller-1?name=mesa&page=2&size=48');
+      resolveBackHref(
+        { shopSlug: 'old-shop-a1b2c3', name: 'mesa', page: 2, size: 48 },
+        'bazar-del-sur-b7k2m9',
+      ),
+    ).toBe('/shop/bazar-del-sur-b7k2m9?name=mesa&page=2&size=48');
+  });
+
+  it('returns to the global catalog with the from state when the current context is global', () => {
+    expect(
+      resolveBackHref(
+        { shopSlug: 'bazar-del-sur-b7k2m9', name: 'mesa', page: 2, size: 48 },
+        null,
+      ),
+    ).toBe('/?name=mesa&page=2&size=48');
   });
 
   it('falls back to the default shop catalog without history', () => {
-    expect(resolveBackHref(null, 'seller-1')).toBe('/shop/seller-1');
+    expect(resolveBackHref(null, 'bazar-del-sur-b7k2m9')).toBe('/shop/bazar-del-sur-b7k2m9');
   });
 
   it('falls back to the global catalog without history', () => {

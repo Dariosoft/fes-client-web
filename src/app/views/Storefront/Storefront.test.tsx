@@ -9,6 +9,8 @@ import { Storefront } from './Storefront';
 function buildProducts(count: number): Publication[] {
   return Array.from({ length: count }, (_value, index) => ({
     id: `product-${String(index + 1)}`,
+    slug: `product-${String(index + 1)}-slug`,
+    publicId: `pub-product-${String(index + 1)}`,
     name: `Producto ${String(index + 1)}`,
     price: 1000 + index,
     currency: 'ARS',

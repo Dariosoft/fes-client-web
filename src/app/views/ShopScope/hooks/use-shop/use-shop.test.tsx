@@ -1,14 +1,17 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getPublicShop } from '../../../../shared/api/account/get-public-shop/get-public-shop';
+import { getPublicShopBySlug } from '../../../../shared/api/account/get-public-shop-by-slug/get-public-shop-by-slug';
 import type { PublicShop } from '../../../../shared/api/account/types';
 import { useShop } from './use-shop';
 
-vi.mock('../../../../shared/api/account/get-public-shop/get-public-shop');
+vi.mock('../../../../shared/api/account/get-public-shop-by-slug/get-public-shop-by-slug');
 
-const getPublicShopMock = vi.mocked(getPublicShop);
+const getPublicShopMock = vi.mocked(getPublicShopBySlug);
 
 const shop: PublicShop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#f8f6f3',
@@ -45,7 +48,7 @@ describe('useShop', () => {
     await waitFor(() => expect(result.current.state.status).toBe('success'));
     expect(result.current.state.shop).toEqual(shop);
     expect(getPublicShopMock).toHaveBeenCalledWith({
-      sellerAccountId: 'seller-1',
+      shopSlug: 'seller-1',
       signal: expect.any(AbortSignal) as AbortSignal,
     });
   });
@@ -94,7 +97,12 @@ describe('useShop', () => {
     expect(getPublicShopMock).toHaveBeenCalledTimes(2);
   });
 
-  it.each([undefined, ''])('reports not-found without fetching for %j', (id) => {
+  it.each([
+    undefined,
+    '',
+    '8f1c2b7a-3d4e-5f60-7a8b-9c0d1e2f3a4b',
+    '8F1C2B7A-3D4E-5F60-7A8B-9C0D1E2F3A4B',
+  ])('reports not-found without fetching for %j', (id) => {
     const { result } = renderHook(() => useShop(id));
 
     expect(result.current.state.status).toBe('not-found');

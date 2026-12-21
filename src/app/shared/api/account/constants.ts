@@ -3,6 +3,7 @@ export const ACCOUNT_PATHS = {
   logout: '/accounts/logout',
   googleLogin: '/accounts/login/google',
   publicShop: '/accounts/shops',
+  publicShopByAccount: '/accounts/shops/by-account',
 } as const;
 
 export const ACCOUNT_PARAMS = {

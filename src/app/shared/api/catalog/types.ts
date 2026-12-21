@@ -15,6 +15,8 @@ export type PublicationCategory = {
 
 export type Publication = {
   id: string;
+  slug: string;
+  publicId: string;
   name: string;
   price: number;
   currency: string;
@@ -25,6 +27,8 @@ export type Publication = {
 
 export type PublicationDetail = {
   id: string;
+  slug: string;
+  publicId: string;
   name: string;
   price: number;
   currency: string;

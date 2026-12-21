@@ -1,20 +1,22 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getPublicShop } from '../../../../shared/api/account/get-public-shop/get-public-shop';
+import { getPublicShopByAccount } from '../../../../shared/api/account/get-public-shop-by-account/get-public-shop-by-account';
 import type { PublicShop } from '../../../../shared/api/account/types';
 import { getPublication } from '../../../../shared/api/catalog/get-publication/get-publication';
 import type { PublicationDetail } from '../../../../shared/api/catalog/types';
 import { usePublicationDetail } from './use-publication-detail';
 
 vi.mock('../../../../shared/api/catalog/get-publication/get-publication');
-vi.mock('../../../../shared/api/account/get-public-shop/get-public-shop');
+vi.mock('../../../../shared/api/account/get-public-shop-by-account/get-public-shop-by-account');
 
 const getPublicationMock = vi.mocked(getPublication);
-const getPublicShopMock = vi.mocked(getPublicShop);
+const getPublicShopMock = vi.mocked(getPublicShopByAccount);
 
 function buildPublication(overrides: Partial<PublicationDetail> = {}): PublicationDetail {
   return {
     id: 'product-1',
+    slug: 'product-1-slug',
+    publicId: 'pub-product-1',
     name: 'Zapatillas urbanas',
     price: 45999.5,
     currency: 'ARS',
@@ -28,6 +30,9 @@ function buildPublication(overrides: Partial<PublicationDetail> = {}): Publicati
 }
 
 const shop: PublicShop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
   name: 'Bazar del Sur',
   description: null,
   headerBackground: '#f8f6f3',
@@ -73,7 +78,7 @@ describe('usePublicationDetail', () => {
 
     await waitFor(() => expect(result.current.state.shop?.name).toBe('Bazar del Sur'));
     expect(getPublicationMock).toHaveBeenCalledWith({
-      id: 'product-1',
+      productRef: 'product-1',
       signal: expect.any(AbortSignal) as AbortSignal,
     });
     expect(getPublicShopMock).toHaveBeenCalledWith({
@@ -161,7 +166,12 @@ describe('usePublicationDetail', () => {
     expect(getPublicationMock).toHaveBeenCalledTimes(2);
   });
 
-  it.each([undefined, ''])('does not request a publication without id %j', (id) => {
+  it.each([
+    undefined,
+    '',
+    '8f1c2b7a-3d4e-5f60-7a8b-9c0d1e2f3a4b',
+    '8F1C2B7A-3D4E-5F60-7A8B-9C0D1E2F3A4B',
+  ])('does not request a publication without a valid product ref %j', (id) => {
     const { result } = renderHook(() => usePublicationDetail(id));
 
     expect(result.current.state.status).toBe('not-found');
@@ -240,6 +250,29 @@ describe('usePublicationDetail', () => {
 
     rerender({ id: 'product-2' });
     await flushPromises();
+
+    expect(result.current.state.status).toBe('loading');
+  });
+
+  it('keeps the publication when the shop request is aborted', async () => {
+    getPublicationMock.mockResolvedValue(buildPublication());
+    getPublicShopMock.mockImplementation(
+      ({ signal }) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => {
+            reject(new DOMException('The operation was aborted.', 'AbortError'));
+          });
+        }),
+    );
+
+    const { result, rerender } = renderHook(({ id }) => usePublicationDetail(id), {
+      initialProps: { id: 'product-1' },
+    });
+
+    await waitFor(() => expect(result.current.state.status).toBe('success'));
+    await waitFor(() => expect(getPublicShopMock).toHaveBeenCalledTimes(1));
+
+    rerender({ id: 'product-2' });
 
     expect(result.current.state.status).toBe('loading');
   });

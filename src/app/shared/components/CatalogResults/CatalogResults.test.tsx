@@ -18,6 +18,8 @@ const emptyCatalog = {
 function buildProducts(count: number): Publication[] {
   return Array.from({ length: count }, (_value, index) => ({
     id: `product-${String(index + 1)}`,
+    slug: `product-${String(index + 1)}-slug`,
+    publicId: `pub-product-${String(index + 1)}`,
     name: `Producto ${String(index + 1)}`,
     price: 1000 + index,
     currency: 'ARS',
@@ -30,6 +32,8 @@ function buildProducts(count: number): Publication[] {
 const categorizedProducts: Publication[] = [
   {
     id: 'product-zapatillas',
+    slug: 'product-zapatillas-slug',
+    publicId: 'pub-product-zapatillas',
     name: 'Zapatillas urbanas',
     price: 45999.5,
     currency: 'ARS',
@@ -39,6 +43,8 @@ const categorizedProducts: Publication[] = [
   },
   {
     id: 'product-bufanda',
+    slug: 'product-bufanda-slug',
+    publicId: 'pub-product-bufanda',
     name: 'Bufanda',
     price: 8999,
     currency: 'ARS',
@@ -48,6 +54,8 @@ const categorizedProducts: Publication[] = [
   },
   {
     id: 'product-billetera',
+    slug: 'product-billetera-slug',
+    publicId: 'pub-product-billetera',
     name: 'Billetera',
     price: 18999,
     currency: 'ARS',
@@ -80,10 +88,14 @@ function StateProbe() {
   return <p data-testid="state">{JSON.stringify(location.state ?? null)}</p>;
 }
 
-function renderResults(initialEntry = '/', sellerAccountId?: string) {
+function renderResults(initialEntry = '/', sellerAccountId?: string, shopSlug?: string) {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <CatalogResults sellerAccountId={sellerAccountId} emptyCatalog={emptyCatalog} />
+      <CatalogResults
+        sellerAccountId={sellerAccountId}
+        shopSlug={shopSlug}
+        emptyCatalog={emptyCatalog}
+      />
       <LocationProbe />
       <StateProbe />
     </MemoryRouter>,
@@ -221,13 +233,16 @@ describe('CatalogResults', () => {
     const user = userEvent.setup();
     getPublicationsMock.mockResolvedValue(catalogPage());
 
-    renderResults('/?name=mesa&page=2&size=48', 'seller-1');
+    renderResults('/?name=mesa&page=2&size=48', 'seller-1', 'bazar-del-sur-b7k2m9');
     await screen.findByRole('heading', { name: 'Producto 1' });
 
     await user.click(screen.getAllByRole('link', { name: /Ver Producto/ })[0]);
 
+    expect(currentLocation()).toBe(
+      '/shop/bazar-del-sur-b7k2m9/publication/product-1-slug-pub-product-1',
+    );
     expect(screen.getByTestId('state')).toHaveTextContent(
-      '"from":{"sellerAccountId":"seller-1","name":"mesa","page":2,"size":48}',
+      '"from":{"shopSlug":"bazar-del-sur-b7k2m9","name":"mesa","page":2,"size":48}',
     );
   });
 
@@ -240,8 +255,9 @@ describe('CatalogResults', () => {
 
     await user.click(screen.getAllByRole('link', { name: /Ver Producto/ })[0]);
 
+    expect(currentLocation()).toBe('/publication/product-1-slug-pub-product-1');
     expect(screen.getByTestId('state')).toHaveTextContent(
-      '"from":{"sellerAccountId":null,"name":"mesa","page":1,"size":24}',
+      '"from":{"shopSlug":null,"name":"mesa","page":1,"size":24}',
     );
   });
 

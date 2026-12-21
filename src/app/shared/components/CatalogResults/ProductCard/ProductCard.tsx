@@ -5,6 +5,11 @@ import type { Publication } from '../../../api/catalog/types';
 import { ProductImageCarousel } from '../../ProductImageCarousel/ProductImageCarousel';
 import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { formatPrice } from '../../../lib/format-price/format-price';
+import {
+  buildProductRef,
+  buildPublicationPath,
+  buildShopPublicationPath,
+} from '../../../lib/storefront-urls/storefront-urls';
 import { CATALOG_RESULTS_COPY } from '../constants';
 
 type ProductCardProps = {
@@ -62,12 +67,11 @@ export function ProductCard({ product, from }: ProductCardProps) {
 
   const isClipped = nameOffset !== 0;
   const scrollSeconds = Math.max(1, Math.abs(nameOffset) / SCROLL_PIXELS_PER_SECOND);
+  const productRef = buildProductRef(product);
   const productHref =
-    from.sellerAccountId === null
-      ? `/publication/${encodeURIComponent(product.id)}`
-      : `/shop/${encodeURIComponent(from.sellerAccountId)}/publication/${encodeURIComponent(
-          product.id,
-        )}`;
+    from.shopSlug === null
+      ? buildPublicationPath(productRef)
+      : buildShopPublicationPath(from.shopSlug, productRef);
 
   return (
     <article

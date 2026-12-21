@@ -4,6 +4,7 @@ import {
   CATALOG_SEARCH_PARAMS,
   normalizeCatalogSearchTerm,
 } from '../../config/catalog-search';
+import { buildShopPath } from '../storefront-urls/storefront-urls';
 
 export type CatalogSearchQuery = {
   name: string;
@@ -12,7 +13,7 @@ export type CatalogSearchQuery = {
 };
 
 export type CatalogLocation = CatalogSearchQuery & {
-  sellerAccountId: string | null;
+  shopSlug: string | null;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -47,14 +48,12 @@ export function buildCatalogSearchParams(location: CatalogSearchQuery): URLSearc
   return params;
 }
 
-function buildCatalogPath(sellerAccountId: string | null): string {
-  return sellerAccountId === null
-    ? '/'
-    : `/shop/${encodeURIComponent(sellerAccountId)}`;
+function buildCatalogPath(shopSlug: string | null): string {
+  return shopSlug === null ? '/' : buildShopPath(shopSlug);
 }
 
 export function buildCatalogHref(location: CatalogLocation): string {
-  const path = buildCatalogPath(location.sellerAccountId);
+  const path = buildCatalogPath(location.shopSlug);
 
   if (isDefaultCatalogLocation(location)) {
     return path;
@@ -63,7 +62,7 @@ export function buildCatalogHref(location: CatalogLocation): string {
   return `${path}?${buildCatalogSearchParams(location).toString()}`;
 }
 
-function readSellerAccountId(value: unknown): string | null | undefined {
+function readShopSlug(value: unknown): string | null | undefined {
   if (value === undefined || value === null) {
     return null;
   }
@@ -80,11 +79,11 @@ export function readCatalogReturnState(state: unknown): CatalogLocation | null {
     return null;
   }
 
-  const { sellerAccountId, name, page, size } = state.from;
-  const validatedSellerAccountId = readSellerAccountId(sellerAccountId);
+  const { shopSlug, name, page, size } = state.from;
+  const validatedShopSlug = readShopSlug(shopSlug);
 
   if (
-    validatedSellerAccountId === undefined ||
+    validatedShopSlug === undefined ||
     typeof name !== 'string' ||
     !isSafePage(page) ||
     !isSafeSize(size)
@@ -93,7 +92,7 @@ export function readCatalogReturnState(state: unknown): CatalogLocation | null {
   }
 
   return {
-    sellerAccountId: validatedSellerAccountId,
+    shopSlug: validatedShopSlug,
     name: normalizeCatalogSearchTerm(name),
     page,
     size,
@@ -102,16 +101,21 @@ export function readCatalogReturnState(state: unknown): CatalogLocation | null {
 
 export function resolveBackHref(
   from: CatalogLocation | null,
-  sellerAccountId: string | null,
+  shopSlug: string | null,
 ): string {
-  if (from !== null) {
-    return buildCatalogHref(from);
+  if (from === null) {
+    return buildCatalogHref({
+      shopSlug,
+      name: '',
+      page: 1,
+      size: CATALOG_PAGE_SIZE,
+    });
   }
 
   return buildCatalogHref({
-    sellerAccountId,
-    name: '',
-    page: 1,
-    size: CATALOG_PAGE_SIZE,
+    shopSlug,
+    name: from.name,
+    page: from.page,
+    size: from.size,
   });
 }

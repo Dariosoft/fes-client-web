@@ -1,17 +1,13 @@
-import { Navigate, useOutletContext, useParams } from 'react-router-dom';
+import { useOutletContext } from 'react-router-dom';
 import { CatalogResults } from '../../shared/components/CatalogResults/CatalogResults';
 import type { ShopOutletContext } from '../../shared/config/shop-chrome';
+import { buildShopSlug } from '../../shared/lib/storefront-urls/storefront-urls';
 import { ShopDescription } from './components/ShopDescription/ShopDescription';
 import { ShopStatus } from './components/ShopStatus/ShopStatus';
 import { SELLER_SHOP_COPY } from './constants';
 
 export function SellerShop() {
-  const { sellerAccountId } = useParams<{ sellerAccountId: string }>();
   const { state, retry } = useOutletContext<ShopOutletContext>();
-
-  if (state.status === 'not-found') {
-    return <Navigate to="/" replace />;
-  }
 
   return (
     <section
@@ -23,7 +19,8 @@ export function SellerShop() {
       {state.status === 'success' ? (
         <>
           <CatalogResults
-            sellerAccountId={sellerAccountId}
+            sellerAccountId={state.shop.sellerAccountId}
+            shopSlug={buildShopSlug(state.shop)}
             emptyCatalog={SELLER_SHOP_COPY.emptyCatalog}
           />
           <ShopDescription description={state.shop.description} />

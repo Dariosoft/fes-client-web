@@ -7,20 +7,21 @@ import {
   normalizeCatalogSearchTerm,
 } from '../../../shared/config/catalog-search';
 import { buildCatalogSearchParams } from '../../../shared/lib/catalog-location/catalog-location';
+import { buildShopPath } from '../../../shared/lib/storefront-urls/storefront-urls';
 import { readCatalogSearch } from '../../../shared/lib/catalog-location/read-catalog-search';
 
-const SHOP_DETAIL_PATH = '/shop/:sellerAccountId/publication/:id';
-const SHOP_PATH = '/shop/:sellerAccountId';
+const SHOP_DETAIL_PATH = '/shop/:shopSlug/publication/:productRef';
+const SHOP_PATH = '/shop/:shopSlug';
 const SEARCH_WITHIN_SHOP_FIELD = 'searchWithinShop';
 
-function readSellerAccountId(pathname: string): string | null {
+function readShopSlug(pathname: string): string | null {
   const detailMatch = matchPath(SHOP_DETAIL_PATH, pathname);
 
   if (detailMatch !== null) {
-    return detailMatch.params.sellerAccountId ?? null;
+    return detailMatch.params.shopSlug ?? null;
   }
 
-  return matchPath(SHOP_PATH, pathname)?.params.sellerAccountId ?? null;
+  return matchPath(SHOP_PATH, pathname)?.params.shopSlug ?? null;
 }
 
 function readSubmittedTerm(form: HTMLFormElement): string {
@@ -34,7 +35,7 @@ export function ProductSearch() {
   const location = useLocation();
   const navigate = useNavigate();
   const inputId = useId();
-  const sellerAccountId = readSellerAccountId(location.pathname);
+  const shopSlug = readShopSlug(location.pathname);
   const appliedTerm = normalizeCatalogSearchTerm(searchParams.get(CATALOG_SEARCH_PARAMS.name) ?? '');
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -46,9 +47,7 @@ export function ProductSearch() {
     const searchWithinShop = new FormData(form).get(SEARCH_WITHIN_SHOP_FIELD) !== null;
     const nextParams = buildCatalogSearchParams({ name: term, page: 1, size });
     const pathname =
-      sellerAccountId !== null && searchWithinShop
-        ? `/shop/${encodeURIComponent(sellerAccountId)}`
-        : '/';
+      shopSlug !== null && searchWithinShop ? buildShopPath(shopSlug) : '/';
 
     void navigate({ pathname, search: nextParams.toString() });
   }
@@ -76,13 +75,13 @@ export function ProductSearch() {
           className="h-full w-full min-w-0 bg-transparent text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none"
         />
 
-        {sellerAccountId !== null ? (
+        {shopSlug !== null ? (
           <>
             <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
             <label className="flex h-full shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <span className="whitespace-nowrap">Solo tienda</span>
               <input
-                key={sellerAccountId}
+                key={shopSlug}
                 type="checkbox"
                 name={SEARCH_WITHIN_SHOP_FIELD}
                 value="shop"

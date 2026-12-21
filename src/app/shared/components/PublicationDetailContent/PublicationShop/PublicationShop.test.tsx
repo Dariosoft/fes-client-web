@@ -5,6 +5,9 @@ import type { PublicShop } from '../../../api/account/types';
 import { PublicationShop } from './PublicationShop';
 
 const shop: PublicShop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
   name: 'Bazar del Sur',
   description: null,
   headerBackground: '#f8f6f3',
@@ -18,7 +21,7 @@ const shop: PublicShop = {
 function renderShop(currentShop: PublicShop | null) {
   return render(
     <MemoryRouter>
-      <PublicationShop shop={currentShop} sellerAccountId="seller/1" />
+      <PublicationShop shop={currentShop} />
     </MemoryRouter>,
   );
 }
@@ -29,7 +32,7 @@ describe('PublicationShop', () => {
 
     const link = screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' });
 
-    expect(link).toHaveAttribute('href', '/shop/seller%2F1');
+    expect(link).toHaveAttribute('href', '/shop/bazar-del-sur-b7k2m9');
     expect(screen.getByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
     expect(screen.getByText('Bazar del Sur')).toBeInTheDocument();
   });

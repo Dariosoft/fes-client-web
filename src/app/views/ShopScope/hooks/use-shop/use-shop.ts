@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { getPublicShop } from '../../../../shared/api/account/get-public-shop/get-public-shop';
+import { getPublicShopBySlug } from '../../../../shared/api/account/get-public-shop-by-slug/get-public-shop-by-slug';
 import type { PublicShop } from '../../../../shared/api/account/types';
 import type { ShopState } from '../../../../shared/config/shop-chrome';
+import { isUuidIdentifier } from '../../../../shared/lib/storefront-urls/storefront-urls';
 
 type SettledShop =
   | { key: string; status: 'not-found' }
@@ -11,32 +12,36 @@ type SettledShop =
 const LOADING_STATE: ShopState = { status: 'loading', shop: null };
 const NOT_FOUND_STATE: ShopState = { status: 'not-found', shop: null };
 
-function createRequestKey(sellerAccountId: string, attempt: number): string {
-  return `${sellerAccountId}\u0000${String(attempt)}`;
+function isValidShopSlug(shopSlug: string | undefined): shopSlug is string {
+  return shopSlug !== undefined && shopSlug !== '' && !isUuidIdentifier(shopSlug);
+}
+
+function createRequestKey(shopSlug: string, attempt: number): string {
+  return `${shopSlug}\u0000${String(attempt)}`;
 }
 
 function toError(value: unknown): Error {
   return value instanceof Error ? value : new Error(String(value));
 }
 
-export function useShop(sellerAccountId: string | undefined): {
+export function useShop(shopSlug: string | undefined): {
   state: ShopState;
   retry: () => void;
 } {
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<SettledShop | null>(null);
-  const hasId = sellerAccountId !== undefined && sellerAccountId !== '';
-  const requestKey = createRequestKey(sellerAccountId ?? '', attempt);
+  const hasShopSlug = isValidShopSlug(shopSlug);
+  const requestKey = createRequestKey(shopSlug ?? '', attempt);
 
   useEffect(() => {
-    if (sellerAccountId === undefined || sellerAccountId === '') {
+    if (!isValidShopSlug(shopSlug)) {
       return;
     }
 
     const controller = new AbortController();
-    const effectKey = createRequestKey(sellerAccountId, attempt);
+    const effectKey = createRequestKey(shopSlug, attempt);
 
-    getPublicShop({ sellerAccountId, signal: controller.signal }).then(
+    getPublicShopBySlug({ shopSlug, signal: controller.signal }).then(
       (shop) => {
         if (controller.signal.aborted) {
           return;
@@ -60,13 +65,13 @@ export function useShop(sellerAccountId: string | undefined): {
     return () => {
       controller.abort();
     };
-  }, [sellerAccountId, attempt]);
+  }, [shopSlug, attempt]);
 
   function retry() {
     setAttempt((current) => current + 1);
   }
 
-  if (!hasId) {
+  if (!hasShopSlug) {
     return { state: NOT_FOUND_STATE, retry };
   }
 

@@ -7,7 +7,7 @@ import type { CatalogLocation } from '../../../lib/catalog-location/catalog-loca
 import { ProductGrid } from './ProductGrid';
 
 const catalogFrom: CatalogLocation = {
-  sellerAccountId: null,
+  shopSlug: null,
   name: 'silla',
   page: 3,
   size: 12,
@@ -16,6 +16,8 @@ const catalogFrom: CatalogLocation = {
 function buildProducts(count: number): Publication[] {
   return Array.from({ length: count }, (_value, index) => ({
     id: `product-${String(index + 1)}`,
+    slug: `product-${String(index + 1)}-slug`,
+    publicId: `pub-product-${String(index + 1)}`,
     name: `Producto ${String(index + 1)}`,
     price: 1000 + index,
     currency: 'ARS',
@@ -47,8 +49,8 @@ function renderGrid(
           path="/"
           element={<ProductGrid products={products} size={size} from={from} />}
         />
-        <Route path="/publication/:id" element={<LocationProbe />} />
-        <Route path="/shop/:sellerAccountId/publication/:id" element={<LocationProbe />} />
+        <Route path="/publication/:productRef" element={<LocationProbe />} />
+        <Route path="/shop/:shopSlug/publication/:productRef" element={<LocationProbe />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -94,14 +96,14 @@ describe('ProductGrid', () => {
     await user.click(screen.getByRole('link', { name: 'Ver Producto 1' }));
 
     expect(screen.getByTestId('destination')).toHaveTextContent(
-      '/publication/product-1|{"from":{"sellerAccountId":null,"name":"silla","page":3,"size":12}}',
+      '/publication/product-1-slug-pub-product-1|{"from":{"shopSlug":null,"name":"silla","page":3,"size":12}}',
     );
   });
 
   it('propagates the shop scope inside the from context', async () => {
     const user = userEvent.setup();
     const shopFrom: CatalogLocation = {
-      sellerAccountId: 'seller-1',
+      shopSlug: 'seller-1',
       name: 'mesa',
       page: 1,
       size: 24,
@@ -111,7 +113,7 @@ describe('ProductGrid', () => {
     await user.click(screen.getByRole('link', { name: 'Ver Producto 1' }));
 
     expect(screen.getByTestId('destination')).toHaveTextContent(
-      '"from":{"sellerAccountId":"seller-1","name":"mesa","page":1,"size":24}',
+      '"from":{"shopSlug":"seller-1","name":"mesa","page":1,"size":24}',
     );
   });
 });

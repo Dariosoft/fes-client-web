@@ -10,6 +10,9 @@ function ShopBrandSetter({ name }: { name: string }) {
   const { setShopChrome } = useOutletContext<LayoutOutletContext>();
   const shop = useMemo<PublicShop>(
     () => ({
+      sellerAccountId: 'seller-1',
+      slug: 'bazar-del-sur',
+      publicId: 'b7k2m9',
       name,
       description: null,
       headerBackground: '#f8f6f3',
@@ -34,6 +37,9 @@ function ShopBrandSetter({ name }: { name: string }) {
 }
 
 const themeShop: PublicShop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#ffffff',

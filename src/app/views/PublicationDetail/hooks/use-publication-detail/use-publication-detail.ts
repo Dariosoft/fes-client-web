@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { getPublicShop } from '../../../../shared/api/account/get-public-shop/get-public-shop';
+import { getPublicShopByAccount } from '../../../../shared/api/account/get-public-shop-by-account/get-public-shop-by-account';
 import type { PublicShop } from '../../../../shared/api/account/types';
 import { getPublication } from '../../../../shared/api/catalog/get-publication/get-publication';
 import type { PublicationDetail } from '../../../../shared/api/catalog/types';
+import { isUuidIdentifier } from '../../../../shared/lib/storefront-urls/storefront-urls';
 
 export type PublicationDetailState =
   | { status: 'loading'; publication: null; shop: null }
@@ -32,8 +33,14 @@ const NOT_FOUND_STATE: PublicationDetailState = {
   shop: null,
 };
 
-function createRequestKey(id: string, attempt: number): string {
-  return `${id}\u0000${String(attempt)}`;
+function isValidProductRef(productRef: string | undefined): productRef is string {
+  return (
+    productRef !== undefined && productRef !== '' && !isUuidIdentifier(productRef)
+  );
+}
+
+function createRequestKey(productRef: string, attempt: number): string {
+  return `${productRef}\u0000${String(attempt)}`;
 }
 
 function createShopKey(requestKey: string, sellerAccountId: string): string {
@@ -49,7 +56,7 @@ export type UsePublicationDetailOptions = {
 };
 
 export function usePublicationDetail(
-  id: string | undefined,
+  productRef: string | undefined,
   { withShop = true }: UsePublicationDetailOptions = {},
 ): {
   state: PublicationDetailState;
@@ -58,18 +65,18 @@ export function usePublicationDetail(
   const [attempt, setAttempt] = useState(0);
   const [settledPublication, setSettledPublication] = useState<SettledPublication | null>(null);
   const [settledShop, setSettledShop] = useState<SettledShop | null>(null);
-  const hasId = id !== undefined && id !== '';
-  const requestKey = createRequestKey(id ?? '', attempt);
+  const hasProductRef = isValidProductRef(productRef);
+  const requestKey = createRequestKey(productRef ?? '', attempt);
 
   useEffect(() => {
-    if (id === undefined || id === '') {
+    if (!isValidProductRef(productRef)) {
       return;
     }
 
     const controller = new AbortController();
-    const effectKey = createRequestKey(id, attempt);
+    const effectKey = createRequestKey(productRef, attempt);
 
-    getPublication({ id, signal: controller.signal }).then(
+    getPublication({ productRef, signal: controller.signal }).then(
       (publication) => {
         if (controller.signal.aborted) {
           return;
@@ -93,7 +100,7 @@ export function usePublicationDetail(
     return () => {
       controller.abort();
     };
-  }, [id, attempt]);
+  }, [productRef, attempt]);
 
   const currentPublication = settledPublication?.key === requestKey ? settledPublication : null;
   const loadedPublication =
@@ -108,7 +115,7 @@ export function usePublicationDetail(
     const controller = new AbortController();
     const effectKey = createShopKey(requestKey, sellerAccountId);
 
-    getPublicShop({ sellerAccountId, signal: controller.signal }).then(
+    getPublicShopByAccount({ sellerAccountId, signal: controller.signal }).then(
       (shop) => {
         if (controller.signal.aborted) {
           return;
@@ -134,7 +141,7 @@ export function usePublicationDetail(
     setAttempt((current) => current + 1);
   }
 
-  if (!hasId) {
+  if (!hasProductRef) {
     return { state: NOT_FOUND_STATE, retry };
   }
 

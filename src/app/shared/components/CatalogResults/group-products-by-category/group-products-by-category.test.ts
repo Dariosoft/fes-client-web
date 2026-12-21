@@ -9,6 +9,8 @@ function buildProduct(
 ): Publication {
   return {
     id,
+    slug: `${id}-slug`,
+    publicId: `pub-${id}`,
     name,
     price: 1000,
     currency: 'ARS',

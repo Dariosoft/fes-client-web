@@ -2,6 +2,7 @@ import { getApiBaseUrl } from '../../../config/api-base-url';
 import { CATALOG_PATHS, CATALOG_QUERY_PARAMS } from '../constants';
 import type { Publication, PublicationsResponse } from '../types';
 import {
+  hasPublicationIdentity,
   isCategory,
   isNonEmptyString,
   isProductImage,
@@ -24,6 +25,7 @@ function isPublication(value: unknown): value is Publication {
   return (
     isRecord(value) &&
     typeof value.id === 'string' &&
+    hasPublicationIdentity(value) &&
     typeof value.name === 'string' &&
     typeof value.price === 'number' &&
     Number.isFinite(value.price) &&
