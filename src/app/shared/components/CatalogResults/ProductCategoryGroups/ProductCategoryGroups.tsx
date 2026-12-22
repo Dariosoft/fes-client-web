@@ -1,8 +1,17 @@
 import { ChevronDown } from 'lucide-react';
-import { useId, useState } from 'react';
+import Packery from 'packery';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { deriveReadableTextColor } from '../../../lib/shop-theme/shop-theme';
+import {
+  buildCategoryWidth,
+  CATEGORY_LAYOUT_GAP_PX,
+  resolveCategoryColumnSpan,
+  resolveCategoryGridColumns,
+  type CategoryGridColumns,
+} from '../category-layout/category-layout';
 import { ProductGrid } from '../ProductGrid/ProductGrid';
+import { splitCategoryGroups } from '../split-category-groups/split-category-groups';
 import type { ProductCategoryGroup } from '../group-products-by-category/group-products-by-category';
 
 const DEFAULT_CATEGORY_BACKGROUND = '#ffffff';
@@ -20,10 +29,12 @@ type CategoryGroupSectionProps = {
   onToggle: () => void;
   size: number;
   from: CatalogLocation;
+  columnSpan: number;
+  columns: CategoryGridColumns;
 };
 
 const GROUP_BUTTON_CLASS =
-  'flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left font-display text-base font-semibold transition-colors duration-200 ease-out hover:bg-black/5 focus-visible:outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ring motion-reduce:transition-none sm:text-lg';
+  'flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left font-display text-base font-semibold transition-colors duration-200 ease-out hover:bg-black/5 focus-visible:outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-ring motion-reduce:transition-none';
 
 function CategoryGroupSection({
   group,
@@ -31,6 +42,8 @@ function CategoryGroupSection({
   onToggle,
   size,
   from,
+  columnSpan,
+  columns,
 }: CategoryGroupSectionProps) {
   const headingId = useId();
   const panelId = useId();
@@ -43,9 +56,11 @@ function CategoryGroupSection({
 
   return (
     <section
+      data-category-group={group.key}
       aria-labelledby={headingId}
-      className="overflow-hidden rounded-2xl border-2"
+      className="min-w-0 overflow-hidden rounded-2xl border-2"
       style={{
+        width: buildCategoryWidth(columns, columnSpan),
         backgroundColor,
         borderColor,
         color: deriveReadableTextColor(backgroundColor),
@@ -75,12 +90,17 @@ function CategoryGroupSection({
         <div className="min-h-0 overflow-hidden">
           <div
             id={panelId}
-            className="border-t-2 p-3 sm:p-4"
+            className="min-w-0 border-t-2 px-1 py-2"
             style={{ borderColor }}
             aria-hidden={isCollapsed ? true : undefined}
             inert={isCollapsed ? true : undefined}
           >
-            <ProductGrid products={group.products} size={size} from={from} />
+            <ProductGrid
+              products={group.products}
+              size={size}
+              from={from}
+              columns={columnSpan}
+            />
           </div>
         </div>
       </div>
@@ -90,6 +110,61 @@ function CategoryGroupSection({
 
 export function ProductCategoryGroups({ groups, size, from }: ProductCategoryGroupsProps) {
   const [collapsedKeys, setCollapsedKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const [columns, setColumns] = useState<CategoryGridColumns>(() =>
+    resolveCategoryGridColumns(window.innerWidth),
+  );
+  const containerRef = useRef<HTMLDivElement>(null);
+  const packeryRef = useRef<Packery | null>(null);
+  const renderedGroups = splitCategoryGroups(groups, columns);
+  const groupsKey = renderedGroups
+    .map((group) => `${group.key}:${String(Math.min(group.products.length, size))}`)
+    .join('|');
+
+  useEffect(() => {
+    function handleResize() {
+      setColumns(resolveCategoryGridColumns(window.innerWidth));
+      packeryRef.current?.layout();
+    }
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+
+    if (container === null) {
+      return;
+    }
+
+    const packery = new Packery(container, {
+      itemSelector: '[data-category-group]',
+      gutter: CATEGORY_LAYOUT_GAP_PX,
+      transitionDuration: '0s',
+      layoutInstant: true,
+      resize: false,
+    });
+    packeryRef.current = packery;
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            packery.layout();
+          });
+
+    container.querySelectorAll<HTMLElement>('[data-category-group]').forEach((element) => {
+      observer?.observe(element);
+    });
+
+    return () => {
+      observer?.disconnect();
+      packery.destroy();
+      packeryRef.current = null;
+    };
+  }, [groupsKey, columns]);
 
   function toggleGroup(key: string) {
     setCollapsedKeys((current) => {
@@ -105,13 +180,20 @@ export function ProductCategoryGroups({ groups, size, from }: ProductCategoryGro
     });
   }
 
-  if (groups.length === 0) {
+  if (renderedGroups.length === 0) {
     return null;
   }
 
+  const spanByKey = new Map(
+    renderedGroups.map((group) => [
+      group.key,
+      group.columnSpan ?? resolveCategoryColumnSpan(Math.min(group.products.length, size), columns),
+    ]),
+  );
+
   return (
-    <div className="flex flex-col gap-6">
-      {groups.map((group) => (
+    <div ref={containerRef} className="relative w-full">
+      {renderedGroups.map((group) => (
         <CategoryGroupSection
           key={group.key}
           group={group}
@@ -119,6 +201,8 @@ export function ProductCategoryGroups({ groups, size, from }: ProductCategoryGro
           onToggle={() => toggleGroup(group.key)}
           size={size}
           from={from}
+          columnSpan={spanByKey.get(group.key) ?? 1}
+          columns={columns}
         />
       ))}
     </div>

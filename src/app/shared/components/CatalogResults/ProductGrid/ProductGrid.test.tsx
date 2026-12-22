@@ -41,13 +41,16 @@ function renderGrid(
   products: Publication[],
   size = 24,
   from: CatalogLocation = catalogFrom,
+  columns?: number,
 ) {
   return render(
     <MemoryRouter initialEntries={['/']}>
       <Routes>
         <Route
           path="/"
-          element={<ProductGrid products={products} size={size} from={from} />}
+          element={
+            <ProductGrid products={products} size={size} from={from} columns={columns} />
+          }
         />
         <Route path="/publication/:productRef" element={<LocationProbe />} />
         <Route path="/shop/:shopSlug/publication/:productRef" element={<LocationProbe />} />
@@ -98,6 +101,16 @@ describe('ProductGrid', () => {
     expect(screen.getByTestId('destination')).toHaveTextContent(
       '/publication/product-1-slug-pub-product-1|{"from":{"shopSlug":null,"name":"silla","page":3,"size":12}}',
     );
+  });
+
+  it('uses the requested column count inside a category section', () => {
+    renderGrid(buildProducts(3), 24, catalogFrom, 3);
+
+    const list = screen.getByRole('list');
+
+    expect(list.style.gridTemplateColumns).toBe('repeat(3, calc(100% / 3 - 13.3333px))');
+    expect(list.style.justifyContent).toBe('space-between');
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3);
   });
 
   it('propagates the shop scope inside the from context', async () => {

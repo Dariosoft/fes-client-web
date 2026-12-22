@@ -82,7 +82,7 @@ export function ProductCard({ product, from }: ProductCardProps) {
     >
       <div className="relative">
         {product.images.length > 0 ? (
-          <ProductImageCarousel images={product.images} productName={product.name} />
+          <ProductImageCarousel images={product.images} productName={product.name} fit="contain" />
         ) : (
           <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-xl bg-muted text-muted-foreground">
             <ImageOff aria-hidden="true" className="size-10" />
@@ -111,7 +111,7 @@ export function ProductCard({ product, from }: ProductCardProps) {
         </span>
       </h2>
 
-      <p className="mt-auto font-display text-base font-bold text-foreground sm:text-lg">
+      <p className="mt-auto min-w-0 font-display text-base font-bold whitespace-nowrap text-foreground">
         {formatPrice(product.price, product.currency)}
       </p>
 

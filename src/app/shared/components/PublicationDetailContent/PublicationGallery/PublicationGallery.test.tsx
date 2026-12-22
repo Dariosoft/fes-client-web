@@ -12,10 +12,10 @@ describe('PublicationGallery', () => {
   it('renders the shared carousel and keeps each image alt', () => {
     render(<PublicationGallery images={images} productName="Zapatillas urbanas" />);
 
-    expect(screen.getByRole('img', { name: 'Zapatillas urbanas — 1' })).toHaveAttribute(
-      'src',
-      'https://cdn.fes.test/front.webp',
-    );
+    const image = screen.getByRole('img', { name: 'Zapatillas urbanas — 1' });
+
+    expect(image).toHaveAttribute('src', 'https://cdn.fes.test/front.webp');
+    expect(image).toHaveClass('object-contain');
 
     fireEvent.click(screen.getByRole('button', { name: 'Foto siguiente' }));
 

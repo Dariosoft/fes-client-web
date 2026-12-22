@@ -21,6 +21,18 @@ describe('ProductImageCarousel', () => {
     expect(screen.queryByText('1 / 1')).not.toBeInTheDocument();
   });
 
+  it('covers the frame by default and supports contain fit for detail galleries', () => {
+    const { rerender } = render(
+      <ProductImageCarousel images={[images[0]]} productName="Mate" />,
+    );
+
+    expect(screen.getByRole('img', { name: 'Mate' })).toHaveClass('object-cover');
+
+    rerender(<ProductImageCarousel images={[images[0]]} productName="Mate" fit="contain" />);
+
+    expect(screen.getByRole('img', { name: 'Mate' })).toHaveClass('object-contain');
+  });
+
   it('starts on the first image and reports the position', () => {
     render(<ProductImageCarousel images={images} productName="Mate" />);
 

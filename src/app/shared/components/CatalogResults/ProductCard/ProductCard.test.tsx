@@ -112,9 +112,10 @@ describe('ProductCard', () => {
   it('shows the cover image, name, price and currency', () => {
     renderCard();
 
-    expect(
-      screen.getByRole('img', { name: 'Zapatillas urbanas' }),
-    ).toHaveAttribute('src', 'https://cdn.friendly-e-shop.test/zapatillas.webp');
+    const image = screen.getByRole('img', { name: 'Zapatillas urbanas' });
+
+    expect(image).toHaveAttribute('src', 'https://cdn.friendly-e-shop.test/zapatillas.webp');
+    expect(image).toHaveClass('object-contain');
     expect(screen.getByRole('heading', { name: 'Zapatillas urbanas' })).toBeInTheDocument();
     expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
   });

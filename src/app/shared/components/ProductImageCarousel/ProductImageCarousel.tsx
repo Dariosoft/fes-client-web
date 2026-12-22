@@ -6,9 +6,14 @@ import { buildCarouselPosition, PRODUCT_IMAGE_CAROUSEL_COPY } from './constants'
 type ProductImageCarouselProps = {
   images: ProductImage[];
   productName: string;
+  fit?: 'cover' | 'contain';
 };
 
-export function ProductImageCarousel({ images, productName }: ProductImageCarouselProps) {
+export function ProductImageCarousel({
+  images,
+  productName,
+  fit = 'cover',
+}: ProductImageCarouselProps) {
   const [index, setIndex] = useState(0);
   const hasMultipleImages = images.length > 1;
 
@@ -23,7 +28,7 @@ export function ProductImageCarousel({ images, productName }: ProductImageCarous
   return (
     <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-muted">
       <img
-        className="size-full object-cover"
+        className={`size-full ${fit === 'contain' ? 'object-contain' : 'object-cover'}`}
         src={images[index].url}
         alt={hasMultipleImages ? `${productName} — ${String(index + 1)}` : productName}
         loading="lazy"
@@ -36,18 +41,22 @@ export function ProductImageCarousel({ images, productName }: ProductImageCarous
             type="button"
             aria-label={PRODUCT_IMAGE_CAROUSEL_COPY.previousImage}
             onClick={showPrevious}
-            className="absolute top-1/2 left-1 flex size-11 z-20 -translate-y-1/2 items-center justify-center rounded-full border-2 border-border bg-card/90 text-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="group absolute top-1/2 left-1 z-20 flex size-11 -translate-y-1/2 items-center justify-start rounded-full text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <ChevronLeft aria-hidden="true" className="size-4" />
+            <span className="flex size-7 items-center justify-center rounded-full bg-card/75 shadow-sm backdrop-blur-[2px] transition-colors group-hover:bg-card motion-reduce:transition-none">
+              <ChevronLeft aria-hidden="true" className="size-3.5" />
+            </span>
           </button>
 
           <button
             type="button"
             aria-label={PRODUCT_IMAGE_CAROUSEL_COPY.nextImage}
             onClick={showNext}
-            className="absolute top-1/2 right-1 flex size-11 z-20 -translate-y-1/2 items-center justify-center rounded-full border-2 border-border bg-card/90 text-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="group absolute top-1/2 right-1 z-20 flex size-11 -translate-y-1/2 items-center justify-end rounded-full text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <ChevronRight aria-hidden="true" className="size-4" />
+            <span className="flex size-7 items-center justify-center rounded-full bg-card/75 shadow-sm backdrop-blur-[2px] transition-colors group-hover:bg-card motion-reduce:transition-none">
+              <ChevronRight aria-hidden="true" className="size-3.5" />
+            </span>
           </button>
 
           <p
