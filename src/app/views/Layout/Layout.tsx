@@ -31,8 +31,8 @@ export function Layout() {
       style={themeVariables}
       className="min-h-dvh bg-background font-sans text-foreground"
     >
-      <header className="sticky top-0 z-50 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-center gap-x-3 gap-y-3 border-b-4 border-header-border bg-header-bg px-4 py-3 text-on-header sm:flex sm:flex-wrap sm:items-center sm:justify-between md:px-8">
-        <div className="flex min-w-0 items-center gap-2 sm:order-1 sm:gap-3">
+      <header className="sticky top-0 z-50 grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto] items-center gap-x-3 gap-y-3 border-b-4 border-header-border bg-header-bg px-4 py-3 text-on-header sm:grid-cols-[auto_minmax(0,auto)_minmax(0,1fr)] sm:grid-rows-[auto] md:px-8">
+        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 sm:col-start-2 sm:gap-3">
           <img
             className="size-11 min-w-0 shrink-0 rounded-full border-2 border-current object-cover"
             src={logoSrc}
@@ -45,11 +45,9 @@ export function Layout() {
           </p>
         </div>
 
-        <div className="min-w-0 justify-self-end sm:order-3 sm:max-w-md">
-          <AccountSession />
-        </div>
+        <AccountSession />
 
-        <div className="col-span-2 w-full min-w-0 sm:order-2 sm:col-auto sm:w-auto sm:max-w-md sm:flex-1">
+        <div className="col-span-2 row-start-2 w-full min-w-0 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:max-w-md sm:justify-self-end">
           <ProductSearch />
         </div>
       </header>

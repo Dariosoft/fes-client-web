@@ -8,7 +8,7 @@ export function resolveCategoryGridColumns(viewportWidth: number): CategoryGridC
     return 6;
   }
 
-  if (viewportWidth >= 768) {
+  if (viewportWidth >= 512) {
     return 3;
   }
 

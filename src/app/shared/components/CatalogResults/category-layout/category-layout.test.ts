@@ -9,8 +9,8 @@ import {
 describe('resolveCategoryGridColumns', () => {
   it('maps viewport widths to the responsive column counts', () => {
     expect(resolveCategoryGridColumns(320)).toBe(2);
-    expect(resolveCategoryGridColumns(767)).toBe(2);
-    expect(resolveCategoryGridColumns(768)).toBe(3);
+    expect(resolveCategoryGridColumns(511)).toBe(2);
+    expect(resolveCategoryGridColumns(512)).toBe(3);
     expect(resolveCategoryGridColumns(895)).toBe(3);
     expect(resolveCategoryGridColumns(896)).toBe(6);
     expect(resolveCategoryGridColumns(1440)).toBe(6);
