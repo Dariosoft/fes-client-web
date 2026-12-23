@@ -11,9 +11,14 @@ import { PublicationShop } from './PublicationShop/PublicationShop';
 type PublicationDetailContentProps = {
   publication: PublicationDetailData;
   shop: PublicShop | null;
+  returnHref?: string;
 };
 
-export function PublicationDetailContent({ publication, shop }: PublicationDetailContentProps) {
+export function PublicationDetailContent({
+  publication,
+  shop,
+  returnHref,
+}: PublicationDetailContentProps) {
   const description =
     publication.description === null || publication.description.trim() === ''
       ? PUBLICATION_DETAIL_COPY.missingDescription
@@ -40,7 +45,7 @@ export function PublicationDetailContent({ publication, shop }: PublicationDetai
           {formatStockLabel(publication.stock)}
         </p>
 
-        <AddToCartPanel publication={publication} shop={shop} />
+        <AddToCartPanel publication={publication} shop={shop} returnHref={returnHref} />
 
         <section className="flex flex-col gap-2">
           <h2 className="font-display text-base font-semibold text-foreground">

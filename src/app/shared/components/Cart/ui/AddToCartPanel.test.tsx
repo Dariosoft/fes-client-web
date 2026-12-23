@@ -57,10 +57,15 @@ function LocationProbe() {
 function renderPanel(
   currentPublication: PublicationDetail = publication,
   currentShop: PublicShop | null = shop,
+  returnHref?: string,
 ) {
   return renderWithCart(
     <>
-      <AddToCartPanel publication={currentPublication} shop={currentShop} />
+      <AddToCartPanel
+        publication={currentPublication}
+        shop={currentShop}
+        returnHref={returnHref}
+      />
       <CartProbe />
       <LocationProbe />
     </>,
@@ -109,6 +114,21 @@ describe('AddToCartPanel', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(await screen.findByText(CART_COPY.addSuccess)).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/');
+  });
+
+  it('navigates back to the provided route after adding to the cart', async () => {
+    renderPanel(publication, shop, '/shop/bazar-del-sur-b7k2m9?name=mesa&page=2&size=48');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        '/shop/bazar-del-sur-b7k2m9?name=mesa&page=2&size=48',
+      ),
+    );
+    expect(cartItems()).toEqual([
+      expect.objectContaining({ productId: 'product-1', quantity: 1 }),
+    ]);
   });
 
   it('disables quantity and submit with zero stock', () => {

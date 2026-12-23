@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { PublicShop } from '../../../api/account/types';
 import type { PublicationDetail } from '../../../api/catalog/types';
 import { CART_COPY } from '../constants';
@@ -7,6 +8,7 @@ import { useAddToCart } from '../hooks/use-add-to-cart/use-add-to-cart';
 type AddToCartPanelProps = {
   publication: PublicationDetail;
   shop: PublicShop | null;
+  returnHref?: string;
 };
 
 const ACTION_BUTTON_CLASS =
@@ -26,8 +28,13 @@ function normalizeQuantity(rawValue: string, stock: number | null): number {
   return parsed;
 }
 
-export function AddToCartPanel({ publication, shop }: AddToCartPanelProps) {
+export function AddToCartPanel({
+  publication,
+  shop,
+  returnHref,
+}: AddToCartPanelProps) {
   const inputId = useId();
+  const navigate = useNavigate();
   const { addFromDetail, isPending, error } = useAddToCart();
   const [quantity, setQuantity] = useState(1);
   const [didAdd, setDidAdd] = useState(false);
@@ -54,6 +61,10 @@ export function AddToCartPanel({ publication, shop }: AddToCartPanelProps) {
 
     if (isMountedRef.current && added) {
       setDidAdd(true);
+
+      if (returnHref !== undefined) {
+        void navigate(returnHref, { replace: true });
+      }
     }
   }
 

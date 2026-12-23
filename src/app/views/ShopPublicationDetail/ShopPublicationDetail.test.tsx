@@ -362,4 +362,22 @@ describe('ShopPublicationDetail', () => {
 
     expect(backLink()).toHaveAttribute('href', '/shop/bazar-del-sur-b7k2m9');
   });
+  it('returns to the previous shop catalog route after adding to the cart', async () => {
+    const user = userEvent.setup();
+    getPublicationMock.mockResolvedValue(buildPublication());
+
+    renderDetail({
+      state: { from: { shopSlug: 'ignored', name: 'mesa', page: 2, size: 48 } },
+    });
+
+    await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' });
+    await user.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        '/shop/bazar-del-sur-b7k2m9?name=mesa&page=2&size=48',
+      ),
+    );
+  });
+
 });

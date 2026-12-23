@@ -60,7 +60,11 @@ export function PublicationDetail() {
           <PublicationDetailStatus status="error" onRetry={retry} />
         ) : null}
         {state.status === 'success' ? (
-          <PublicationDetailContent publication={state.publication} shop={state.shop} />
+          <PublicationDetailContent
+            publication={state.publication}
+            shop={state.shop}
+            returnHref={backHref}
+          />
         ) : null}
       </div>
     </section>

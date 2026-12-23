@@ -284,4 +284,21 @@ describe('PublicationDetail', () => {
     ).toBeInTheDocument();
     expect(getPublicationMock).not.toHaveBeenCalled();
   });
+  it('returns to the previous catalog route after adding to the cart', async () => {
+    const user = userEvent.setup();
+    getPublicationMock.mockResolvedValue(buildPublication());
+    getPublicShopMock.mockResolvedValue(shop);
+
+    renderDetail({
+      state: { from: { shopSlug: null, name: 'mesa', page: 2, size: 48 } },
+    });
+
+    await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' });
+    await user.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent('/?name=mesa&page=2&size=48'),
+    );
+  });
+
 });

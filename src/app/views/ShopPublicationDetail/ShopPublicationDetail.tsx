@@ -84,7 +84,11 @@ export function ShopPublicationDetail() {
           <PublicationDetailStatus status="error" onRetry={retry} />
         ) : null}
         {state.status === 'success' && !isMismatch ? (
-          <PublicationDetailContent publication={state.publication} shop={shop} />
+          <PublicationDetailContent
+            publication={state.publication}
+            shop={shop}
+            returnHref={backHref}
+          />
         ) : null}
         {shopState.status === 'error' ? (
           <button

@@ -329,12 +329,11 @@ describe('Shopping cart integration', () => {
     expect(
       await screen.findByRole('button', { name: 'Abrir carrito, 1 carrito' }),
     ).toBeInTheDocument();
-    expect(await screen.findByText('Producto agregado al carrito')).toBeInTheDocument();
     expect(
       requestedUrls.some((url) => url.pathname === '/accounts/shops/by-account/seller-1'),
     ).toBe(true);
-    expect(screen.getByTestId('location').textContent).toMatch(
-      /^\/publication\/product-1-slug-pub-product-1\|/,
+    await waitFor(() =>
+      expect(screen.getByTestId('location').textContent).toMatch(/^\/\|/),
     );
   });
 
@@ -349,6 +348,11 @@ describe('Shopping cart integration', () => {
     expect(
       await screen.findByRole('button', { name: 'Abrir carrito, 2 unidades en esta tienda' }),
     ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('location').textContent).toMatch(
+        /^\/shop\/bazar-del-sur-b7k2m9\|/,
+      ),
+    );
     expect(
       requestedUrls.some((url) => url.pathname.startsWith('/accounts/shops/by-account/')),
     ).toBe(false);
