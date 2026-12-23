@@ -98,7 +98,7 @@ describe('ShopCartList', () => {
     expect(screen.queryByRole('button', { name: 'Continuar la compra' })).not.toBeInTheDocument();
   });
 
-  it('renders the shop items with their totals', () => {
+  it('renders the shop items', () => {
     renderList();
 
     const list = screen.getByRole('list');
@@ -106,8 +106,8 @@ describe('ShopCartList', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
     expect(screen.getByText('Zapatillas urbanas')).toBeInTheDocument();
     expect(screen.getByText('Billetera')).toBeInTheDocument();
-    expect(screen.getByText('Total en ARS')).toBeInTheDocument();
-    expect(screen.getByText('Total en USD')).toBeInTheDocument();
+    expect(screen.queryByText('Total en ARS')).not.toBeInTheDocument();
+    expect(screen.queryByText('Total en USD')).not.toBeInTheDocument();
   });
 
   it('lists items with a subtle divider and without card borders or extra background', () => {

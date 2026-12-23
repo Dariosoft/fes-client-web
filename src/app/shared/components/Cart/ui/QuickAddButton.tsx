@@ -14,6 +14,7 @@ import {
 } from '../constants';
 import { useAddToCart } from '../hooks/use-add-to-cart/use-add-to-cart';
 import { useCart } from '../hooks/use-cart/use-cart';
+import './QuickAddButton.css';
 
 type QuickAddButtonProps = {
   product: Publication;
@@ -26,13 +27,13 @@ type ProductCartEntry = {
 };
 
 const ADD_BUTTON_CLASS =
-  'inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-background/30 bg-foreground/80 font-display text-xs font-semibold text-background shadow-sm backdrop-blur-[2px] transition-colors duration-200 ease-out hover:bg-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
+  'inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-background/30 bg-foreground/80 font-display text-xs font-semibold text-background shadow-sm backdrop-blur-[2px] transition duration-200 ease-out hover:bg-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-90 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
 
 const PILL_CLASS =
-  'flex items-center gap-0.5 rounded-full border border-background/30 bg-foreground/80 p-1 text-background shadow-sm backdrop-blur-[2px]';
+  'quick-add-pill-in flex items-center gap-0.5 rounded-full border border-background/30 bg-foreground/80 p-1 text-background shadow-sm backdrop-blur-[2px]';
 
 const PILL_BUTTON_CLASS =
-  'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-background transition-colors duration-200 ease-out hover:bg-background/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none';
+  'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-background transition duration-200 ease-out hover:bg-background/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none';
 
 function findProductCartEntry(
   carts: ShopCart[],
@@ -215,7 +216,10 @@ export function QuickAddButton({ product, shop = null }: QuickAddButtonProps) {
                 <Minus aria-hidden="true" className="size-4" />
               )}
             </button>
-            <span className="min-w-5 px-0.5 text-center font-display text-xs font-semibold">
+            <span
+              key={`pill-${String(quantity)}`}
+              className="quick-add-pop inline-block min-w-5 px-0.5 text-center font-display text-xs font-semibold"
+            >
               {quantity}
             </span>
             <button
@@ -241,7 +245,13 @@ export function QuickAddButton({ product, shop = null }: QuickAddButtonProps) {
             className={ADD_BUTTON_CLASS}
           >
             {quantity > 0 ? (
-              <span aria-hidden="true">{quantity}</span>
+              <span
+                key={`trigger-${String(quantity)}`}
+                aria-hidden="true"
+                className="quick-add-pop inline-block"
+              >
+                {quantity}
+              </span>
             ) : (
               <Plus aria-hidden="true" className="size-4" />
             )}

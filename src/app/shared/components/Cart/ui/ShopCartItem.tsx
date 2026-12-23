@@ -8,6 +8,7 @@ import {
   buildRemoveItemLabel,
 } from '../constants';
 import { useCart } from '../hooks/use-cart/use-cart';
+import './ShopCartItem.css';
 
 type ShopCartItemProps = {
   sellerAccountId: string;
@@ -16,7 +17,7 @@ type ShopCartItemProps = {
 };
 
 const QUANTITY_BUTTON_CLASS =
-  'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent font-display text-xl leading-none font-bold text-accent transition-colors duration-200 ease-out hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none';
+  'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent font-display text-xl leading-none font-bold text-accent transition duration-200 ease-out hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none';
 
 export function ShopCartItem({
   sellerAccountId,
@@ -49,7 +50,10 @@ export function ShopCartItem({
           >
             <span aria-hidden="true">−</span>
           </button>
-          <span className="min-w-6 text-center font-display text-base font-bold text-foreground">
+          <span
+            key={String(item.quantity)}
+            className="shop-cart-quantity-pop inline-block min-w-6 text-center font-display text-base font-bold text-foreground"
+          >
             {item.quantity}
           </span>
           <button

@@ -1,10 +1,6 @@
-import {
-  getCartTotalsByCurrency,
-} from '../../../lib/cart/cart-operations';
 import type { CartItem } from '../../../lib/cart/cart-types';
 import { CART_COPY } from '../constants';
 import { useCart } from '../hooks/use-cart/use-cart';
-import { CartTotals } from './CartTotals';
 import { ShopCartItem } from './ShopCartItem';
 
 type ShopCartListProps = {
@@ -43,8 +39,6 @@ export function ShopCartList({ onRemoveRequest }: ShopCartListProps) {
           />
         ))}
       </ul>
-
-      <CartTotals totals={getCartTotalsByCurrency(cart)} />
     </div>
   );
 }

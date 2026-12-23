@@ -141,7 +141,8 @@ describe('QuickAddButton', () => {
       name: 'Cantidad de Zapatillas urbanas',
     });
 
-    expect(within(pill).getByText('1')).toBeInTheDocument();
+    expect(pill).toHaveClass('quick-add-pill-in');
+    expect(within(pill).getByText('1')).toHaveClass('quick-add-pop');
     expect(
       within(pill).getByRole('button', { name: 'Quitar Zapatillas urbanas del carrito' }),
     ).toBeInTheDocument();
@@ -236,7 +237,8 @@ describe('QuickAddButton', () => {
 
     await waitFor(() => {
       const pill = screen.getByRole('group', { name: 'Cantidad de Zapatillas urbanas' });
-      expect(within(pill).getByText('1')).toBeInTheDocument();
+      expect(pill).toHaveClass('quick-add-pill-in');
+    expect(within(pill).getByText('1')).toHaveClass('quick-add-pop');
     });
     expect(
       screen.getByRole('button', { name: 'Quitar Zapatillas urbanas del carrito' }),

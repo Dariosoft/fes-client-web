@@ -205,5 +205,8 @@ describe('ShopCartItem', () => {
 
     expect(item).toHaveClass('py-3');
     expect(item).not.toHaveClass('rounded-2xl', 'border-2', 'bg-background');
+    expect(decrease).toHaveClass('active:scale-90');
+    expect(increase).toHaveClass('active:scale-90');
+    expect(quantityValue()).toHaveClass('shop-cart-quantity-pop');
   });
 });

@@ -184,7 +184,7 @@ export function LeftOverlaySidebar({
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4">{children}</div>
         {footer ? (
-          <div className="shrink-0 px-4 pt-3 pb-4">{footer}</div>
+          <div className="shrink-0 border-t border-border/60 px-4 pt-3 pb-4">{footer}</div>
         ) : null}
       </aside>
     </div>

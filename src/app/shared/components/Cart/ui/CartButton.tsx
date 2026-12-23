@@ -4,9 +4,10 @@ import {
   buildShopCartButtonLabel,
 } from '../constants';
 import { useCart } from '../hooks/use-cart/use-cart';
+import './CartButton.css';
 
 const CART_BUTTON_CLASS =
-  'relative col-start-3 row-start-1 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center justify-self-end rounded-xl bg-transparent text-accent transition-colors duration-200 ease-out hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none';
+  'relative col-start-3 row-start-1 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center justify-self-end rounded-xl bg-transparent text-accent transition duration-200 ease-out hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-90 motion-reduce:transition-none';
 
 export function CartButton() {
   const { target, cartCount, unitCount, openCart } = useCart();
@@ -25,8 +26,9 @@ export function CartButton() {
     >
       <ShoppingCart aria-hidden="true" className="size-7" />
       <span
+        key={count}
         aria-hidden="true"
-        className="absolute -top-1 -right-1 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs leading-5 font-bold text-on-accent"
+        className="cart-badge-pop absolute -top-1 -right-1 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs leading-5 font-bold text-on-accent"
       >
         {count}
       </span>

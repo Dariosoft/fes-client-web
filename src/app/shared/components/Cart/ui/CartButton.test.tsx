@@ -70,7 +70,7 @@ describe('CartButton', () => {
     expect(icon).toHaveAttribute('aria-hidden', 'true');
     expect(icon).toHaveClass('size-7');
     expect(badge).toHaveAttribute('aria-hidden', 'true');
-    expect(badge).toHaveClass('bg-accent', 'text-on-accent');
+    expect(badge).toHaveClass('bg-accent', 'text-on-accent', 'cart-badge-pop');
     expect(screen.getByRole('button')).toHaveClass('size-11', 'text-accent', 'bg-transparent');
   });
 

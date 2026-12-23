@@ -150,9 +150,14 @@ describe('CartSidebar', () => {
     ).toBeInTheDocument();
     const continueButton = screen.getByRole('button', { name: 'Continuar la compra' });
     const scrollArea = sidebarPanel(container).querySelector('.overflow-y-auto');
+    const totalLabel = screen.getByText('Total en ARS');
+    const footer = continueButton.parentElement;
 
     expect(continueButton).toBeInTheDocument();
+    expect(totalLabel).toBeInTheDocument();
+    expect(footer?.contains(totalLabel)).toBe(true);
     expect(scrollArea?.contains(continueButton)).toBe(false);
+    expect(scrollArea?.contains(totalLabel)).toBe(false);
   });
 
   it('shows the shop empty state when there is no cart for the shop', () => {

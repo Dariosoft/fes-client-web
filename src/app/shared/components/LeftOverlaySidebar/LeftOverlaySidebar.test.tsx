@@ -77,7 +77,7 @@ describe('LeftOverlaySidebar', () => {
 
     expect(scrollArea).toHaveClass('overflow-y-auto');
     expect(scrollArea?.contains(footerButton)).toBe(false);
-    expect(footerButton.parentElement).toHaveClass('shrink-0');
+    expect(footerButton.parentElement).toHaveClass('shrink-0', 'border-t', 'border-border/60');
   });
 
   it('renders configurable content inside an accessible dialog when open', () => {

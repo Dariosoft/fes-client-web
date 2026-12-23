@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getCartTotalsByCurrency } from '../../../lib/cart/cart-operations';
 import type { CartItem, ShopCart } from '../../../lib/cart/cart-types';
 import { ConfirmDialog } from '../../ConfirmDialog/ConfirmDialog';
 import { LeftOverlaySidebar } from '../../LeftOverlaySidebar/LeftOverlaySidebar';
@@ -9,6 +10,7 @@ import {
   buildShopCartTitle,
 } from '../constants';
 import { useCart } from '../hooks/use-cart/use-cart';
+import { CartTotals } from './CartTotals';
 import { GlobalCartList } from './GlobalCartList';
 import { ShopCartContinueButton } from './ShopCartContinueButton';
 import { ShopCartList } from './ShopCartList';
@@ -81,7 +83,14 @@ export function CartSidebar() {
     target.mode === 'global'
       ? CART_COPY.globalTitle
       : buildShopCartTitle(currentShopName ?? activeCart?.shopName ?? '');
-  const showContinueFooter = target.mode === 'shop' && activeCart !== null && activeCart.items.length > 0;
+  const showContinueFooter =
+    target.mode === 'shop' && activeCart !== null && activeCart.items.length > 0;
+  const footer = showContinueFooter ? (
+    <div className="flex min-w-0 flex-col gap-3">
+      <CartTotals totals={getCartTotalsByCurrency(activeCart)} />
+      <ShopCartContinueButton />
+    </div>
+  ) : null;
 
   return (
     <>
@@ -93,7 +102,7 @@ export function CartSidebar() {
         closeLabel={CART_COPY.closeLabel}
         side="right"
         isSuspended={pendingRemoval !== null}
-        footer={showContinueFooter ? <ShopCartContinueButton /> : null}
+        footer={footer}
       >
         {target.mode === 'global' ? (
           <GlobalCartList
