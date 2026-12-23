@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { renderWithCart } from '../../../test/render-with-cart';
 import { getPublicShopByAccount } from '../../shared/api/account/get-public-shop-by-account/get-public-shop-by-account';
 import type { PublicShop } from '../../shared/api/account/types';
 import { getPublication } from '../../shared/api/catalog/get-publication/get-publication';
@@ -71,16 +72,19 @@ function renderDetail({
   search = '',
   hash = '',
 }: RenderDetailOptions = {}) {
-  return render(
-    <MemoryRouter
-      initialEntries={[{ pathname: `/publication/${productRef}`, search, hash, state }]}
-    >
+  return renderWithCart(
+    <>
       <Routes>
         <Route path="/publication/:productRef" element={<PublicationDetail />} />
         <Route path="/" element={<p>Catálogo</p>} />
       </Routes>
       <LocationProbe />
-    </MemoryRouter>,
+    </>,
+    {
+      initialEntries: [
+        { pathname: `/publication/${productRef}`, search, hash, state },
+      ],
+    },
   );
 }
 
@@ -150,8 +154,9 @@ describe('PublicationDetail', () => {
       '/shop/bazar-del-sur-b7k2m9',
     );
     expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.queryByText(/carrito|checkout|comprar ahora/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Cantidad')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Agregar al carrito' })).toBeInTheDocument();
+    expect(screen.queryByText(/checkout|comprar ahora/i)).not.toBeInTheDocument();
   });
 
   it('renders the category pill without hiding the rest of the detail', async () => {

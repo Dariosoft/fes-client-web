@@ -1,7 +1,8 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { renderWithCart } from '../../../test/render-with-cart';
 import type { Publication, PublicationsResponse } from '../../shared/api/catalog/types';
 import { Layout } from '../Layout/Layout';
 import { Storefront } from './Storefront';
@@ -71,20 +72,19 @@ function LocationProbe() {
 }
 
 function renderStorefront(initialEntry = '/') {
-  return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <>
-              <Storefront />
-              <LocationProbe />
-            </>
-          }
-        />
-      </Routes>
-    </MemoryRouter>,
+  return renderWithCart(
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <>
+            <Storefront />
+            <LocationProbe />
+          </>
+        }
+      />
+    </Routes>,
+    { initialEntries: [initialEntry] },
   );
 }
 
@@ -112,15 +112,16 @@ function HistoryProbe() {
 }
 
 function renderStorefrontApp(initialEntry: string) {
-  return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
+  return renderWithCart(
+    <>
       <HistoryProbe />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Storefront />} />
         </Route>
       </Routes>
-    </MemoryRouter>,
+    </>,
+    { initialEntries: [initialEntry], withCartProvider: false },
   );
 }
 
@@ -144,12 +145,94 @@ function mockStorefrontFetch(handler: (url: URL) => Response): URL[] {
 
 describe('Storefront', () => {
   beforeEach(() => {
+    localStorage.clear();
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
+    localStorage.clear();
+  });
+
+  it('quick adds from the global catalog resolving seller and shop through the APIs', async () => {
+    const user = userEvent.setup();
+    const requestedUrls: URL[] = [];
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = toUrl(input);
+      requestedUrls.push(url);
+
+      if (url.pathname.endsWith('/accounts/session')) {
+        return Promise.resolve(jsonResponse({ authenticated: false }));
+      }
+
+      if (url.pathname === '/catalog/publication') {
+        return Promise.resolve(
+          jsonResponse(
+            catalogResponse({ items: buildProducts(1), totalItems: 1, totalPages: 1 }),
+          ),
+        );
+      }
+
+      if (url.pathname === '/catalog/publication/product-1-slug-pub-product-1') {
+        return Promise.resolve(
+          jsonResponse({
+            id: 'product-1',
+            slug: 'product-1-slug',
+            publicId: 'pub-product-1',
+            name: 'Producto 1',
+            price: 1000,
+            currency: 'ARS',
+            stock: 3,
+            description: null,
+            sellerAccountId: 'seller-1',
+            category: null,
+            images: [],
+          }),
+        );
+      }
+
+      if (url.pathname === '/accounts/shops/by-account/seller-1') {
+        return Promise.resolve(
+          jsonResponse({
+            sellerAccountId: 'seller-1',
+            slug: 'bazar-del-sur',
+            publicId: 'b7k2m9',
+            name: 'Bazar del Sur',
+            description: null,
+            headerBackground: '#f8f6f3',
+            headerBorder: '#3f3a35',
+            primary: '#5b544e',
+            accent: '#bd7228',
+            componentBorder: '#d9d3cd',
+            logo: null,
+          }),
+        );
+      }
+
+      return Promise.resolve(jsonResponse({}, 404));
+    });
+
+    renderStorefrontApp('/');
+    await screen.findByRole('heading', { name: 'Producto 1' });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Agregar Producto 1 al carrito' }),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Abrir carrito, 1 carrito' }),
+    ).toBeInTheDocument();
+    expect(
+      requestedUrls.some(
+        (url) => url.pathname === '/catalog/publication/product-1-slug-pub-product-1',
+      ),
+    ).toBe(true);
+    expect(
+      requestedUrls.some((url) => url.pathname === '/accounts/shops/by-account/seller-1'),
+    ).toBe(true);
+    expect(screen.getByTestId('location')).toHaveTextContent('/');
   });
 
   it('shows the loading skeletons before the catalog answers', () => {

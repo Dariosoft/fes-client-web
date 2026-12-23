@@ -1,7 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderWithCart } from '../../../../../test/render-with-cart';
+import type { PublicShop } from '../../../api/account/types';
 import type { Publication } from '../../../api/catalog/types';
 import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { ProductGrid } from './ProductGrid';
@@ -11,6 +13,20 @@ const catalogFrom: CatalogLocation = {
   name: 'silla',
   page: 3,
   size: 12,
+};
+
+const shopFixture: PublicShop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
+  name: 'Bazar del Sur',
+  description: null,
+  headerBackground: '#f8f6f3',
+  headerBorder: '#3f3a35',
+  primary: '#5b544e',
+  accent: '#bd7228',
+  componentBorder: '#d9d3cd',
+  logo: null,
 };
 
 function buildProducts(count: number): Publication[] {
@@ -42,24 +58,47 @@ function renderGrid(
   size = 24,
   from: CatalogLocation = catalogFrom,
   columns?: number,
+  shop: PublicShop | null = null,
 ) {
-  return render(
-    <MemoryRouter initialEntries={['/']}>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <ProductGrid products={products} size={size} from={from} columns={columns} />
-          }
-        />
-        <Route path="/publication/:productRef" element={<LocationProbe />} />
-        <Route path="/shop/:shopSlug/publication/:productRef" element={<LocationProbe />} />
-      </Routes>
-    </MemoryRouter>,
+  return renderWithCart(
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <ProductGrid
+            products={products}
+            size={size}
+            from={from}
+            columns={columns}
+            shop={shop}
+          />
+        }
+      />
+      <Route path="/publication/:productRef" element={<LocationProbe />} />
+      <Route path="/shop/:shopSlug/publication/:productRef" element={<LocationProbe />} />
+    </Routes>,
+    { initialEntries: ['/'] },
   );
 }
 
 describe('ProductGrid', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it('quick adds a product with the received shop and no network', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    renderGrid(buildProducts(1), 24, catalogFrom, undefined, shopFixture);
+
+    await user.click(
+      screen.getByRole('button', { name: 'Agregar Producto 1 al carrito' }),
+    );
+
+    expect(await screen.findByText('Producto agregado al carrito')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
   it('renders one semantic list item per product', () => {
     renderGrid(buildProducts(3));
 

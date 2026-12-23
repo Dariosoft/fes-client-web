@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useMemo } from 'react';
-import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithCart } from '../../../test/render-with-cart';
 import type { PublicShop } from '../../shared/api/account/types';
 import { getPublication } from '../../shared/api/catalog/get-publication/get-publication';
 import type { PublicationDetail as PublicationDetailData } from '../../shared/api/catalog/types';
@@ -105,12 +106,8 @@ function renderDetail({
   retryShop,
   setThemeEnabled,
 }: RenderDetailOptions = {}) {
-  return render(
-    <MemoryRouter
-      initialEntries={[
-        { pathname: `/shop/${shopSlug}/publication/${productRef}`, search, hash, state },
-      ]}
-    >
+  return renderWithCart(
+    <>
       <Routes>
         <Route path="/" element={<p>Catálogo global</p>} />
         <Route
@@ -128,7 +125,13 @@ function renderDetail({
         </Route>
       </Routes>
       <LocationProbe />
-    </MemoryRouter>,
+    </>,
+    {
+      currentShop: shopState.status === 'success' ? shopState.shop : null,
+      initialEntries: [
+        { pathname: `/shop/${shopSlug}/publication/${productRef}`, search, hash, state },
+      ],
+    },
   );
 }
 

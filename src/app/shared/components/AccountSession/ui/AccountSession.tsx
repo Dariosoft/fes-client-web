@@ -50,8 +50,7 @@ export function AccountSession() {
 
   return (
     <>
-      <div className="col-start-2 row-start-1 flex min-w-0 items-center justify-end justify-self-end gap-2 sm:contents">
-        {notice ? <SessionNotice notice={notice} /> : null}
+      <div className="col-start-1 row-start-1 flex min-w-0 items-center justify-self-start gap-2 sm:contents">
         {isAuthenticated ? <SignedInActions onOpen={openSidebar} /> : null}
         {isGuest ? <GuestActions onOpen={openSidebar} /> : null}
       </div>
@@ -121,6 +120,7 @@ export function AccountSession() {
                 </button>
               </>
             ) : null}
+            {notice ? <SessionNotice notice={notice} /> : null}
           </div>
         </div>
       </LeftOverlaySidebar>

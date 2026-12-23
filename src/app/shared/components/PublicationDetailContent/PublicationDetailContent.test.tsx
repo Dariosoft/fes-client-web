@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { renderWithCart } from '../../../../test/render-with-cart';
 import type { PublicShop } from '../../api/account/types';
 import type { PublicationDetail } from '../../api/catalog/types';
 import { PublicationDetailContent } from './PublicationDetailContent';
@@ -34,10 +34,8 @@ const shop: PublicShop = {
 };
 
 function renderContent(currentPublication = publication, currentShop: PublicShop | null = shop) {
-  return render(
-    <MemoryRouter>
-      <PublicationDetailContent publication={currentPublication} shop={currentShop} />
-    </MemoryRouter>,
+  return renderWithCart(
+    <PublicationDetailContent publication={currentPublication} shop={currentShop} />,
   );
 }
 
@@ -105,5 +103,28 @@ describe('PublicationDetailContent', () => {
 
     expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
     expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
+  });
+
+  it('renders the add-to-cart panel between the stock line and the description', () => {
+    renderContent();
+
+    const stock = screen.getByText('3 disponibles');
+    const quantity = screen.getByLabelText('Cantidad');
+    const addButton = screen.getByRole('button', { name: 'Agregar al carrito' });
+    const description = screen.getByRole('heading', { level: 2, name: 'Descripción' });
+
+    expect(
+      stock.compareDocumentPosition(quantity) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      addButton.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('renders the out-of-stock state in the add-to-cart panel', () => {
+    renderContent({ ...publication, stock: 0 });
+
+    expect(screen.getByLabelText('Cantidad')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Agregar al carrito' })).toBeDisabled();
   });
 });

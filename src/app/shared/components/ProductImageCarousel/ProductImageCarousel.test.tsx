@@ -33,14 +33,34 @@ describe('ProductImageCarousel', () => {
     expect(screen.getByRole('img', { name: 'Mate' })).toHaveClass('object-contain');
   });
 
-  it('starts on the first image and reports the position', () => {
+  it('starts on the first image and reports the position at the bottom right by default', () => {
     render(<ProductImageCarousel images={images} productName="Mate" />);
 
     expect(screen.getByRole('img', { name: 'Mate — 1' })).toHaveAttribute(
       'src',
       'https://cdn.fes.test/front.webp',
     );
-    expect(screen.getByText('1 / 3')).toBeInTheDocument();
+
+    const position = screen.getByText('1 / 3');
+
+    expect(position).toBeInTheDocument();
+    expect(position).toHaveClass('right-1', 'bottom-1');
+    expect(position).not.toHaveClass('top-1', 'left-1');
+  });
+
+  it('supports placing the position at the top left for catalog cards', () => {
+    render(
+      <ProductImageCarousel
+        images={images}
+        productName="Mate"
+        counterPosition="top-left"
+      />,
+    );
+
+    const position = screen.getByText('1 / 3');
+
+    expect(position).toHaveClass('top-1', 'left-1');
+    expect(position).not.toHaveClass('right-1', 'bottom-1');
   });
 
   it('keeps navigation controls at a minimum 44px touch target', () => {

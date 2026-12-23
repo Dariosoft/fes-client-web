@@ -13,13 +13,12 @@ type SessionNoticeProps = {
 export function SessionNotice({ notice }: SessionNoticeProps) {
   return (
     <p
-      className="rounded-xl border border-destructive bg-card px-2 py-2 text-sm text-destructive sm:px-3"
+      className="flex items-start gap-2 rounded-xl border border-destructive bg-card px-3 py-2 text-sm text-destructive"
       role="alert"
       aria-live="polite"
     >
-      <AlertCircle aria-hidden="true" className="size-4 sm:hidden" />
-      <span className="hidden sm:inline">{NOTICE_COPY[notice]}</span>
-      <span className="sr-only sm:hidden">{NOTICE_COPY[notice]}</span>
+      <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <span>{NOTICE_COPY[notice]}</span>
     </p>
   );
 }

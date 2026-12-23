@@ -3,16 +3,25 @@ import { useState } from 'react';
 import type { ProductImage } from '../../api/catalog/types';
 import { buildCarouselPosition, PRODUCT_IMAGE_CAROUSEL_COPY } from './constants';
 
+type ProductImageCounterPosition = 'top-left' | 'bottom-right';
+
 type ProductImageCarouselProps = {
   images: ProductImage[];
   productName: string;
   fit?: 'cover' | 'contain';
+  counterPosition?: ProductImageCounterPosition;
+};
+
+const COUNTER_POSITION_CLASS: Record<ProductImageCounterPosition, string> = {
+  'top-left': 'top-1 left-1',
+  'bottom-right': 'right-1 bottom-1',
 };
 
 export function ProductImageCarousel({
   images,
   productName,
   fit = 'cover',
+  counterPosition = 'bottom-right',
 }: ProductImageCarouselProps) {
   const [index, setIndex] = useState(0);
   const hasMultipleImages = images.length > 1;
@@ -61,7 +70,7 @@ export function ProductImageCarousel({
 
           <p
             aria-live="polite"
-            className="absolute right-1 bottom-1 rounded-full bg-foreground/80 px-2 py-0.5 font-display text-xs font-semibold text-background"
+            className={`absolute ${COUNTER_POSITION_CLASS[counterPosition]} rounded-full bg-foreground/80 px-2 py-0.5 font-display text-xs font-semibold text-background`}
           >
             {buildCarouselPosition(index + 1, images.length)}
           </p>

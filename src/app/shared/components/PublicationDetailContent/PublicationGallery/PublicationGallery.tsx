@@ -25,5 +25,12 @@ export function PublicationGallery({ images, productName }: PublicationGalleryPr
     return <PublicationGalleryEmpty />;
   }
 
-  return <ProductImageCarousel images={images} productName={productName} fit="contain" />;
+  return (
+    <ProductImageCarousel
+      images={images}
+      productName={productName}
+      fit="contain"
+      counterPosition="bottom-right"
+    />
+  );
 }

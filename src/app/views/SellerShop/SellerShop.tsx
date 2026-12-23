@@ -21,6 +21,7 @@ export function SellerShop() {
           <CatalogResults
             sellerAccountId={state.shop.sellerAccountId}
             shopSlug={buildShopSlug(state.shop)}
+            shop={state.shop}
             emptyCatalog={SELLER_SHOP_COPY.emptyCatalog}
           />
           <ShopDescription description={state.shop.description} />

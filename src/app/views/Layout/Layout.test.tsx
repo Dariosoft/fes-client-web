@@ -1,10 +1,33 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useEffect, useMemo, useState } from 'react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes, useOutletContext } from 'react-router-dom';
+import { Route, Routes, useOutletContext } from 'react-router-dom';
+import { renderWithCart } from '../../../test/render-with-cart';
 import type { PublicShop } from '../../shared/api/account/types';
 import type { LayoutOutletContext } from '../../shared/config/shop-chrome';
 import { Layout } from './Layout';
+
+type RenderLayoutOptions = {
+  initialEntry?: string;
+  childPath?: string;
+};
+
+function renderLayout(element: ReactNode, options: RenderLayoutOptions = {}) {
+  const { initialEntry = '/', childPath } = options;
+
+  return renderWithCart(
+    <Routes>
+      <Route element={<Layout />}>
+        {childPath === undefined ? (
+          <Route index element={element} />
+        ) : (
+          <Route path={childPath} element={element} />
+        )}
+      </Route>
+    </Routes>,
+    { initialEntries: [initialEntry], withCartProvider: false },
+  );
+}
 
 function ShopBrandSetter({ name }: { name: string }) {
   const { setShopChrome } = useOutletContext<LayoutOutletContext>();
@@ -125,15 +148,7 @@ describe('Layout', () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    render(
-      <MemoryRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<h1>Página routeada</h1>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
+    renderLayout(<h1>Página routeada</h1>);
 
     expect(screen.getByText('Friendly E-Shop')).toBeInTheDocument();
     expect(screen.getByRole('search', { name: 'Buscar productos' })).toBeInTheDocument();
@@ -145,15 +160,7 @@ describe('Layout', () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    render(
-      <MemoryRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<ShopBrandSetter name="Bazar del Sur" />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
+    renderLayout(<ShopBrandSetter name="Bazar del Sur" />);
 
     expect(await screen.findByText('Bazar del Sur')).toBeInTheDocument();
     expect(screen.queryByText('Friendly E-Shop')).not.toBeInTheDocument();
@@ -166,15 +173,7 @@ describe('Layout', () => {
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    render(
-      <MemoryRouter initialEntries={['/?name=mesa&page=2']}>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<h1>Página routeada</h1>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
+    renderLayout(<h1>Página routeada</h1>, { initialEntry: '/?name=mesa&page=2' });
 
     expect(screen.getByRole('searchbox', { name: 'Buscar productos por nombre' })).toHaveValue(
       'mesa',
@@ -191,14 +190,8 @@ describe('Layout', () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    const { container } = render(
-      <MemoryRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<ChromeController shop={themeShop} themeEnabled />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
+    const { container } = renderLayout(
+      <ChromeController shop={themeShop} themeEnabled />,
     );
 
     await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
@@ -218,15 +211,7 @@ describe('Layout', () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    const { container } = render(
-      <MemoryRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<h1>Contenido global</h1>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
+    const { container } = renderLayout(<h1>Contenido global</h1>);
 
     const root = rootElement(container);
 
@@ -239,14 +224,8 @@ describe('Layout', () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    const { container } = render(
-      <MemoryRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<ChromeController shop={themeShop} themeEnabled={false} />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
+    const { container } = renderLayout(
+      <ChromeController shop={themeShop} themeEnabled={false} />,
     );
 
     await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
@@ -261,15 +240,7 @@ describe('Layout', () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    const { container } = render(
-      <MemoryRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<LogoController initialLogo="/logo-a.svg" />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
+    const { container } = renderLayout(<LogoController initialLogo="/logo-a.svg" />);
 
     await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
     expect(headerLogo(container)).toHaveAttribute('src', '/logo-a.svg');
@@ -279,15 +250,7 @@ describe('Layout', () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    const { container } = render(
-      <MemoryRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<LogoController initialLogo={null} />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
+    const { container } = renderLayout(<LogoController initialLogo={null} />);
 
     await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
     expect(headerLogo(container)).toHaveAttribute('src', '/favicon.svg');
@@ -297,15 +260,7 @@ describe('Layout', () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    const { container } = render(
-      <MemoryRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<LogoController initialLogo="/broken.svg" />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
+    const { container } = renderLayout(<LogoController initialLogo="/broken.svg" />);
 
     await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
 
@@ -314,19 +269,80 @@ describe('Layout', () => {
     expect(headerLogo(container)).toHaveAttribute('src', '/favicon.svg');
   });
 
+  it('keeps the cart control visible with the responsive header positions', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    renderLayout(<h1>Contenido</h1>);
+
+    const header = screen.getByRole('banner');
+
+    expect(header).toHaveClass(
+      'grid-cols-[auto_minmax(0,1fr)_auto]',
+      'sm:grid-cols-[auto_minmax(0,auto)_minmax(0,1fr)]',
+    );
+
+    const cart = screen.getByRole('button', { name: 'Abrir carrito, 0 carritos' });
+
+    expect(cart).toHaveClass('col-start-3', 'row-start-1', 'justify-self-end');
+    expect(cart.querySelector('svg')).toHaveClass('size-7');
+    expect(screen.getByText('Friendly E-Shop').parentElement).toHaveClass(
+      'col-start-2',
+      'row-start-1',
+      'sm:col-start-2',
+    );
+
+    const accountTrigger = await screen.findByRole('button', {
+      name: 'Entrar con Google',
+    });
+
+    expect(accountTrigger.parentElement).toHaveClass(
+      'col-start-1',
+      'row-start-1',
+      'sm:contents',
+    );
+
+    const searchContainer = screen.getByRole('search', {
+      name: 'Buscar productos',
+    }).parentElement;
+    const cartGroup = cart.parentElement;
+
+    expect(cartGroup).toHaveClass(
+      'contents',
+      'sm:col-start-3',
+      'sm:row-start-1',
+      'sm:flex',
+      'sm:items-center',
+      'sm:justify-end',
+      'sm:gap-3',
+    );
+    expect(searchContainer?.parentElement).toBe(cartGroup);
+    expect(searchContainer).toHaveClass(
+      'col-span-3',
+      'row-start-2',
+      'sm:w-full',
+      'sm:max-w-md',
+    );
+  });
+
+  it('keeps the cart icon visible on shop routes', () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    renderLayout(<h1>Tienda</h1>, {
+      initialEntry: '/shop/bazar-del-sur-b7k2m9',
+      childPath: 'shop/:shopSlug',
+    });
+
+    expect(screen.getByRole('button', { name: 'Abrir carrito, 0 unidades en esta tienda' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tienda' })).toBeInTheDocument();
+  });
+
   it('resets the logo fallback when the logo URL changes', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    const { container } = render(
-      <MemoryRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<LogoController initialLogo="/broken.svg" />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
+    const { container } = renderLayout(<LogoController initialLogo="/broken.svg" />);
 
     await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
     fireEvent.error(headerLogo(container));

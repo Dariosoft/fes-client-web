@@ -1,5 +1,6 @@
 import type { PublicShop } from '../../api/account/types';
 import type { PublicationDetail as PublicationDetailData } from '../../api/catalog/types';
+import { AddToCartPanel } from '../Cart/ui/AddToCartPanel';
 import { formatPrice } from '../../lib/format-price/format-price';
 import { formatStockLabel } from '../../lib/format-stock-label/format-stock-label';
 import { PUBLICATION_DETAIL_COPY } from './constants';
@@ -38,6 +39,8 @@ export function PublicationDetailContent({ publication, shop }: PublicationDetai
         <p className="text-base font-semibold text-muted-foreground">
           {formatStockLabel(publication.stock)}
         </p>
+
+        <AddToCartPanel publication={publication} shop={shop} />
 
         <section className="flex flex-col gap-2">
           <h2 className="font-display text-base font-semibold text-foreground">
