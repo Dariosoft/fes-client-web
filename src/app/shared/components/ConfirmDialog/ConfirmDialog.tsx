@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, type MouseEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 
 type ConfirmDialogProps = {
   isOpen: boolean;
@@ -101,18 +101,16 @@ export function ConfirmDialog({
     return null;
   }
 
-  function handleBackdropClick(event: MouseEvent<HTMLDivElement>) {
-    if (event.target === event.currentTarget) {
-      onCancel();
-    }
-  }
-
   return (
-    <div
-      data-confirm-overlay="true"
-      onClick={handleBackdropClick}
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4"
-    >
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        data-confirm-overlay="true"
+        onClick={onCancel}
+        className="absolute inset-0 cursor-default bg-black/50 focus-visible:outline-none"
+      />
       <div
         ref={dialogRef}
         role="dialog"
@@ -120,7 +118,7 @@ export function ConfirmDialog({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-sm min-w-0 flex-col gap-4 overflow-y-auto rounded-2xl bg-popup p-5 text-popup-foreground shadow-2xl"
+        className="relative z-10 flex max-h-[calc(100dvh-2rem)] w-full max-w-sm min-w-0 flex-col gap-4 overflow-y-auto rounded-2xl bg-popup p-5 text-popup-foreground shadow-2xl"
       >
         <h2
           id={titleId}

@@ -82,11 +82,18 @@ describe('ConfirmDialog', () => {
   it('cancels on Escape and backdrop clicks but not on card clicks', () => {
     const onCancel = vi.fn();
     const { container } = renderDialog({ onCancel });
-    const overlay = container.firstElementChild as HTMLElement;
+    const overlay = container.querySelector<HTMLElement>(
+      '[data-confirm-overlay="true"]',
+    );
+
+    expect(overlay?.tagName).toBe('BUTTON');
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onCancel).toHaveBeenCalledTimes(1);
 
+    if (overlay === null) {
+      throw new Error('Missing confirm overlay');
+    }
     fireEvent.click(overlay);
     expect(onCancel).toHaveBeenCalledTimes(2);
 
