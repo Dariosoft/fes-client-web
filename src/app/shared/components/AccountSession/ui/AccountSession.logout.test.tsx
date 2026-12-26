@@ -17,15 +17,24 @@ describe('AccountSession login error and logout', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('shows login-failed notice when return URL has login_error and session is anonymous', async () => {
+  it('shows login-failed notice at the bottom of the sidebar when return URL has login_error and session is anonymous', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     window.history.replaceState(null, '', '/?login_error=1');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
+    const user = userEvent.setup();
     render(<AccountSession />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo entrar.');
-    expect(screen.getByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+    const trigger = await screen.findByRole('button', { name: 'Entrar con Google' });
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await user.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: 'Cuenta' });
+
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('No se pudo entrar.');
+    expect(within(dialog).getByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
     expect(window.location.search).not.toContain('login_error');
   });
 

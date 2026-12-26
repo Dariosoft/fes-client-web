@@ -83,10 +83,10 @@ function respond(url: URL): Response {
       name: 'Bazar del Sur',
       description: null,
       headerBackground: '#f8f6f3',
-      headerBorder: '#3f3a35',
+      background: '#3f3a35',
       primary: '#5b544e',
-      accent: '#bd7228',
-      componentBorder: '#d9d3cd',
+      highlight: '#bd7228',
+      card: '#d9d3cd',
       logo: null,
     });
   }
@@ -159,8 +159,7 @@ describe('PublicationDetail integration', () => {
       await screen.findByRole('heading', { level: 1, name: 'Mesa ratona' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Friendly E-Shop')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Ver tienda Bazar del Sur' })).toHaveAttribute(
       'href',
       '/shop/bazar-del-sur-b7k2m9',
     );
@@ -282,6 +281,6 @@ describe('PublicationDetail integration', () => {
       await screen.findByRole('heading', { level: 1, name: 'Publicación no encontrada' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver al catálogo' })).toHaveAttribute('href', '/');
-    expect(screen.queryByRole('heading', { name: 'Tienda' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Ver tienda/ })).not.toBeInTheDocument();
   });
 });

@@ -1,12 +1,16 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import './LeftOverlaySidebar.css';
 
 type LeftOverlaySidebarProps = {
   isOpen: boolean;
   onClose: () => void;
   label: string;
+  title?: string;
   closeLabel?: string;
+  side?: 'left' | 'right';
+  isSuspended?: boolean;
+  footer?: ReactNode;
   children: ReactNode;
 };
 
@@ -17,27 +21,64 @@ export function LeftOverlaySidebar({
   isOpen,
   onClose,
   label,
+  title,
   closeLabel = 'Cerrar menú',
+  side = 'left',
+  isSuspended = false,
+  footer,
   children,
 }: LeftOverlaySidebarProps) {
   const labelId = useId();
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  const isSuspendedRef = useRef(isSuspended);
+
+  useLayoutEffect(() => {
+    onCloseRef.current = onClose;
+    isSuspendedRef.current = isSuspended;
+  }, [onClose, isSuspended]);
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
 
-    const previousActive = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousActive =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    closeButtonRef.current?.focus();
+
+    if (!isSuspendedRef.current) {
+      closeButtonRef.current?.focus();
+    }
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+
+      if (
+        !isSuspendedRef.current &&
+        previousActive !== null &&
+        previousActive.isConnected
+      ) {
+        previousActive.focus();
+      }
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
 
     function handleKeyDown(event: KeyboardEvent) {
+      if (isSuspendedRef.current) {
+        return;
+      }
+
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -78,26 +119,30 @@ export function LeftOverlaySidebar({
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      if (previousActive !== null && previousActive.isConnected) {
-        previousActive.focus();
-      }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
+
+  function handleClose() {
+    if (isSuspended) {
+      return;
+    }
+
+    onClose();
+  }
 
   return (
     <div
       className={`fixed inset-0 z-[70] ${isOpen ? '' : 'pointer-events-none'}`}
-      aria-hidden={!isOpen}
-      inert={!isOpen}
+      aria-hidden={!isOpen || isSuspended}
+      inert={!isOpen || isSuspended}
     >
       <button
         type="button"
         tabIndex={-1}
         aria-hidden="true"
         data-sidebar-overlay="true"
-        onClick={onClose}
-        className={`sidebar-overlay absolute inset-0 cursor-default bg-foreground/50 focus-visible:outline-none ${
+        onClick={handleClose}
+        className={`sidebar-overlay absolute inset-0 cursor-default bg-black/50 focus-visible:outline-none ${
           isOpen ? 'sidebar-overlay-open' : ''
         }`}
       />
@@ -106,26 +151,41 @@ export function LeftOverlaySidebar({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelId}
+        aria-hidden={isSuspended ? true : undefined}
+        inert={isSuspended}
         tabIndex={-1}
-        className={`sidebar-panel relative flex h-dvh w-80 max-w-[85vw] flex-col bg-card text-foreground shadow-2xl ${
+        className={`sidebar-panel sidebar-panel-${side} ${side === 'left' ? 'border-r-2' : 'border-l-2'} relative flex h-dvh w-80 max-w-[85vw] flex-col border-primary bg-popup text-popup-foreground shadow-2xl ${
           isOpen ? 'sidebar-panel-open' : ''
         }`}
       >
-        <div className="flex items-center justify-end px-2 py-1">
+        <div className="flex items-center gap-2 px-2 py-1">
+          {title !== undefined ? (
+            <h2
+              id={labelId}
+              title={title}
+              className="min-w-0 flex-1 truncate px-2 font-display text-base font-bold text-popup-foreground"
+            >
+              {title}
+            </h2>
+          ) : (
+            <h2 id={labelId} className="sr-only">
+              {label}
+            </h2>
+          )}
           <button
             ref={closeButtonRef}
             type="button"
             aria-label={closeLabel}
-            onClick={onClose}
-            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-transparent text-foreground transition-colors duration-200 ease-out hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+            onClick={handleClose}
+            className="ml-auto inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-popup-foreground transition-colors duration-200 ease-out hover:bg-popup-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
           >
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
-        <h2 id={labelId} className="sr-only">
-          {label}
-        </h2>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4">{children}</div>
+        {footer ? (
+          <div className="shrink-0 border-t border-separator/60 px-4 pt-3 pb-4">{footer}</div>
+        ) : null}
       </aside>
     </div>
   );

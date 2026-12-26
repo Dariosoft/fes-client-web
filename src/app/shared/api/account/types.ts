@@ -9,9 +9,9 @@ export type PublicShop = {
   name: string;
   description: string | null;
   headerBackground: string;
-  headerBorder: string;
+  background: string;
   primary: string;
-  accent: string;
-  componentBorder: string;
+  highlight: string;
+  card: string;
   logo: string | null;
 };

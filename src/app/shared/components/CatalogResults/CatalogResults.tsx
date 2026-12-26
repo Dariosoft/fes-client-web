@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import type { PublicShop } from '../../api/account/types';
 import type { Publication } from '../../api/catalog/types';
 import {
   buildCatalogSearchParams,
@@ -18,6 +19,7 @@ import type { PublicationsState } from './hooks/use-publications/use-publication
 type CatalogResultsProps = {
   sellerAccountId?: string;
   shopSlug?: string;
+  shop?: PublicShop | null;
   emptyCatalog: CatalogEmptyCopy;
 };
 
@@ -59,6 +61,7 @@ function resolveContent(
 export function CatalogResults({
   sellerAccountId,
   shopSlug,
+  shop = null,
   emptyCatalog,
 }: CatalogResultsProps) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -111,10 +114,15 @@ export function CatalogResults({
         />
       ) : null}
       {content.kind === 'grid' && isShopCatalog && showCategoryGroups ? (
-        <ProductCategoryGroups groups={categoryGroups} size={size} from={from} />
+        <ProductCategoryGroups
+          groups={categoryGroups}
+          size={size}
+          from={from}
+          shop={shop}
+        />
       ) : null}
       {content.kind === 'grid' && (!isShopCatalog || !showCategoryGroups) ? (
-        <ProductGrid products={content.products} size={size} from={from} />
+        <ProductGrid products={content.products} size={size} from={from} shop={shop} />
       ) : null}
     </div>
   );

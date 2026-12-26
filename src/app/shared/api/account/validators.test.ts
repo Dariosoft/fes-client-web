@@ -8,10 +8,10 @@ const validShop = {
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -51,10 +51,10 @@ describe('toPublicShop', () => {
         description: validShop.description,
         theme: {
           headerBackground: validShop.headerBackground,
-          headerBorder: validShop.headerBorder,
+          background: validShop.background,
           primary: validShop.primary,
-          accent: validShop.accent,
-          componentBorder: validShop.componentBorder,
+          highlight: validShop.highlight,
+          card: validShop.card,
         },
         logoUrl: 'https://cdn.friendly-e-shop.test/logo.webp',
       }),

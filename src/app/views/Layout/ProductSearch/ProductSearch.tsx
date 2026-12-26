@@ -59,7 +59,7 @@ export function ProductSearch() {
       className="flex w-full items-center gap-2"
       onSubmit={handleSubmit}
     >
-      <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border-2 border-border bg-card pl-3 pr-1.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+      <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border-2 border-highlight bg-card pl-3 pr-1.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
         <label htmlFor={inputId} className="sr-only">
           Buscar productos por nombre
         </label>
@@ -72,13 +72,13 @@ export function ProductSearch() {
           maxLength={CATALOG_SEARCH_MAX_LENGTH}
           placeholder="Buscar productos"
           autoComplete="off"
-          className="h-full w-full min-w-0 bg-transparent text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none"
+          className="h-full w-full min-w-0 bg-transparent text-base text-card-foreground placeholder:text-card-muted-foreground focus-visible:outline-none"
         />
 
         {shopSlug !== null ? (
           <>
-            <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
-            <label className="flex h-full shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-separator" />
+            <label className="flex h-full shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium text-card-muted-foreground">
               <span className="whitespace-nowrap">Solo tienda</span>
               <input
                 key={shopSlug}
@@ -87,7 +87,7 @@ export function ProductSearch() {
                 value="shop"
                 defaultChecked
                 aria-label="Buscar solo dentro de esta tienda"
-                className="size-4 shrink-0 cursor-pointer accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="size-4 shrink-0 cursor-pointer accent-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               />
             </label>
           </>
@@ -97,7 +97,7 @@ export function ProductSearch() {
       <button
         type="submit"
         aria-label="Buscar"
-        className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-foreground bg-card text-foreground transition-colors duration-200 ease-out hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+        className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-highlight text-on-highlight transition duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-90 motion-reduce:transition-none"
       >
         <Search aria-hidden="true" className="size-5" />
       </button>

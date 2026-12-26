@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import Packery from 'packery';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type { PublicShop } from '../../../api/account/types';
 import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { deriveReadableTextColor } from '../../../lib/shop-theme/shop-theme';
 import {
@@ -14,13 +15,11 @@ import { ProductGrid } from '../ProductGrid/ProductGrid';
 import { splitCategoryGroups } from '../split-category-groups/split-category-groups';
 import type { ProductCategoryGroup } from '../group-products-by-category/group-products-by-category';
 
-const DEFAULT_CATEGORY_BACKGROUND = '#ffffff';
-const DEFAULT_APP_BACKGROUND = '#efece8';
-
 type ProductCategoryGroupsProps = {
   groups: ProductCategoryGroup[];
   size: number;
   from: CatalogLocation;
+  shop?: PublicShop | null;
 };
 
 type CategoryGroupSectionProps = {
@@ -29,6 +28,7 @@ type CategoryGroupSectionProps = {
   onToggle: () => void;
   size: number;
   from: CatalogLocation;
+  shop: PublicShop | null;
   columnSpan: number;
   columns: CategoryGridColumns;
 };
@@ -42,17 +42,19 @@ function CategoryGroupSection({
   onToggle,
   size,
   from,
+  shop,
   columnSpan,
   columns,
 }: CategoryGroupSectionProps) {
   const headingId = useId();
   const panelId = useId();
+  const usesDefaultCard = group.backgroundColor === null && group.backgroundColorEnabled;
   const backgroundColor = group.backgroundColorEnabled
-    ? (group.backgroundColor ?? DEFAULT_CATEGORY_BACKGROUND)
-    : DEFAULT_APP_BACKGROUND;
+    ? (group.backgroundColor ?? 'var(--color-card)')
+    : 'var(--color-background)';
   const borderColor = group.borderColorEnabled
     ? (group.borderColor ?? 'var(--color-border)')
-    : DEFAULT_APP_BACKGROUND;
+    : 'transparent';
 
   return (
     <section
@@ -63,7 +65,11 @@ function CategoryGroupSection({
         width: buildCategoryWidth(columns, columnSpan),
         backgroundColor,
         borderColor,
-        color: deriveReadableTextColor(backgroundColor),
+        color: group.backgroundColorEnabled
+          ? usesDefaultCard
+            ? 'var(--color-card-foreground)'
+            : deriveReadableTextColor(backgroundColor)
+          : 'var(--color-foreground)',
       }}
     >
       <h2 id={headingId} className="min-w-0">
@@ -99,6 +105,7 @@ function CategoryGroupSection({
               products={group.products}
               size={size}
               from={from}
+              shop={shop}
               columns={columnSpan}
             />
           </div>
@@ -108,7 +115,12 @@ function CategoryGroupSection({
   );
 }
 
-export function ProductCategoryGroups({ groups, size, from }: ProductCategoryGroupsProps) {
+export function ProductCategoryGroups({
+  groups,
+  size,
+  from,
+  shop = null,
+}: ProductCategoryGroupsProps) {
   const [collapsedKeys, setCollapsedKeys] = useState<ReadonlySet<string>>(() => new Set());
   const [columns, setColumns] = useState<CategoryGridColumns>(() =>
     resolveCategoryGridColumns(window.innerWidth),
@@ -201,6 +213,7 @@ export function ProductCategoryGroups({ groups, size, from }: ProductCategoryGro
           onToggle={() => toggleGroup(group.key)}
           size={size}
           from={from}
+          shop={shop}
           columnSpan={spanByKey.get(group.key) ?? 1}
           columns={columns}
         />

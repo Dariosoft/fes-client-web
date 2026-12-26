@@ -1,8 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { PublicShop } from '../../../api/account/types';
 import type { Publication } from '../../../api/catalog/types';
+import { renderWithCart } from '../../../../../test/render-with-cart';
+import { useCart } from '../../Cart/hooks/use-cart/use-cart';
 import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { ProductCard } from './ProductCard';
 
@@ -45,18 +48,39 @@ function DestinationProbe() {
   );
 }
 
+const shop: PublicShop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
+  name: 'Bazar del Sur',
+  description: null,
+  headerBackground: '#f8f6f3',
+  background: '#3f3a35',
+  primary: '#5b544e',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
+  logo: null,
+};
+
+function CartProbe() {
+  const { carts } = useCart();
+
+  return <p data-testid="cart-probe">{JSON.stringify(carts)}</p>;
+}
+
 function renderCard(
   product: Publication = buildProduct(),
   from: CatalogLocation = catalogFrom,
+  currentShop: PublicShop | null = null,
 ) {
-  return render(
-    <MemoryRouter initialEntries={['/']}>
+  return renderWithCart(
+    <>
       <Routes>
         <Route
           path="/"
           element={
             <>
-              <ProductCard product={product} from={from} />
+              <ProductCard product={product} from={from} shop={currentShop} />
               <LocationProbe />
             </>
           }
@@ -80,7 +104,8 @@ function renderCard(
           }
         />
       </Routes>
-    </MemoryRouter>,
+      <CartProbe />
+    </>,
   );
 }
 
@@ -107,6 +132,7 @@ function mockClippedName(): void {
 describe('ProductCard', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    localStorage.clear();
   });
 
   it('shows the cover image, name, price and currency', () => {
@@ -228,13 +254,61 @@ describe('ProductCard', () => {
     );
   });
 
-  it('shows no stock or purchase actions', () => {
+  it('shows the quick add action with an accessible label and no stock copy', () => {
     renderCard();
 
     const card = screen.getByRole('article');
 
     expect(card).toHaveAccessibleName('Zapatillas urbanas');
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Agregar Zapatillas urbanas al carrito' }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/stock|disponibles/i)).not.toBeInTheDocument();
+  });
+
+  it('adds one unit without navigating when quick adding inside a shop', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    renderCard(buildProduct(), catalogFrom, shop);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Agregar Zapatillas urbanas al carrito' }),
+    );
+
+    await waitFor(() => {
+      const carts = JSON.parse(screen.getByTestId('cart-probe').textContent ?? '[]') as Array<{
+        sellerAccountId: string;
+        items: Array<{ productId: string; quantity: number }>;
+      }>;
+
+      expect(carts[0]?.sellerAccountId).toBe('seller-1');
+      expect(carts[0]?.items[0]).toEqual(
+        expect.objectContaining({ productId: 'product-1', quantity: 1 }),
+      );
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId('location')).toHaveTextContent('/');
+  });
+
+  it('disables the quick add action when the product has zero stock', () => {
+    renderCard(buildProduct({ stock: 0 }));
+
+    expect(
+      screen.getByRole('button', { name: 'Agregar Zapatillas urbanas al carrito' }),
+    ).toBeDisabled();
+  });
+
+  it('shows an accessible error without navigating when global quick add fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('network down'));
+    renderCard();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Agregar Zapatillas urbanas al carrito' }),
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se pudo agregar el producto al carrito',
+    );
+    expect(screen.getByTestId('cart-probe')).toHaveTextContent('[]');
+    expect(screen.getByTestId('location')).toHaveTextContent('/');
   });
 });

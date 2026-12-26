@@ -1,7 +1,9 @@
 import { ImageOff } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
+import type { PublicShop } from '../../../api/account/types';
 import type { Publication } from '../../../api/catalog/types';
+import { QuickAddButton } from '../../Cart/ui/QuickAddButton';
 import { ProductImageCarousel } from '../../ProductImageCarousel/ProductImageCarousel';
 import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { formatPrice } from '../../../lib/format-price/format-price';
@@ -15,6 +17,7 @@ import { CATALOG_RESULTS_COPY } from '../constants';
 type ProductCardProps = {
   product: Publication;
   from: CatalogLocation;
+  shop?: PublicShop | null;
 };
 
 function activateWithSpace(event: KeyboardEvent<HTMLAnchorElement>) {
@@ -31,7 +34,7 @@ const SCROLL_PIXELS_PER_SECOND = 60;
 const NAME_FADE_CLASS =
   '[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]';
 
-export function ProductCard({ product, from }: ProductCardProps) {
+export function ProductCard({ product, from, shop = null }: ProductCardProps) {
   const titleId = useId();
   const nameRef = useRef<HTMLSpanElement>(null);
   const [nameOffset, setNameOffset] = useState(0);
@@ -78,22 +81,28 @@ export function ProductCard({ product, from }: ProductCardProps) {
       aria-labelledby={titleId}
       onMouseEnter={() => setRevealsName(true)}
       onMouseLeave={() => setRevealsName(false)}
-      className="relative flex h-full flex-col gap-2 rounded-2xl border-2 border-border bg-card p-2 transition-colors duration-200 ease-out hover:border-primary motion-reduce:transition-none sm:gap-3 sm:p-3"
+      className="relative flex h-full flex-col gap-2 rounded-2xl border-2 border-border bg-card p-2 transition-colors duration-200 ease-out hover:border-highlight motion-reduce:transition-none sm:gap-3 sm:p-3"
     >
       <div className="relative">
         {product.images.length > 0 ? (
-          <ProductImageCarousel images={product.images} productName={product.name} fit="contain" />
+          <ProductImageCarousel
+            images={product.images}
+            productName={product.name}
+            fit="contain"
+            counterPosition="top-left"
+          />
         ) : (
-          <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-xl bg-muted text-muted-foreground">
+          <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-xl bg-card text-card-muted-foreground">
             <ImageOff aria-hidden="true" className="size-10" />
             <span className="sr-only">{CATALOG_RESULTS_COPY.missingImage}</span>
           </div>
         )}
+        <QuickAddButton product={product} shop={shop} />
       </div>
 
       <h2
         id={titleId}
-        className={`overflow-hidden font-display text-sm font-semibold whitespace-nowrap text-foreground sm:text-base ${
+        className={`overflow-hidden font-display text-sm font-semibold whitespace-nowrap text-card-foreground sm:text-base ${
           isClipped && !revealsName ? NAME_FADE_CLASS : ''
         }`}
       >
@@ -111,9 +120,11 @@ export function ProductCard({ product, from }: ProductCardProps) {
         </span>
       </h2>
 
-      <p className="mt-auto min-w-0 font-display text-base font-bold whitespace-nowrap text-foreground">
-        {formatPrice(product.price, product.currency)}
-      </p>
+      <div className="mt-auto flex min-w-0 items-center justify-between gap-2">
+        <p className="min-w-0 font-display text-base font-bold whitespace-nowrap text-card-foreground">
+          {formatPrice(product.price, product.currency)}
+        </p>
+      </div>
 
       <Link
         to={productHref}

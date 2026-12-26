@@ -37,7 +37,7 @@ function resolveVisiblePageCount(availableWidth: number, buttonWidth: number, ga
 }
 
 const PAGE_BUTTON_CLASS =
-  'inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-border bg-card font-display text-sm font-bold text-foreground transition-colors duration-200 ease-out hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:size-11 motion-reduce:transition-none';
+  'inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-border bg-card font-display text-sm font-bold text-card-foreground transition-colors duration-200 ease-out hover:border-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:size-11 motion-reduce:transition-none';
 
 export function ProductGridPagination({ page, totalPages, onSelectPage }: ProductGridPaginationProps) {
   const navRef = useRef<HTMLElement>(null);

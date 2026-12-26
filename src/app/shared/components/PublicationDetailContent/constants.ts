@@ -10,6 +10,7 @@ export const PUBLICATION_DETAIL_COPY = {
   descriptionTitle: 'Descripción',
   missingDescription: 'Este producto no tiene descripción.',
   shopTitle: 'Tienda',
+  catalogTitle: 'Catálogo',
   missingImage: 'Sin imagen',
   categoryLabel: 'Categoría',
 } as const;

@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { renderWithCart } from '../../../test/render-with-cart';
 import { getPublicShopByAccount } from '../../shared/api/account/get-public-shop-by-account/get-public-shop-by-account';
 import type { PublicShop } from '../../shared/api/account/types';
 import { getPublication } from '../../shared/api/catalog/get-publication/get-publication';
@@ -38,10 +39,10 @@ const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: null,
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -71,16 +72,19 @@ function renderDetail({
   search = '',
   hash = '',
 }: RenderDetailOptions = {}) {
-  return render(
-    <MemoryRouter
-      initialEntries={[{ pathname: `/publication/${productRef}`, search, hash, state }]}
-    >
+  return renderWithCart(
+    <>
       <Routes>
         <Route path="/publication/:productRef" element={<PublicationDetail />} />
         <Route path="/" element={<p>Catálogo</p>} />
       </Routes>
       <LocationProbe />
-    </MemoryRouter>,
+    </>,
+    {
+      initialEntries: [
+        { pathname: `/publication/${productRef}`, search, hash, state },
+      ],
+    },
   );
 }
 
@@ -143,15 +147,14 @@ describe('PublicationDetail', () => {
     expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
     expect(screen.getByText('3 disponibles')).toBeInTheDocument();
     expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
-    expect(screen.getByText('Bazar del Sur')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Ver tienda Bazar del Sur' })).toHaveAttribute(
       'href',
       '/shop/bazar-del-sur-b7k2m9',
     );
     expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.queryByText(/carrito|checkout|comprar ahora/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Cantidad')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Agregar al carrito' })).toBeInTheDocument();
+    expect(screen.queryByText(/checkout|comprar ahora/i)).not.toBeInTheDocument();
   });
 
   it('renders the category pill without hiding the rest of the detail', async () => {
@@ -169,7 +172,7 @@ describe('PublicationDetail', () => {
     expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
     expect(screen.getByText('3 disponibles')).toBeInTheDocument();
     expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Ver tienda Bazar del Sur' })).toBeInTheDocument();
   });
 
   it('does not render the category pill when the publication has no category', async () => {
@@ -202,7 +205,7 @@ describe('PublicationDetail', () => {
       await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
     ).toBeInTheDocument();
     await waitFor(() => expect(getPublicShopMock).toHaveBeenCalledTimes(1));
-    expect(screen.queryByRole('heading', { name: 'Tienda' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Ver tienda/ })).not.toBeInTheDocument();
   });
 
   it('returns to the catalog preserving a valid search context', async () => {
@@ -279,4 +282,21 @@ describe('PublicationDetail', () => {
     ).toBeInTheDocument();
     expect(getPublicationMock).not.toHaveBeenCalled();
   });
+  it('returns to the previous catalog route after adding to the cart', async () => {
+    const user = userEvent.setup();
+    getPublicationMock.mockResolvedValue(buildPublication());
+    getPublicShopMock.mockResolvedValue(shop);
+
+    renderDetail({
+      state: { from: { shopSlug: null, name: 'mesa', page: 2, size: 48 } },
+    });
+
+    await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' });
+    await user.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent('/?name=mesa&page=2&size=48'),
+    );
+  });
+
 });

@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getPublicShopBySlug } from '../../../../shared/api/account/get-public-shop-by-slug/get-public-shop-by-slug';
 import type { PublicShop } from '../../../../shared/api/account/types';
 import type { ShopState } from '../../../../shared/config/shop-chrome';
+import {
+  clearPreloadedShop,
+  peekPreloadedShopForSlug,
+} from '../../../../shared/lib/shop-theme/preload-shop-theme';
 import { isUuidIdentifier } from '../../../../shared/lib/storefront-urls/storefront-urls';
 
 type SettledShop =
@@ -29,17 +33,40 @@ export function useShop(shopSlug: string | undefined): {
   retry: () => void;
 } {
   const [attempt, setAttempt] = useState(0);
-  const [settled, setSettled] = useState<SettledShop | null>(null);
   const hasShopSlug = isValidShopSlug(shopSlug);
   const requestKey = createRequestKey(shopSlug ?? '', attempt);
+  const [settled, setSettled] = useState<SettledShop | null>(() => {
+    if (!hasShopSlug) {
+      return null;
+    }
+
+    const preloaded = peekPreloadedShopForSlug(shopSlug);
+
+    if (!preloaded.hit) {
+      return null;
+    }
+
+    return preloaded.shop === null
+      ? { key: requestKey, status: 'not-found' }
+      : { key: requestKey, status: 'success', shop: preloaded.shop };
+  });
+  const seededFromPreloadRef = useRef<string | null>(
+    settled?.key === requestKey ? requestKey : null,
+  );
 
   useEffect(() => {
     if (!isValidShopSlug(shopSlug)) {
       return;
     }
 
-    const controller = new AbortController();
     const effectKey = createRequestKey(shopSlug, attempt);
+
+    if (seededFromPreloadRef.current === effectKey) {
+      clearPreloadedShop();
+      return;
+    }
+
+    const controller = new AbortController();
 
     getPublicShopBySlug({ shopSlug, signal: controller.signal }).then(
       (shop) => {

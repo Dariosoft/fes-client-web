@@ -10,7 +10,7 @@ describe('ShopDescription', () => {
 
     expect(footer).toHaveTextContent('Artículos para el hogar.');
     expect(footer).toHaveClass('border-t-2');
-    expect(footer).toHaveClass('border-[#d9d3cd]');
+    expect(footer).toHaveClass('border-separator/60');
     expect(footer).toHaveClass('px-4');
     expect(footer).toHaveClass('py-3');
     expect(footer).not.toHaveClass('text-center');

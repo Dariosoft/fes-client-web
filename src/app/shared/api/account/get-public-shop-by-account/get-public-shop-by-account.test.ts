@@ -8,10 +8,10 @@ const validResponse = {
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: 'https://cdn.friendly-e-shop.test/logo.webp',
 };
 
@@ -87,7 +87,7 @@ describe('getPublicShopByAccount', () => {
     ['an empty public id', { ...validResponse, publicId: '' }],
     ['a non-string public id', { ...validResponse, publicId: 42 }],
     ['a missing name', { ...validResponse, name: '' }],
-    ['an invalid header border', { ...validResponse, headerBorder: '#12345' }],
+    ['an invalid background', { ...validResponse, background: '#12345' }],
     ['a non-string logo', { ...validResponse, logo: 42 }],
   ])('rejects a response with %s', (_label, body) => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(body));
