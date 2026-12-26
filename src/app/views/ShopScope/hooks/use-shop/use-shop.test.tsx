@@ -1,7 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getPublicShopBySlug } from '../../../../shared/api/account/get-public-shop-by-slug/get-public-shop-by-slug';
 import type { PublicShop } from '../../../../shared/api/account/types';
+import { clearPreloadedShop, preloadShopTheme } from '../../../../shared/lib/shop-theme/preload-shop-theme';
 import { useShop } from './use-shop';
 
 vi.mock('../../../../shared/api/account/get-public-shop-by-slug/get-public-shop-by-slug');
@@ -36,6 +37,11 @@ function deferred<T>() {
 describe('useShop', () => {
   beforeEach(() => {
     getPublicShopMock.mockReset();
+    clearPreloadedShop();
+  });
+
+  afterEach(() => {
+    clearPreloadedShop();
   });
 
   it('starts loading and resolves the shop', async () => {
@@ -51,6 +57,18 @@ describe('useShop', () => {
       shopSlug: 'seller-1',
       signal: expect.any(AbortSignal) as AbortSignal,
     });
+  });
+
+  it('uses a preloaded shop synchronously without fetching again', async () => {
+    getPublicShopMock.mockResolvedValue(shop);
+    await preloadShopTheme('/shop/seller-1');
+    getPublicShopMock.mockClear();
+
+    const { result } = renderHook(() => useShop('seller-1'));
+
+    expect(result.current.state.status).toBe('success');
+    expect(result.current.state.shop).toEqual(shop);
+    expect(getPublicShopMock).not.toHaveBeenCalled();
   });
 
   it('keeps the description in the shop state', async () => {

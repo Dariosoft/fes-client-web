@@ -5,6 +5,7 @@ import { CartButton } from '../../shared/components/Cart/ui/CartButton';
 import { CartProvider } from '../../shared/components/Cart/ui/CartProvider';
 import { CartSidebar } from '../../shared/components/Cart/ui/CartSidebar';
 import type { LayoutOutletContext, ShopChrome } from '../../shared/config/shop-chrome';
+import { peekPreloadedShop } from '../../shared/lib/shop-theme/preload-shop-theme';
 import { buildShopThemeVariables } from '../../shared/lib/shop-theme/shop-theme';
 import { ProductSearch } from './ProductSearch/ProductSearch';
 
@@ -12,7 +13,13 @@ const DEFAULT_BRAND_NAME = 'Friendly E-Shop';
 const INITIAL_CHROME: ShopChrome = { shop: null, themeEnabled: true };
 
 export function Layout() {
-  const [chrome, setChrome] = useState<ShopChrome>(INITIAL_CHROME);
+  const [chrome, setChrome] = useState<ShopChrome>(() => {
+    const preloaded = peekPreloadedShop();
+
+    return preloaded.hit && preloaded.shop !== null
+      ? { shop: preloaded.shop, themeEnabled: true }
+      : INITIAL_CHROME;
+  });
   const [brokenLogoUrl, setBrokenLogoUrl] = useState<string | null>(null);
   const outletContext = useMemo<LayoutOutletContext>(() => ({ setShopChrome: setChrome }), []);
   const brandName = chrome.shop?.name ?? DEFAULT_BRAND_NAME;

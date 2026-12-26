@@ -5,6 +5,7 @@ import { Route, Routes, useOutletContext } from 'react-router-dom';
 import { renderWithCart } from '../../../test/render-with-cart';
 import type { PublicShop } from '../../shared/api/account/types';
 import type { LayoutOutletContext } from '../../shared/config/shop-chrome';
+import { clearPreloadedShop, preloadShopTheme } from '../../shared/lib/shop-theme/preload-shop-theme';
 import { Layout } from './Layout';
 
 type RenderLayoutOptions = {
@@ -138,8 +139,17 @@ function jsonResponse(body: unknown): Response {
   });
 }
 
+function toUrl(input: Parameters<typeof fetch>[0]): URL {
+  if (input instanceof URL) {
+    return input;
+  }
+
+  return new URL(typeof input === 'string' ? input : input.url);
+}
+
 describe('Layout', () => {
   afterEach(() => {
+    clearPreloadedShop();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
@@ -214,6 +224,42 @@ describe('Layout', () => {
     expect(root.style.getPropertyValue('--color-header-border')).toBe('');
     expect(root.style.getPropertyValue('--color-accent')).toBe('');
     expect(root.style.getPropertyValue('--color-brand')).toBe('');
+  });
+
+  it('uses a preloaded shop theme on the first render before child effects run', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = toUrl(input);
+
+      if (url.pathname === '/accounts/session') {
+        return Promise.resolve(jsonResponse({ authenticated: false }));
+      }
+
+      return Promise.resolve(
+        jsonResponse({
+          sellerAccountId: themeShop.sellerAccountId,
+          slug: themeShop.slug,
+          publicId: themeShop.publicId,
+          name: themeShop.name,
+          description: themeShop.description,
+          headerBackground: themeShop.headerBackground,
+          background: themeShop.background,
+          primary: themeShop.primary,
+          highlight: themeShop.highlight,
+          card: themeShop.card,
+          logoUrl: null,
+        }),
+      );
+    });
+    await preloadShopTheme('/shop/bazar-del-sur-b7k2m9');
+
+    const { container } = renderLayout(<h1>Contenido</h1>);
+
+    const root = rootElement(container);
+
+    expect(root.style.getPropertyValue('--color-header-bg')).toBe('#ffffff');
+    expect(screen.getByText('Bazar del Sur')).toBeInTheDocument();
+    expect(screen.getByRole('banner')).toHaveClass('border-highlight');
   });
 
   it('uses the base tokens and the header classes outside a shop theme', () => {
