@@ -120,7 +120,7 @@ export function ProductPageSize({ size, onSelectSize }: ProductPageSizeProps) {
             }
           }}
           onKeyDown={handleButtonKeyDown}
-          className="inline-flex min-h-11 min-w-24 cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-border bg-card pr-4 pl-4 font-display text-sm font-semibold text-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="inline-flex min-h-11 min-w-24 cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-border bg-card pr-4 pl-4 font-display text-sm font-semibold text-card-foreground transition-colors hover:border-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <span id={`${listboxId}-value`}>{size}</span>
           <ChevronDown
@@ -154,8 +154,8 @@ export function ProductPageSize({ size, onSelectSize }: ProductPageSizeProps) {
                       setActiveIndex(index);
                     }}
                     className={`flex w-full items-center justify-between px-4 py-2 font-display text-sm font-semibold transition-colors ${
-                      index === activeIndex ? 'bg-muted' : ''
-                    } ${option === size ? 'text-primary' : 'text-foreground'}`}
+                      index === activeIndex ? 'bg-primary/15' : ''
+                    } ${option === size ? 'text-primary' : 'text-card-foreground'}`}
                   >
                     {option}
                   </button>

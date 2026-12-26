@@ -54,13 +54,8 @@ describe('ConfirmDialog', () => {
     );
     expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveClass('min-h-11');
     expect(screen.getByRole('button', { name: 'Eliminar carrito' })).toHaveClass('min-h-11');
-    expect(dialog).toHaveClass(
-      'bg-card',
-      'text-foreground',
-      'border-2',
-      'border-border',
-      'rounded-2xl',
-    );
+    expect(dialog).toHaveClass('bg-popup', 'text-popup-foreground', 'rounded-2xl');
+    expect(dialog).not.toHaveClass('border-2', 'border-border');
     expect(container.firstElementChild).toHaveClass('fixed', 'inset-0', 'z-[80]');
   });
 

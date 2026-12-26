@@ -96,7 +96,7 @@ describe('GlobalCartPreview', () => {
     const link = screen.getByRole('link');
 
     expect(link).toHaveAttribute('href', '/shop/bazar-del-sur-b7k2m9?cart=open');
-    expect(link).toHaveClass('bg-transparent', 'hover:bg-accent/10');
+    expect(link).toHaveClass('bg-transparent', 'hover:bg-highlight/10');
     expect(link).not.toHaveClass('rounded-2xl', 'border-2', 'bg-background');
   });
 

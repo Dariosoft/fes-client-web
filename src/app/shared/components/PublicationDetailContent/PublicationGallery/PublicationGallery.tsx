@@ -12,7 +12,7 @@ function PublicationGalleryEmpty() {
   return (
     <div
       aria-hidden="true"
-      className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-2xl bg-muted text-muted-foreground"
+      className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-2xl bg-card text-card-muted-foreground"
     >
       <ImageOff aria-hidden="true" className="size-10" />
       <span className="text-sm font-medium">{PUBLICATION_DETAIL_COPY.missingImage}</span>

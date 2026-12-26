@@ -60,7 +60,7 @@ export function ShopDescription({ description }: ShopDescriptionProps) {
   }
 
   return (
-    <footer className="mx-auto w-full min-w-0 border-t-2 border-[#d9d3cd] px-4 py-3">
+    <footer className="mx-auto w-full min-w-0 border-t-2 border-separator/60 px-4 py-3">
       <div
         className={RICH_TEXT_CLASS}
         dangerouslySetInnerHTML={{ __html: sanitized }}

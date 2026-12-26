@@ -15,10 +15,10 @@ const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: null,
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -102,6 +102,10 @@ describe('AddToCartPanel', () => {
     expect(input).toHaveAttribute('min', '1');
     expect(input).toHaveAttribute('max', '3');
     expect(input).toHaveValue(1);
+    expect(input).toHaveClass('w-20', 'shrink-0');
+    const addButton = screen.getByRole('button', { name: 'Agregar al carrito' });
+    expect(addButton).toHaveClass('min-w-0', 'flex-1');
+    expect(addButton.parentElement).toBe(input.parentElement);
 
     fireEvent.change(input, { target: { value: '2' } });
     expect(input).toHaveValue(2);

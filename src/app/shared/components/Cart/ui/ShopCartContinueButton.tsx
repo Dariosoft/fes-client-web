@@ -1,7 +1,7 @@
 import { CART_COPY } from '../constants';
 
 const CONTINUE_BUTTON_CLASS =
-  'inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-accent px-4 font-display font-bold text-on-accent transition duration-200 ease-out hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] motion-reduce:transition-none';
+  'inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-primary px-4 font-display font-bold text-on-primary transition duration-200 ease-out hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] motion-reduce:transition-none';
 
 export function ShopCartContinueButton() {
   return (

@@ -15,9 +15,6 @@ import { ProductGrid } from '../ProductGrid/ProductGrid';
 import { splitCategoryGroups } from '../split-category-groups/split-category-groups';
 import type { ProductCategoryGroup } from '../group-products-by-category/group-products-by-category';
 
-const DEFAULT_CATEGORY_BACKGROUND = '#ffffff';
-const DEFAULT_APP_BACKGROUND = '#efece8';
-
 type ProductCategoryGroupsProps = {
   groups: ProductCategoryGroup[];
   size: number;
@@ -51,12 +48,13 @@ function CategoryGroupSection({
 }: CategoryGroupSectionProps) {
   const headingId = useId();
   const panelId = useId();
+  const usesDefaultCard = group.backgroundColor === null && group.backgroundColorEnabled;
   const backgroundColor = group.backgroundColorEnabled
-    ? (group.backgroundColor ?? DEFAULT_CATEGORY_BACKGROUND)
-    : DEFAULT_APP_BACKGROUND;
+    ? (group.backgroundColor ?? 'var(--color-card)')
+    : 'var(--color-background)';
   const borderColor = group.borderColorEnabled
     ? (group.borderColor ?? 'var(--color-border)')
-    : DEFAULT_APP_BACKGROUND;
+    : 'transparent';
 
   return (
     <section
@@ -67,7 +65,11 @@ function CategoryGroupSection({
         width: buildCategoryWidth(columns, columnSpan),
         backgroundColor,
         borderColor,
-        color: deriveReadableTextColor(backgroundColor),
+        color: group.backgroundColorEnabled
+          ? usesDefaultCard
+            ? 'var(--color-card-foreground)'
+            : deriveReadableTextColor(backgroundColor)
+          : 'var(--color-foreground)',
       }}
     >
       <h2 id={headingId} className="min-w-0">

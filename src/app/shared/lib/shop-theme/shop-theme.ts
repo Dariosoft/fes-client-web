@@ -7,7 +7,10 @@ const BLACK = '#000000';
 const WHITE = '#ffffff';
 const BLACK_RGB: Rgb = { r: 0, g: 0, b: 0 };
 const WHITE_RGB: Rgb = { r: 255, g: 255, b: 255 };
-const MINIMUM_BRAND_CONTRAST = 4.5;
+const MINIMUM_READABLE_CONTRAST = 4.5;
+const POPUP_LIGHTEN_AMOUNT = 0.35;
+const POPUP_DIFFERENCE_MIN_RATIO = 1.05;
+const POPUP_FALLBACK_DARKEN_AMOUNT = 0.08;
 
 export function parseHexColor(value: string): Rgb | null {
   const match = HEX_COLOR_PATTERN.exec(value);
@@ -58,31 +61,75 @@ export function deriveReadableTextColor(background: string): string {
   return blackContrast >= whiteContrast ? BLACK : WHITE;
 }
 
-export function selectBrandColor(primary: string, headerBackground: string): string {
-  const primaryRgb = parseHexColor(primary);
-  const backgroundRgb = parseHexColor(headerBackground);
+function rgbToHex({ r, g, b }: Rgb): string {
+  return `#${[r, g, b]
+    .map((channel) => Math.max(0, Math.min(255, Math.round(channel))).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
 
-  if (
-    primaryRgb !== null &&
-    backgroundRgb !== null &&
-    contrastRatio(primaryRgb, backgroundRgb) >= MINIMUM_BRAND_CONTRAST
-  ) {
-    return primary;
+function mixColors(colorA: string, colorB: string, amount: number): string {
+  const rgbA = parseHexColor(colorA) ?? BLACK_RGB;
+  const rgbB = parseHexColor(colorB) ?? BLACK_RGB;
+
+  return rgbToHex({
+    r: rgbA.r + (rgbB.r - rgbA.r) * amount,
+    g: rgbA.g + (rgbB.g - rgbA.g) * amount,
+    b: rgbA.b + (rgbB.b - rgbA.b) * amount,
+  });
+}
+
+export function derivePopupBackground(background: string): string {
+  const lighter = mixColors(background, WHITE, POPUP_LIGHTEN_AMOUNT);
+  const baseRgb = parseHexColor(background) ?? BLACK_RGB;
+  const lighterRgb = parseHexColor(lighter) ?? BLACK_RGB;
+
+  if (contrastRatio(baseRgb, lighterRgb) >= POPUP_DIFFERENCE_MIN_RATIO) {
+    return lighter;
   }
 
-  return deriveReadableTextColor(headerBackground);
+  return mixColors(background, BLACK, POPUP_FALLBACK_DARKEN_AMOUNT);
+}
+
+export function deriveMutedTextColor(
+  background: string,
+  foreground = deriveReadableTextColor(background),
+): string {
+  let result = foreground;
+  const backgroundRgb = parseHexColor(background) ?? BLACK_RGB;
+  const steps = 20;
+
+  for (let step = 1; step <= steps; step += 1) {
+    const candidate = mixColors(foreground, background, step / steps);
+    const candidateRgb = parseHexColor(candidate) ?? BLACK_RGB;
+
+    if (contrastRatio(candidateRgb, backgroundRgb) < MINIMUM_READABLE_CONTRAST) {
+      break;
+    }
+    result = candidate;
+  }
+
+  return result;
 }
 
 export function buildShopThemeVariables(shop: PublicShop): Record<string, string> {
+  const popup = derivePopupBackground(shop.background);
+
   return {
     '--color-header-bg': shop.headerBackground,
-    '--color-header-border': shop.headerBorder,
-    '--color-primary': shop.primary,
-    '--color-accent': shop.accent,
-    '--color-border': shop.componentBorder,
-    '--color-brand': selectBrandColor(shop.primary, shop.headerBackground),
     '--color-on-header': deriveReadableTextColor(shop.headerBackground),
+    '--color-background': shop.background,
+    '--color-foreground': deriveReadableTextColor(shop.background),
+    '--color-muted-foreground': deriveMutedTextColor(shop.background),
+    '--color-popup': popup,
+    '--color-popup-foreground': deriveReadableTextColor(popup),
+    '--color-popup-muted-foreground': deriveMutedTextColor(popup),
+    '--color-card': shop.card,
+    '--color-card-foreground': deriveReadableTextColor(shop.card),
+    '--color-card-muted-foreground': deriveMutedTextColor(shop.card),
+    '--color-primary': shop.primary,
     '--color-on-primary': deriveReadableTextColor(shop.primary),
-    '--color-on-accent': deriveReadableTextColor(shop.accent),
+    '--color-highlight': shop.highlight,
+    '--color-on-highlight': deriveReadableTextColor(shop.highlight),
+    '--color-border': shop.primary,
   };
 }

@@ -43,10 +43,10 @@ function ProductGridEmpty({
 
   return (
     <div className="rounded-2xl border-2 border-dashed border-border bg-card px-6 py-12 text-center">
-      <p className="font-display text-lg font-semibold text-foreground">
+      <p className="font-display text-lg font-semibold text-card-foreground">
         {isSearchEmpty ? buildEmptySearchMessage(searchTerm) : emptyCatalog.title}
       </p>
-      <p className="mt-2 text-base text-muted-foreground">
+      <p className="mt-2 text-base text-card-muted-foreground">
         {isSearchEmpty ? CATALOG_RESULTS_COPY.emptySearchHint : emptyCatalog.hint}
       </p>
     </div>
@@ -59,7 +59,7 @@ function ProductGridError({ onRetry }: { onRetry: () => void }) {
       role="alert"
       className="rounded-2xl border-2 border-destructive bg-card px-6 py-12 text-center"
     >
-      <p className="font-display text-lg font-semibold text-foreground">
+      <p className="font-display text-lg font-semibold text-card-foreground">
         {CATALOG_RESULTS_COPY.error}
       </p>
       <button

@@ -39,10 +39,10 @@ const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: null,
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -147,9 +147,7 @@ describe('PublicationDetail', () => {
     expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
     expect(screen.getByText('3 disponibles')).toBeInTheDocument();
     expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
-    expect(screen.getByText('Bazar del Sur')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Ver tienda Bazar del Sur' })).toHaveAttribute(
       'href',
       '/shop/bazar-del-sur-b7k2m9',
     );
@@ -174,7 +172,7 @@ describe('PublicationDetail', () => {
     expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
     expect(screen.getByText('3 disponibles')).toBeInTheDocument();
     expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Ver tienda Bazar del Sur' })).toBeInTheDocument();
   });
 
   it('does not render the category pill when the publication has no category', async () => {
@@ -207,7 +205,7 @@ describe('PublicationDetail', () => {
       await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
     ).toBeInTheDocument();
     await waitFor(() => expect(getPublicShopMock).toHaveBeenCalledTimes(1));
-    expect(screen.queryByRole('heading', { name: 'Tienda' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Ver tienda/ })).not.toBeInTheDocument();
   });
 
   it('returns to the catalog preserving a valid search context', async () => {

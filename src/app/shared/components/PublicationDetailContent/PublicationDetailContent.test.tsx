@@ -26,10 +26,10 @@ const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -53,12 +53,7 @@ describe('PublicationDetailContent', () => {
     expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
     expect(screen.getByText('3 disponibles')).toBeInTheDocument();
     expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
-    expect(screen.getByText('Bazar del Sur')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' })).toHaveAttribute(
-      'href',
-      '/shop/bazar-del-sur-b7k2m9',
-    );
+    expect(screen.queryByRole('link', { name: /Ver tienda/ })).not.toBeInTheDocument();
   });
 
   it('does not render the shop description inside the detail', () => {
@@ -72,7 +67,7 @@ describe('PublicationDetailContent', () => {
 
     expect(screen.getByText('Este producto no tiene descripción.')).toBeInTheDocument();
     expect(screen.getByText('Disponible')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 2, name: 'Tienda' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Ver tienda/ })).not.toBeInTheDocument();
   });
 
   it('renders the category pill between the name and the price', () => {
@@ -95,7 +90,6 @@ describe('PublicationDetailContent', () => {
     expect(screen.getByRole('img', { name: 'Zapatillas urbanas' })).toBeInTheDocument();
     expect(screen.getByText('3 disponibles')).toBeInTheDocument();
     expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
   });
 
   it('does not render the category pill when the publication has no category', () => {

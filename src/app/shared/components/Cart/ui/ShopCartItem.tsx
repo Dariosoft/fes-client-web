@@ -17,7 +17,7 @@ type ShopCartItemProps = {
 };
 
 const QUANTITY_BUTTON_CLASS =
-  'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent font-display text-xl leading-none font-bold text-accent transition duration-200 ease-out hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none';
+  'inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary font-display text-base leading-none font-bold text-on-primary transition duration-200 ease-out hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none';
 
 export function ShopCartItem({
   sellerAccountId,
@@ -30,12 +30,12 @@ export function ShopCartItem({
 
   return (
     <li className="relative flex min-w-0 flex-col gap-2 py-3 pr-12">
-      <p className="min-w-0 break-words font-display text-sm font-semibold text-foreground">
+      <p className="min-w-0 break-words font-display text-sm font-semibold text-popup-foreground">
         {item.name}
       </p>
 
       <div className="flex min-w-0 items-center gap-2">
-        <span className="text-xs text-muted-foreground">{CART_COPY.quantityLabel}</span>
+        <span className="text-xs text-popup-muted-foreground">{CART_COPY.quantityLabel}</span>
         <div
           role="group"
           aria-label={`${CART_COPY.quantityLabel} de ${item.name}`}
@@ -52,7 +52,7 @@ export function ShopCartItem({
           </button>
           <span
             key={String(item.quantity)}
-            className="shop-cart-quantity-pop inline-block min-w-6 text-center font-display text-base font-bold text-foreground"
+            className="shop-cart-quantity-pop inline-block min-w-6 text-center font-display text-base font-bold text-popup-foreground"
           >
             {item.quantity}
           </span>
@@ -68,10 +68,10 @@ export function ShopCartItem({
         </div>
       </div>
 
-      <p className="min-w-0 break-words text-xs text-muted-foreground">
+      <p className="min-w-0 break-words text-xs text-popup-muted-foreground">
         {`${CART_COPY.unitPriceLabel}: ${formatPrice(item.unitPrice, item.currency)}`}
       </p>
-      <p className="min-w-0 break-words font-display text-sm font-bold text-foreground">
+      <p className="min-w-0 break-words font-display text-sm font-bold text-popup-foreground">
         {`${CART_COPY.lineTotalLabel}: ${formatPrice(
           item.unitPrice * item.quantity,
           item.currency,
@@ -82,7 +82,7 @@ export function ShopCartItem({
         type="button"
         aria-label={buildRemoveItemLabel(item.name)}
         onClick={() => onRemoveRequest(item)}
-        className="absolute top-1 right-0 z-10 inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-transparent text-foreground transition-colors duration-200 ease-out hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+        className="absolute top-1 right-0 z-10 inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-transparent text-popup-foreground transition-colors duration-200 ease-out hover:bg-popup-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
       >
         <X aria-hidden="true" className="size-5" />
       </button>

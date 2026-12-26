@@ -23,10 +23,10 @@ const shop1: PublicShop = {
   name: 'Bazar del Sur',
   description: null,
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -37,10 +37,10 @@ const shop2: PublicShop = {
   name: 'Tienda Dos',
   description: null,
   headerBackground: '#f4f7f8',
-  headerBorder: '#224455',
+  background: '#224455',
   primary: '#224455',
-  accent: '#336688',
-  componentBorder: '#ccddee',
+  highlight: '#336688',
+  card: '#ccddee',
   logo: null,
 };
 

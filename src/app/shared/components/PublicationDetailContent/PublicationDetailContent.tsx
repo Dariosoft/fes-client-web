@@ -6,7 +6,6 @@ import { formatStockLabel } from '../../lib/format-stock-label/format-stock-labe
 import { PUBLICATION_DETAIL_COPY } from './constants';
 import { PublicationCategoryPill } from './PublicationCategoryPill/PublicationCategoryPill';
 import { PublicationGallery } from './PublicationGallery/PublicationGallery';
-import { PublicationShop } from './PublicationShop/PublicationShop';
 
 type PublicationDetailContentProps = {
   publication: PublicationDetailData;
@@ -53,8 +52,6 @@ export function PublicationDetailContent({
           </h2>
           <p className="whitespace-pre-line break-words text-base text-foreground">{description}</p>
         </section>
-
-        <PublicationShop shop={shop} />
       </div>
     </div>
   );

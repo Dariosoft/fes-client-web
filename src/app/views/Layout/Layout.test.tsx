@@ -39,10 +39,10 @@ function ShopBrandSetter({ name }: { name: string }) {
       name,
       description: null,
       headerBackground: '#f8f6f3',
-      headerBorder: '#3f3a35',
+      background: '#3f3a35',
       primary: '#5b544e',
-      accent: '#bd7228',
-      componentBorder: '#d9d3cd',
+      highlight: '#bd7228',
+      card: '#d9d3cd',
       logo: null,
     }),
     [name],
@@ -66,10 +66,10 @@ const themeShop: PublicShop = {
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#ffffff',
-  headerBorder: '#abcdef',
+  background: '#abcdef',
   primary: '#000000',
-  accent: '#112233',
-  componentBorder: '#fedcba',
+  highlight: '#112233',
+  card: '#fedcba',
   logo: null,
 };
 
@@ -199,12 +199,21 @@ describe('Layout', () => {
     const root = rootElement(container);
 
     expect(root.style.getPropertyValue('--color-header-bg')).toBe('#ffffff');
-    expect(root.style.getPropertyValue('--color-header-border')).toBe('#abcdef');
-    expect(root.style.getPropertyValue('--color-primary')).toBe('#000000');
-    expect(root.style.getPropertyValue('--color-accent')).toBe('#112233');
-    expect(root.style.getPropertyValue('--color-border')).toBe('#fedcba');
-    expect(root.style.getPropertyValue('--color-brand')).toBe('#000000');
     expect(root.style.getPropertyValue('--color-on-header')).toBe('#000000');
+    expect(root.style.getPropertyValue('--color-background')).toBe('#abcdef');
+    expect(root.style.getPropertyValue('--color-foreground')).toBe('#000000');
+    expect(root.style.getPropertyValue('--color-popup')).not.toBe('');
+    expect(root.style.getPropertyValue('--color-popup-foreground')).not.toBe('');
+    expect(root.style.getPropertyValue('--color-card')).toBe('#fedcba');
+    expect(root.style.getPropertyValue('--color-card-foreground')).not.toBe('');
+    expect(root.style.getPropertyValue('--color-primary')).toBe('#000000');
+    expect(root.style.getPropertyValue('--color-on-primary')).toBe('#ffffff');
+    expect(root.style.getPropertyValue('--color-highlight')).toBe('#112233');
+    expect(root.style.getPropertyValue('--color-on-highlight')).toBe('#ffffff');
+    expect(root.style.getPropertyValue('--color-border')).toBe('#000000');
+    expect(root.style.getPropertyValue('--color-header-border')).toBe('');
+    expect(root.style.getPropertyValue('--color-accent')).toBe('');
+    expect(root.style.getPropertyValue('--color-brand')).toBe('');
   });
 
   it('uses the base tokens and the header classes outside a shop theme', () => {
@@ -217,7 +226,7 @@ describe('Layout', () => {
 
     expect(root.style.getPropertyValue('--color-primary')).toBe('');
     expect(screen.getByRole('banner')).toHaveClass('bg-header-bg');
-    expect(screen.getByRole('banner')).toHaveClass('border-header-border');
+    expect(screen.getByRole('banner')).toHaveClass('border-highlight');
   });
 
   it('suppresses the theme but keeps the shop identity when disabled', async () => {
@@ -233,7 +242,7 @@ describe('Layout', () => {
     const root = rootElement(container);
 
     expect(root.style.getPropertyValue('--color-primary')).toBe('');
-    expect(screen.getByText('Bazar del Sur')).toHaveClass('text-brand');
+    expect(screen.getByText('Bazar del Sur')).toHaveClass('text-on-header');
   });
 
   it('shows the shop logo in the header when it exists', async () => {
@@ -244,6 +253,7 @@ describe('Layout', () => {
 
     await waitFor(() => expect(screen.getByText('Bazar del Sur')).toBeInTheDocument());
     expect(headerLogo(container)).toHaveAttribute('src', '/logo-a.svg');
+    expect(headerLogo(container)).toHaveClass('border-highlight');
   });
 
   it('keeps the default SVG when the shop has no logo', async () => {
@@ -280,6 +290,7 @@ describe('Layout', () => {
     expect(header).toHaveClass(
       'grid-cols-[auto_minmax(0,1fr)_auto]',
       'sm:grid-cols-[auto_minmax(0,auto)_minmax(0,1fr)]',
+      'gap-x-1.5',
     );
 
     const cart = screen.getByRole('button', { name: 'Abrir carrito, 0 carritos' });

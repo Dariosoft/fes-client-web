@@ -37,8 +37,8 @@ describe('AccountSession', () => {
 
     const trigger = await screen.findByRole('button', { name: 'Entrar con Google' });
 
-    expect(trigger).toHaveClass('text-accent', 'bg-transparent', 'sm:col-start-1');
-    expect(trigger).not.toHaveClass('bg-accent', 'border-2');
+    expect(trigger).toHaveClass('text-highlight', 'bg-transparent', 'sm:col-start-1');
+    expect(trigger).not.toHaveClass('bg-highlight', 'border-2');
     expect(trigger).toHaveTextContent('');
     expect(trigger.parentElement).toHaveClass(
       'col-start-1',
@@ -65,7 +65,10 @@ describe('AccountSession', () => {
     expect(separator.compareDocumentPosition(exploreLink) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     expect(separator.compareDocumentPosition(loginHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(loginHeading).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Entrar con Google' })).toHaveClass(
+      'bg-primary',
+      'text-on-primary',
+    );
 
     await user.click(within(dialog).getByRole('button', { name: 'Cerrar menú' }));
 
@@ -92,8 +95,8 @@ describe('AccountSession', () => {
     const logoutTrigger = screen.getByRole('button', { name: 'Salir' });
 
     expect(logoutTrigger).toBeInTheDocument();
-    expect(logoutTrigger).toHaveClass('text-accent', 'bg-transparent', 'sm:col-start-1');
-    expect(logoutTrigger).not.toHaveClass('bg-accent', 'border-2');
+    expect(logoutTrigger).toHaveClass('text-highlight', 'bg-transparent', 'sm:col-start-1');
+    expect(logoutTrigger).not.toHaveClass('bg-highlight', 'border-2');
     expect(logoutTrigger).toHaveTextContent('');
     expect(logoutTrigger.querySelector('svg')).toHaveClass('size-7');
     expect(logoutTrigger.parentElement).toHaveClass(
@@ -108,7 +111,7 @@ describe('AccountSession', () => {
     const dialog = screen.getByRole('dialog', { name: 'Cuenta' });
 
     expect(within(dialog).getByRole('heading', { name: 'Ana' })).toBeInTheDocument();
-    expect(within(dialog).getByText('ana@example.com')).toHaveClass('text-muted-foreground');
+    expect(within(dialog).getByText('ana@example.com')).toHaveClass('text-popup-muted-foreground');
     expect(within(dialog).queryByText('Tu cuenta')).not.toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: 'Explorar tiendas' })).toHaveAttribute('href', '/');
     const panelLink = within(dialog).getByRole('link', { name: 'Abrir mi tienda' });
@@ -138,7 +141,10 @@ describe('AccountSession', () => {
     expect(within(dialog).getByRole('alert')).toHaveTextContent(
       'No se pudo comprobar la sesión.',
     );
-    expect(within(dialog).getByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Entrar con Google' })).toHaveClass(
+      'bg-primary',
+      'text-on-primary',
+    );
     expect(screen.queryByRole('button', { name: 'Salir' })).not.toBeInTheDocument();
   });
 

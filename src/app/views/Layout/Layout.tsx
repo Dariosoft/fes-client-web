@@ -35,16 +35,16 @@ export function Layout() {
         style={themeVariables}
         className="min-h-dvh bg-background font-sans text-foreground"
       >
-        <header className="sticky top-0 z-50 grid grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_auto] items-center gap-x-3 gap-y-3 border-b-4 border-header-border bg-header-bg px-4 py-3 text-on-header sm:grid-cols-[auto_minmax(0,auto)_minmax(0,1fr)] sm:grid-rows-[auto] md:px-8">
+        <header className="sticky top-0 z-50 grid grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_auto] items-center gap-x-1.5 gap-y-3 border-b-2 border-highlight bg-header-bg px-4 py-3 text-on-header sm:grid-cols-[auto_minmax(0,auto)_minmax(0,1fr)] sm:grid-rows-[auto] md:px-8">
           <div className="col-start-2 row-start-1 flex min-w-0 items-center gap-2 sm:col-start-2 sm:gap-3">
             <img
-              className="size-11 min-w-0 shrink-0 rounded-full border-2 border-current object-cover"
+              className="size-11 min-w-0 shrink-0 rounded-full border-2 border-highlight object-cover"
               src={logoSrc}
               alt=""
               aria-hidden="true"
               onError={handleLogoError}
             />
-            <p className="min-w-0 truncate font-display text-sm font-semibold tracking-tight text-brand sm:text-lg">
+            <p className="min-w-0 truncate font-display text-sm font-semibold tracking-tight text-on-header sm:text-lg">
               {brandName}
             </p>
           </div>

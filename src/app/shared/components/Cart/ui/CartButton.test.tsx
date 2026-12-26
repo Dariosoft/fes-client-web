@@ -14,10 +14,10 @@ const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: null,
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -70,8 +70,8 @@ describe('CartButton', () => {
     expect(icon).toHaveAttribute('aria-hidden', 'true');
     expect(icon).toHaveClass('size-7');
     expect(badge).toHaveAttribute('aria-hidden', 'true');
-    expect(badge).toHaveClass('bg-accent', 'text-on-accent', 'cart-badge-pop');
-    expect(screen.getByRole('button')).toHaveClass('size-11', 'text-accent', 'bg-transparent');
+    expect(badge).toHaveClass('bg-highlight', 'text-on-highlight', 'cart-badge-pop');
+    expect(screen.getByRole('button')).toHaveClass('size-11', 'text-highlight', 'bg-transparent');
   });
 
   it('shows the number of carts in global views', () => {

@@ -14,10 +14,10 @@ const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: null,
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -115,7 +115,7 @@ describe('ShopCartList', () => {
 
     const list = screen.getByRole('list');
 
-    expect(list).toHaveClass('divide-y', 'divide-border/60');
+    expect(list).toHaveClass('divide-y', 'divide-separator/60');
     expect(screen.queryByRole('button', { name: 'Continuar la compra' })).not.toBeInTheDocument();
 
     const item = screen.getByText('Zapatillas urbanas').closest('li');

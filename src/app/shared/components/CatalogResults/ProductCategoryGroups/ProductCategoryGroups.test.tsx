@@ -23,10 +23,10 @@ const shopFixture: PublicShop = {
   name: 'Bazar del Sur',
   description: null,
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -244,10 +244,10 @@ describe('ProductCategoryGroups', () => {
     const section = button.closest('section');
     const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
 
-    expect(section?.style.backgroundColor).toBe('rgb(239, 236, 232)');
-    expect(section?.style.borderColor).toBe('rgb(239, 236, 232)');
-    expect(section?.style.color).toBe('rgb(0, 0, 0)');
-    expect(panel?.style.borderColor).toBe('rgb(239, 236, 232)');
+    expect(section?.style.backgroundColor).toBe('var(--color-background)');
+    expect(section?.style.borderColor).toBe('transparent');
+    expect(section?.style.color).toBe('var(--color-foreground)');
+    expect(panel?.style.borderColor).toBe('transparent');
   });
 
   it('falls back to white background and the shop border color', () => {
@@ -255,8 +255,21 @@ describe('ProductCategoryGroups', () => {
 
     const section = screen.getByRole('button', { name: 'Calzado' }).closest('section');
 
-    expect(section?.style.backgroundColor).toBe('rgb(255, 255, 255)');
+    expect(section?.style.backgroundColor).toBe('var(--color-card)');
+    expect(section?.style.color).toBe('var(--color-card-foreground)');
     expect(section?.style.borderColor).toBe('var(--color-border)');
+  });
+
+  it('uses the same default card and border colors for the uncategorized group', () => {
+    renderGroups();
+
+    const section = screen
+      .getByRole('button', { name: 'Sin categoria' })
+      .closest('section');
+
+    expect(section?.style.backgroundColor).toBe('var(--color-card)');
+    expect(section?.style.borderColor).toBe('var(--color-border)');
+    expect(section?.style.color).toBe('var(--color-card-foreground)');
   });
 
   it('renders cards without showing their category inside the card', () => {

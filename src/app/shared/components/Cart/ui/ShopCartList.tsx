@@ -18,7 +18,7 @@ export function ShopCartList({ onRemoveRequest }: ShopCartListProps) {
   if (cart === null || cart.items.length === 0) {
     return (
       <div className="flex min-w-0 flex-col items-center justify-center gap-2 py-10 text-center">
-        <p className="min-w-0 break-words text-sm font-semibold text-muted-foreground">
+        <p className="min-w-0 break-words text-sm font-semibold text-popup-muted-foreground">
           {CART_COPY.shopEmpty}
         </p>
       </div>
@@ -27,7 +27,7 @@ export function ShopCartList({ onRemoveRequest }: ShopCartListProps) {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <ul role="list" className="flex min-w-0 flex-col divide-y divide-border/60">
+      <ul role="list" className="flex min-w-0 flex-col divide-y divide-separator/60">
         {cart.items.map((item) => (
           <ShopCartItem
             key={item.productId}

@@ -142,7 +142,7 @@ export function LeftOverlaySidebar({
         aria-hidden="true"
         data-sidebar-overlay="true"
         onClick={handleClose}
-        className={`sidebar-overlay absolute inset-0 cursor-default bg-foreground/50 focus-visible:outline-none ${
+        className={`sidebar-overlay absolute inset-0 cursor-default bg-black/50 focus-visible:outline-none ${
           isOpen ? 'sidebar-overlay-open' : ''
         }`}
       />
@@ -154,7 +154,7 @@ export function LeftOverlaySidebar({
         aria-hidden={isSuspended ? true : undefined}
         inert={isSuspended}
         tabIndex={-1}
-        className={`sidebar-panel sidebar-panel-${side} relative flex h-dvh w-80 max-w-[85vw] flex-col bg-card text-foreground shadow-2xl ${
+        className={`sidebar-panel sidebar-panel-${side} ${side === 'left' ? 'border-r-2' : 'border-l-2'} relative flex h-dvh w-80 max-w-[85vw] flex-col border-primary bg-popup text-popup-foreground shadow-2xl ${
           isOpen ? 'sidebar-panel-open' : ''
         }`}
       >
@@ -163,7 +163,7 @@ export function LeftOverlaySidebar({
             <h2
               id={labelId}
               title={title}
-              className="min-w-0 flex-1 truncate px-2 font-display text-base font-bold text-foreground"
+              className="min-w-0 flex-1 truncate px-2 font-display text-base font-bold text-popup-foreground"
             >
               {title}
             </h2>
@@ -177,14 +177,14 @@ export function LeftOverlaySidebar({
             type="button"
             aria-label={closeLabel}
             onClick={handleClose}
-            className="ml-auto inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-foreground transition-colors duration-200 ease-out hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+            className="ml-auto inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-popup-foreground transition-colors duration-200 ease-out hover:bg-popup-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
           >
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4">{children}</div>
         {footer ? (
-          <div className="shrink-0 border-t border-border/60 px-4 pt-3 pb-4">{footer}</div>
+          <div className="shrink-0 border-t border-separator/60 px-4 pt-3 pb-4">{footer}</div>
         ) : null}
       </aside>
     </div>

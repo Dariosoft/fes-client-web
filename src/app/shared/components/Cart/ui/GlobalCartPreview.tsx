@@ -29,12 +29,12 @@ export function GlobalCartPreview({
       <Link
         to={shopHref}
         onClick={openCart}
-        className="flex min-w-0 flex-col gap-2 rounded-xl bg-transparent p-2 pr-12 transition-colors duration-200 ease-out hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+        className="flex min-w-0 flex-col gap-2 rounded-xl bg-transparent p-2 pr-12 transition-colors duration-200 ease-out hover:bg-highlight/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
       >
-        <span className="min-w-0 break-words font-display text-base font-bold text-foreground">
+        <span className="min-w-0 break-words font-display text-base font-bold text-popup-foreground">
           {cart.shopName}
         </span>
-        <span className="min-w-0 break-words text-xs font-semibold text-muted-foreground">
+        <span className="min-w-0 break-words text-xs font-semibold text-popup-muted-foreground">
           {buildUnitCountLabel(unitCount)}
         </span>
         <CartTotals totals={totals} />
@@ -48,7 +48,7 @@ export function GlobalCartPreview({
           event.stopPropagation();
           onRemoveRequest(cart);
         }}
-        className="absolute top-1 right-0 z-10 inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-transparent text-foreground transition-colors duration-200 ease-out hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+        className="absolute top-1 right-0 z-10 inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-transparent text-popup-foreground transition-colors duration-200 ease-out hover:bg-popup-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
       >
         <X aria-hidden="true" className="size-5" />
       </button>

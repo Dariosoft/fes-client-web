@@ -52,9 +52,9 @@ describe('PublicationCategoryPill', () => {
     );
 
     const pill = screen.getByText('Calzado');
-    expect(pill.style.backgroundColor).toBe('rgb(239, 236, 232)');
-    expect(pill.style.borderColor).toBe('rgb(239, 236, 232)');
-    expect(pill.style.color).toBe('rgb(0, 0, 0)');
+    expect(pill.style.backgroundColor).toBe('var(--color-background)');
+    expect(pill.style.borderColor).toBe('transparent');
+    expect(pill.style.color).toBe('var(--color-foreground)');
   });
 
   it('renders a long category name in full', () => {

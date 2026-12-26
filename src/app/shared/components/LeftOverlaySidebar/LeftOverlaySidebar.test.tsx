@@ -33,8 +33,9 @@ describe('LeftOverlaySidebar', () => {
     const dialog = container.querySelector('[role="dialog"]');
 
     expect(dialog).not.toBeNull();
-    expect(dialog).toHaveClass('sidebar-panel', 'sidebar-panel-left');
-    expect(dialog).not.toHaveClass('sidebar-panel-right', 'sidebar-panel-open');
+    expect(dialog).toHaveClass('sidebar-panel', 'sidebar-panel-left', 'border-r-2', 'border-primary');
+    expect(dialog).not.toHaveClass('sidebar-panel-right', 'sidebar-panel-open', 'border-l-2');
+    expect(container.querySelector('[data-sidebar-overlay="true"]')).toHaveClass('bg-black/50');
     expect(container.querySelector('[data-sidebar-overlay="true"]')).toHaveClass(
       'sidebar-overlay',
     );
@@ -45,8 +46,14 @@ describe('LeftOverlaySidebar', () => {
     const { container } = renderSidebar(true, vi.fn(), 'right');
     const dialog = screen.getByRole('dialog', { name: 'Menú de cuenta' });
 
-    expect(dialog).toHaveClass('sidebar-panel', 'sidebar-panel-right', 'sidebar-panel-open');
-    expect(dialog).not.toHaveClass('sidebar-panel-left');
+    expect(dialog).toHaveClass(
+      'sidebar-panel',
+      'sidebar-panel-right',
+      'sidebar-panel-open',
+      'border-l-2',
+      'border-primary',
+    );
+    expect(dialog).not.toHaveClass('sidebar-panel-left', 'border-r-2');
     expect(container.querySelector('[data-sidebar-overlay="true"]')).toHaveClass(
       'sidebar-overlay-open',
     );
@@ -77,7 +84,7 @@ describe('LeftOverlaySidebar', () => {
 
     expect(scrollArea).toHaveClass('overflow-y-auto');
     expect(scrollArea?.contains(footerButton)).toBe(false);
-    expect(footerButton.parentElement).toHaveClass('shrink-0', 'border-t', 'border-border/60');
+    expect(footerButton.parentElement).toHaveClass('shrink-0', 'border-t', 'border-separator/60');
   });
 
   it('renders configurable content inside an accessible dialog when open', () => {

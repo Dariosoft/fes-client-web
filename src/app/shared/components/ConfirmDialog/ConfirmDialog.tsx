@@ -111,7 +111,7 @@ export function ConfirmDialog({
     <div
       data-confirm-overlay="true"
       onClick={handleBackdropClick}
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-foreground/50 p-4"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4"
     >
       <div
         ref={dialogRef}
@@ -120,15 +120,15 @@ export function ConfirmDialog({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-sm min-w-0 flex-col gap-4 overflow-y-auto rounded-2xl border-2 border-border bg-card p-5 text-foreground shadow-2xl"
+        className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-sm min-w-0 flex-col gap-4 overflow-y-auto rounded-2xl bg-popup p-5 text-popup-foreground shadow-2xl"
       >
         <h2
           id={titleId}
-          className="min-w-0 break-words font-display text-lg font-bold text-foreground"
+          className="min-w-0 break-words font-display text-lg font-bold text-popup-foreground"
         >
           {title}
         </h2>
-        <p id={descriptionId} className="min-w-0 break-words text-sm text-muted-foreground">
+        <p id={descriptionId} className="min-w-0 break-words text-sm text-popup-muted-foreground">
           {message}
         </p>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -136,14 +136,14 @@ export function ConfirmDialog({
             ref={cancelButtonRef}
             type="button"
             onClick={onCancel}
-            className={`${ACTION_BUTTON_CLASS} cursor-pointer border-2 border-border bg-transparent text-foreground hover:bg-foreground/10`}
+            className={`${ACTION_BUTTON_CLASS} cursor-pointer border-2 border-border bg-transparent text-popup-foreground hover:bg-popup-foreground/10`}
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`${ACTION_BUTTON_CLASS} cursor-pointer bg-accent text-on-accent hover:bg-accent/90`}
+            className={`${ACTION_BUTTON_CLASS} cursor-pointer bg-primary text-on-primary hover:bg-primary/90`}
           >
             {confirmLabel}
           </button>

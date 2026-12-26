@@ -14,10 +14,10 @@ const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: null,
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -186,7 +186,7 @@ describe('ShopCartItem', () => {
     expect(quantityValue()).toHaveTextContent('2');
   });
 
-  it('styles the quantity controls as borderless accent typography around the value', () => {
+  it('styles the quantity controls as borderless primary typography around the value', () => {
     renderStaticItem({ ...baseItem, quantity: 1, stock: 5 });
 
     const decrease = screen.getByRole('button', {
@@ -197,7 +197,13 @@ describe('ShopCartItem', () => {
     });
 
     for (const button of [decrease, increase]) {
-      expect(button).toHaveClass('text-accent', 'bg-transparent', 'font-display', 'font-bold');
+      expect(button).toHaveClass(
+        'size-6',
+        'bg-primary',
+        'text-on-primary',
+        'font-display',
+        'font-bold',
+      );
       expect(button).not.toHaveClass('border-2', 'border-border', 'bg-card');
     }
 

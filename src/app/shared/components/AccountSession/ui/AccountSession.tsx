@@ -58,7 +58,7 @@ export function AccountSession() {
       <LeftOverlaySidebar isOpen={isSidebarOpen} onClose={closeSidebar} label="Cuenta">
         <div className="flex flex-1 flex-col justify-between gap-6">
           <nav aria-label="Navegación principal" className="flex flex-col gap-1">
-            <p className="px-3 pb-1 font-display text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <p className="px-3 pb-1 font-display text-xs font-semibold tracking-wide text-popup-muted-foreground uppercase">
               Tiendas
             </p>
             <a href="/" className={ACCOUNT_SIDEBAR_NAV_CLASS} onClick={closeSidebar}>
@@ -78,14 +78,14 @@ export function AccountSession() {
           </nav>
 
           <div className="flex flex-col gap-4">
-            <hr className="border-t border-border/60" />
+            <hr className="border-t border-separator/60" />
             {isAuthenticated ? (
               <>
                 <div className="flex flex-col gap-1">
-                  <h2 className="min-w-0 break-words font-display text-base font-bold text-foreground">
+                  <h2 className="min-w-0 break-words font-display text-base font-bold text-popup-foreground">
                     {account.name}
                   </h2>
-                  <p className="min-w-0 text-xs font-medium break-all text-muted-foreground">
+                  <p className="min-w-0 text-xs font-medium break-all text-popup-muted-foreground">
                     {account.email}
                   </p>
                 </div>
@@ -108,7 +108,7 @@ export function AccountSession() {
             ) : null}
             {isGuest ? (
               <>
-                <h2 className="font-display text-base font-bold text-foreground">Iniciar sesión</h2>
+                <h2 className="font-display text-base font-bold text-popup-foreground">Iniciar sesión</h2>
                 <button
                   type="button"
                   aria-label="Entrar con Google"

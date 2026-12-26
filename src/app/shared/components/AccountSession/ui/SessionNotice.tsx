@@ -13,7 +13,7 @@ type SessionNoticeProps = {
 export function SessionNotice({ notice }: SessionNoticeProps) {
   return (
     <p
-      className="flex items-start gap-2 rounded-xl border border-destructive bg-card px-3 py-2 text-sm text-destructive"
+      className="flex items-start gap-2 rounded-xl border border-destructive bg-popup px-3 py-2 text-sm text-popup-foreground"
       role="alert"
       aria-live="polite"
     >
