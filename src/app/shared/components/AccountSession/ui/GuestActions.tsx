@@ -13,7 +13,7 @@ export function GuestActions({ onOpen }: GuestActionsProps) {
       className={`${ACCOUNT_HEADER_ACTION_CLASS} sm:col-start-1 sm:row-start-1`}
       onClick={onOpen}
     >
-      <Menu aria-hidden="true" className="size-9" />
+      <Menu aria-hidden="true" className="size-7" />
     </button>
   );
 }

@@ -1,18 +1,23 @@
 import type { PublicShop } from '../../api/account/types';
 import type { PublicationDetail as PublicationDetailData } from '../../api/catalog/types';
+import { AddToCartPanel } from '../Cart/ui/AddToCartPanel';
 import { formatPrice } from '../../lib/format-price/format-price';
 import { formatStockLabel } from '../../lib/format-stock-label/format-stock-label';
 import { PUBLICATION_DETAIL_COPY } from './constants';
 import { PublicationCategoryPill } from './PublicationCategoryPill/PublicationCategoryPill';
 import { PublicationGallery } from './PublicationGallery/PublicationGallery';
-import { PublicationShop } from './PublicationShop/PublicationShop';
 
 type PublicationDetailContentProps = {
   publication: PublicationDetailData;
   shop: PublicShop | null;
+  returnHref?: string;
 };
 
-export function PublicationDetailContent({ publication, shop }: PublicationDetailContentProps) {
+export function PublicationDetailContent({
+  publication,
+  shop,
+  returnHref,
+}: PublicationDetailContentProps) {
   const description =
     publication.description === null || publication.description.trim() === ''
       ? PUBLICATION_DETAIL_COPY.missingDescription
@@ -39,14 +44,14 @@ export function PublicationDetailContent({ publication, shop }: PublicationDetai
           {formatStockLabel(publication.stock)}
         </p>
 
+        <AddToCartPanel publication={publication} shop={shop} returnHref={returnHref} />
+
         <section className="flex flex-col gap-2">
           <h2 className="font-display text-base font-semibold text-foreground">
             {PUBLICATION_DETAIL_COPY.descriptionTitle}
           </h2>
           <p className="whitespace-pre-line break-words text-base text-foreground">{description}</p>
         </section>
-
-        <PublicationShop shop={shop} />
       </div>
     </div>
   );

@@ -28,10 +28,10 @@ function PublicationDetailError({ onRetry }: { onRetry: () => void }) {
       role="alert"
       className="rounded-2xl border-2 border-destructive bg-card px-6 py-12 text-center"
     >
-      <h1 className="font-display text-lg font-semibold text-foreground">
+      <h1 className="font-display text-lg font-semibold text-card-foreground">
         {PUBLICATION_DETAIL_COPY.errorTitle}
       </h1>
-      <p className="mt-2 text-base text-muted-foreground">
+      <p className="mt-2 text-base text-card-muted-foreground">
         {PUBLICATION_DETAIL_COPY.errorMessage}
       </p>
       <button
@@ -48,10 +48,10 @@ function PublicationDetailError({ onRetry }: { onRetry: () => void }) {
 function PublicationDetailNotFound() {
   return (
     <div className="rounded-2xl border-2 border-dashed border-border bg-card px-6 py-12 text-center">
-      <h1 className="font-display text-lg font-semibold text-foreground">
+      <h1 className="font-display text-lg font-semibold text-card-foreground">
         {PUBLICATION_DETAIL_COPY.notFoundTitle}
       </h1>
-      <p className="mt-2 text-base text-muted-foreground">
+      <p className="mt-2 text-base text-card-muted-foreground">
         {PUBLICATION_DETAIL_COPY.notFoundMessage}
       </p>
     </div>

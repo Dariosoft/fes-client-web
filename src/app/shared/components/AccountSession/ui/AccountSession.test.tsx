@@ -1,6 +1,7 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderWithCart } from '../../../../../test/render-with-cart';
 import { AccountSession } from './AccountSession';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -20,7 +21,7 @@ describe('AccountSession', () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    render(<AccountSession />);
+    renderWithCart(<AccountSession />);
 
     expect(await screen.findByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Salir' })).not.toBeInTheDocument();
@@ -32,13 +33,20 @@ describe('AccountSession', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
     const user = userEvent.setup();
-    render(<AccountSession />);
+    renderWithCart(<AccountSession />);
 
     const trigger = await screen.findByRole('button', { name: 'Entrar con Google' });
 
-    expect(trigger).toHaveClass('text-accent', 'bg-transparent', 'sm:col-start-1');
-    expect(trigger).not.toHaveClass('bg-accent', 'border-2');
+    expect(trigger).toHaveClass('text-highlight', 'bg-transparent', 'sm:col-start-1');
+    expect(trigger).not.toHaveClass('bg-highlight', 'border-2');
     expect(trigger).toHaveTextContent('');
+    expect(trigger.parentElement).toHaveClass(
+      'col-start-1',
+      'row-start-1',
+      'sm:contents',
+    );
+    expect(trigger.querySelector('svg')).toHaveClass('size-7');
+    expect(trigger.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     await user.click(trigger);
@@ -57,7 +65,10 @@ describe('AccountSession', () => {
     expect(separator.compareDocumentPosition(exploreLink) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     expect(separator.compareDocumentPosition(loginHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(loginHeading).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Entrar con Google' })).toHaveClass(
+      'bg-primary',
+      'text-on-primary',
+    );
 
     await user.click(within(dialog).getByRole('button', { name: 'Cerrar menú' }));
 
@@ -78,15 +89,21 @@ describe('AccountSession', () => {
       }),
     );
 
-    render(<AccountSession />);
+    renderWithCart(<AccountSession />);
 
     expect((await screen.findAllByText('Ana')).length).toBeGreaterThan(0);
     const logoutTrigger = screen.getByRole('button', { name: 'Salir' });
 
     expect(logoutTrigger).toBeInTheDocument();
-    expect(logoutTrigger).toHaveClass('text-accent', 'bg-transparent', 'sm:col-start-1');
-    expect(logoutTrigger).not.toHaveClass('bg-accent', 'border-2');
+    expect(logoutTrigger).toHaveClass('text-highlight', 'bg-transparent', 'sm:col-start-1');
+    expect(logoutTrigger).not.toHaveClass('bg-highlight', 'border-2');
     expect(logoutTrigger).toHaveTextContent('');
+    expect(logoutTrigger.querySelector('svg')).toHaveClass('size-7');
+    expect(logoutTrigger.parentElement).toHaveClass(
+      'col-start-1',
+      'row-start-1',
+      'sm:contents',
+    );
     expect(screen.queryByRole('button', { name: 'Entrar con Google' })).not.toBeInTheDocument();
 
     await userEvent.setup().click(logoutTrigger);
@@ -94,7 +111,7 @@ describe('AccountSession', () => {
     const dialog = screen.getByRole('dialog', { name: 'Cuenta' });
 
     expect(within(dialog).getByRole('heading', { name: 'Ana' })).toBeInTheDocument();
-    expect(within(dialog).getByText('ana@example.com')).toHaveClass('text-muted-foreground');
+    expect(within(dialog).getByText('ana@example.com')).toHaveClass('text-popup-muted-foreground');
     expect(within(dialog).queryByText('Tu cuenta')).not.toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: 'Explorar tiendas' })).toHaveAttribute('href', '/');
     const panelLink = within(dialog).getByRole('link', { name: 'Abrir mi tienda' });
@@ -105,14 +122,29 @@ describe('AccountSession', () => {
     expect(within(dialog).getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
   });
 
-  it('keeps the page usable and shows Entrar plus a notice when session is unreachable', async () => {
+  it('keeps the page usable and shows the notice at the bottom of the sidebar when session is unreachable', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('network down'));
 
-    render(<AccountSession />);
+    const user = userEvent.setup();
+    renderWithCart(<AccountSession />);
 
-    expect(await screen.findByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo comprobar la sesión.');
+    const trigger = await screen.findByRole('button', { name: 'Entrar con Google' });
+
+    expect(trigger).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await user.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: 'Cuenta' });
+
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'No se pudo comprobar la sesión.',
+    );
+    expect(within(dialog).getByRole('button', { name: 'Entrar con Google' })).toHaveClass(
+      'bg-primary',
+      'text-on-primary',
+    );
     expect(screen.queryByRole('button', { name: 'Salir' })).not.toBeInTheDocument();
   });
 
@@ -120,7 +152,7 @@ describe('AccountSession', () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
 
-    render(<AccountSession />);
+    renderWithCart(<AccountSession />);
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith('http://api.friendly-e-shop.test/accounts/session', {

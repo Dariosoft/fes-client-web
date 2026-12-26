@@ -1,7 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useLocation } from 'react-router-dom';
+import { renderWithCart } from '../../../../test/render-with-cart';
+import type { PublicShop } from '../../api/account/types';
 import { getPublications } from '../../api/catalog/get-publications/get-publications';
 import type { Publication, PublicationsResponse } from '../../api/catalog/types';
 import { CatalogResults } from './CatalogResults';
@@ -13,6 +15,20 @@ const getPublicationsMock = vi.mocked(getPublications);
 const emptyCatalog = {
   title: 'Todavía no hay productos publicados.',
   hint: 'Volvé pronto: la tienda está preparando su surtido.',
+};
+
+const shopFixture: PublicShop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
+  name: 'Bazar del Sur',
+  description: null,
+  headerBackground: '#f8f6f3',
+  background: '#3f3a35',
+  primary: '#5b544e',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
+  logo: null,
 };
 
 function buildProducts(count: number): Publication[] {
@@ -88,17 +104,24 @@ function StateProbe() {
   return <p data-testid="state">{JSON.stringify(location.state ?? null)}</p>;
 }
 
-function renderResults(initialEntry = '/', sellerAccountId?: string, shopSlug?: string) {
-  return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
+function renderResults(
+  initialEntry = '/',
+  sellerAccountId?: string,
+  shopSlug?: string,
+  shop: PublicShop | null = null,
+) {
+  return renderWithCart(
+    <>
       <CatalogResults
         sellerAccountId={sellerAccountId}
         shopSlug={shopSlug}
+        shop={shop}
         emptyCatalog={emptyCatalog}
       />
       <LocationProbe />
       <StateProbe />
-    </MemoryRouter>,
+    </>,
+    { initialEntries: [initialEntry] },
   );
 }
 
@@ -108,7 +131,31 @@ function currentLocation(): string {
 
 describe('CatalogResults', () => {
   beforeEach(() => {
+    localStorage.clear();
     getPublicationsMock.mockReset();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it('quick adds a shop product with the received shop and no network', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    getPublicationsMock.mockResolvedValue(
+      catalogPage({ items: buildProducts(1), totalItems: 1, totalPages: 1 }),
+    );
+
+    renderResults('/', 'seller-1', 'bazar-del-sur-b7k2m9', shopFixture);
+    await screen.findByRole('heading', { name: 'Producto 1' });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Agregar Producto 1 al carrito' }),
+    );
+
+    expect(await screen.findByText('Producto agregado al carrito')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('shows the loading skeletons while the catalog resolves', () => {

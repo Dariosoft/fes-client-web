@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useMemo } from 'react';
-import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithCart } from '../../../test/render-with-cart';
 import type { PublicShop } from '../../shared/api/account/types';
 import { getPublication } from '../../shared/api/catalog/get-publication/get-publication';
 import type { PublicationDetail as PublicationDetailData } from '../../shared/api/catalog/types';
@@ -20,10 +21,10 @@ const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -105,12 +106,8 @@ function renderDetail({
   retryShop,
   setThemeEnabled,
 }: RenderDetailOptions = {}) {
-  return render(
-    <MemoryRouter
-      initialEntries={[
-        { pathname: `/shop/${shopSlug}/publication/${productRef}`, search, hash, state },
-      ]}
-    >
+  return renderWithCart(
+    <>
       <Routes>
         <Route path="/" element={<p>Catálogo global</p>} />
         <Route
@@ -128,7 +125,13 @@ function renderDetail({
         </Route>
       </Routes>
       <LocationProbe />
-    </MemoryRouter>,
+    </>,
+    {
+      currentShop: shopState.status === 'success' ? shopState.shop : null,
+      initialEntries: [
+        { pathname: `/shop/${shopSlug}/publication/${productRef}`, search, hash, state },
+      ],
+    },
   );
 }
 
@@ -188,8 +191,9 @@ describe('ShopPublicationDetail', () => {
       await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
-    expect(screen.getByText('Bazar del Sur')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' }),
+    ).toHaveAttribute('href', '/shop/bazar-del-sur-b7k2m9');
     expect(screen.queryByText('Artículos para el hogar.')).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
   });
@@ -213,9 +217,11 @@ describe('ShopPublicationDetail', () => {
       'whitespace-normal',
       'break-words',
       'rounded-full',
-      'bg-muted',
+      'bg-card',
     );
-    expect(await screen.findByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' }),
+    ).toBeInTheDocument();
   });
 
   it('does not render the category pill when the publication has no category', async () => {
@@ -244,7 +250,7 @@ describe('ShopPublicationDetail', () => {
       await screen.findByRole('heading', { level: 1, name: 'Publicación no encontrada' }),
     ).toBeInTheDocument();
     expect(screen.queryByText('Bazar del Sur')).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 2, name: 'Tienda' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Ver tienda/ })).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
     await waitFor(() => expect(setThemeEnabled).toHaveBeenLastCalledWith(false));
     expect(backLink()).toHaveAttribute('href', '/shop/bazar-del-sur-b7k2m9');
@@ -296,7 +302,7 @@ describe('ShopPublicationDetail', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 2, name: 'Tienda' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Ver tienda/ })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Reintentar tienda' }));
 
@@ -359,4 +365,22 @@ describe('ShopPublicationDetail', () => {
 
     expect(backLink()).toHaveAttribute('href', '/shop/bazar-del-sur-b7k2m9');
   });
+  it('returns to the previous shop catalog route after adding to the cart', async () => {
+    const user = userEvent.setup();
+    getPublicationMock.mockResolvedValue(buildPublication());
+
+    renderDetail({
+      state: { from: { shopSlug: 'ignored', name: 'mesa', page: 2, size: 48 } },
+    });
+
+    await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' });
+    await user.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        '/shop/bazar-del-sur-b7k2m9?name=mesa&page=2&size=48',
+      ),
+    );
+  });
+
 });

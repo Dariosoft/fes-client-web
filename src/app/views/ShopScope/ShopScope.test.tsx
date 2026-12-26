@@ -35,10 +35,10 @@ function buildShop(name: string, overrides: Partial<PublicShop> = {}): PublicSho
     name,
     description: null,
     headerBackground: '#f8f6f3',
-    headerBorder: '#3f3a35',
+    background: '#3f3a35',
     primary: '#5b544e',
-    accent: '#bd7228',
-    componentBorder: '#d9d3cd',
+    highlight: '#bd7228',
+    card: '#d9d3cd',
     logo: null,
     ...overrides,
   };

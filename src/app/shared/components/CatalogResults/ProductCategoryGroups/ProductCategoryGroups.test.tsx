@@ -1,7 +1,9 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithCart } from '../../../../../test/render-with-cart';
+import type { PublicShop } from '../../../api/account/types';
 import type { Publication, PublicationCategory } from '../../../api/catalog/types';
 import type { CatalogLocation } from '../../../lib/catalog-location/catalog-location';
 import { groupProductsByCategory } from '../group-products-by-category/group-products-by-category';
@@ -12,6 +14,20 @@ const shopFrom: CatalogLocation = {
   name: '',
   page: 1,
   size: 24,
+};
+
+const shopFixture: PublicShop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
+  name: 'Bazar del Sur',
+  description: null,
+  headerBackground: '#f8f6f3',
+  background: '#3f3a35',
+  primary: '#5b544e',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
+  logo: null,
 };
 
 function buildProduct(
@@ -46,17 +62,18 @@ function LocationProbe() {
   return <p data-testid="location">{`${location.pathname}${location.search}`}</p>;
 }
 
-function renderGroups(groups = buildGroups()) {
-  return render(
-    <MemoryRouter initialEntries={['/shop/seller-1']}>
-      <Routes>
-        <Route
-          path="/shop/seller-1"
-          element={<ProductCategoryGroups groups={groups} size={24} from={shopFrom} />}
-        />
-        <Route path="/shop/:shopSlug/publication/:productRef" element={<LocationProbe />} />
-      </Routes>
-    </MemoryRouter>,
+function renderGroups(groups = buildGroups(), shop: PublicShop | null = shopFixture) {
+  return renderWithCart(
+    <Routes>
+      <Route
+        path="/shop/seller-1"
+        element={
+          <ProductCategoryGroups groups={groups} size={24} from={shopFrom} shop={shop} />
+        }
+      />
+      <Route path="/shop/:shopSlug/publication/:productRef" element={<LocationProbe />} />
+    </Routes>,
+    { initialEntries: ['/shop/seller-1'] },
   );
 }
 
@@ -107,9 +124,22 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  localStorage.clear();
 });
 
 describe('ProductCategoryGroups', () => {
+  it('quick adds a grouped product with the shop and no network', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    renderGroups();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Agregar Zapatillas urbanas al carrito' }),
+    );
+
+    expect(await screen.findByText('Producto agregado al carrito')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
   it('renders every group section open by default with its header text', () => {
     renderGroups();
 
@@ -214,10 +244,10 @@ describe('ProductCategoryGroups', () => {
     const section = button.closest('section');
     const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
 
-    expect(section?.style.backgroundColor).toBe('rgb(239, 236, 232)');
-    expect(section?.style.borderColor).toBe('rgb(239, 236, 232)');
-    expect(section?.style.color).toBe('rgb(0, 0, 0)');
-    expect(panel?.style.borderColor).toBe('rgb(239, 236, 232)');
+    expect(section?.style.backgroundColor).toBe('var(--color-background)');
+    expect(section?.style.borderColor).toBe('transparent');
+    expect(section?.style.color).toBe('var(--color-foreground)');
+    expect(panel?.style.borderColor).toBe('transparent');
   });
 
   it('falls back to white background and the shop border color', () => {
@@ -225,8 +255,21 @@ describe('ProductCategoryGroups', () => {
 
     const section = screen.getByRole('button', { name: 'Calzado' }).closest('section');
 
-    expect(section?.style.backgroundColor).toBe('rgb(255, 255, 255)');
+    expect(section?.style.backgroundColor).toBe('var(--color-card)');
+    expect(section?.style.color).toBe('var(--color-card-foreground)');
     expect(section?.style.borderColor).toBe('var(--color-border)');
+  });
+
+  it('uses the same default card and border colors for the uncategorized group', () => {
+    renderGroups();
+
+    const section = screen
+      .getByRole('button', { name: 'Sin categoria' })
+      .closest('section');
+
+    expect(section?.style.backgroundColor).toBe('var(--color-card)');
+    expect(section?.style.borderColor).toBe('var(--color-border)');
+    expect(section?.style.color).toBe('var(--color-card-foreground)');
   });
 
   it('renders cards without showing their category inside the card', () => {

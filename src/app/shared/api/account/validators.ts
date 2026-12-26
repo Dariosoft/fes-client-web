@@ -24,10 +24,10 @@ export function isPublicShop(value: unknown): value is PublicShop {
     isNonEmptyString(record.name) &&
     (record.description === null || typeof record.description === 'string') &&
     isHexColor(record.headerBackground) &&
-    isHexColor(record.headerBorder) &&
+    isHexColor(record.background) &&
     isHexColor(record.primary) &&
-    isHexColor(record.accent) &&
-    isHexColor(record.componentBorder) &&
+    isHexColor(record.highlight) &&
+    isHexColor(record.card) &&
     (record.logo === null || typeof record.logo === 'string')
   );
 }
@@ -50,10 +50,10 @@ export function toPublicShop(value: unknown): PublicShop | null {
     name: record.name,
     description: record.description,
     headerBackground: theme.headerBackground,
-    headerBorder: theme.headerBorder,
+    background: theme.background,
     primary: theme.primary,
-    accent: theme.accent,
-    componentBorder: theme.componentBorder,
+    highlight: theme.highlight,
+    card: theme.card,
     logo: record.logoUrl ?? record.logo ?? null,
   };
 

@@ -8,8 +8,16 @@
 }
 
 .sidebar-panel {
-  transform: translateX(-100%);
   transition: transform 250ms ease-out;
+}
+
+.sidebar-panel-left {
+  transform: translateX(-100%);
+}
+
+.sidebar-panel-right {
+  transform: translateX(100%);
+  margin-left: auto;
 }
 
 .sidebar-panel-open {

@@ -41,7 +41,14 @@ describe('ProductSearch', () => {
     expect(screen.getByRole('searchbox', { name: 'Buscar productos por nombre' })).toHaveValue(
       'silla',
     );
-    expect(screen.getByRole('button', { name: 'Buscar' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('searchbox', { name: 'Buscar productos por nombre' }).parentElement,
+    ).toHaveClass('border-highlight');
+    const button = screen.getByRole('button', { name: 'Buscar' });
+
+    expect(button).toBeInTheDocument();
+    expect(button).toHaveClass('bg-highlight', 'text-on-highlight', 'active:scale-90');
+    expect(button).not.toHaveClass('bg-card');
   });
 
   it('applies the term with Enter and resets to page 1', async () => {

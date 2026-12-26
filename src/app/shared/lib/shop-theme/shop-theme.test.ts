@@ -3,10 +3,11 @@ import type { PublicShop } from '../../api/account/types';
 import {
   buildShopThemeVariables,
   contrastRatio,
+  deriveMutedTextColor,
+  derivePopupBackground,
   deriveReadableTextColor,
   parseHexColor,
   relativeLuminance,
-  selectBrandColor,
 } from './shop-theme';
 
 const shop: PublicShop = {
@@ -16,10 +17,10 @@ const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -87,33 +88,58 @@ describe('deriveReadableTextColor', () => {
   );
 });
 
-describe('selectBrandColor', () => {
-  it('uses the primary color when it reaches 4.5:1 over the header', () => {
-    expect(selectBrandColor('#000000', '#ffffff')).toBe('#000000');
-    expect(selectBrandColor(shop.primary, shop.headerBackground)).toBe(shop.primary);
+describe('derivePopupBackground', () => {
+  it('derives a lighter popup background from a dark base background', () => {
+    const popup = derivePopupBackground('#3f3a35');
+
+    expect(popup).not.toBe('#3f3a35');
+    expect(relativeLuminance(parseHexColor(popup) as NonNullable<ReturnType<typeof parseHexColor>>)).toBeGreaterThan(
+      relativeLuminance(parseHexColor('#3f3a35') as NonNullable<ReturnType<typeof parseHexColor>>),
+    );
   });
 
-  it('falls back to the derived text color when primary is too low', () => {
-    expect(selectBrandColor('#eeeeee', '#ffffff')).toBe(BLACK);
-  });
-
-  it('falls back to the derived text color for an invalid primary', () => {
-    expect(selectBrandColor('not-a-color', '#ffffff')).toBe(BLACK);
+  it('keeps a distinct popup background for very light base backgrounds', () => {
+    expect(derivePopupBackground('#ffffff')).not.toBe('#ffffff');
   });
 });
 
+describe('deriveMutedTextColor', () => {
+  it.each(['#ffffff', '#3f3a35', '#bd7228', '#123456'])(
+    'keeps at least 4.5:1 contrast on %s',
+    (background) => {
+      const muted = parseHexColor(deriveMutedTextColor(background));
+      const base = parseHexColor(background);
+
+      expect(muted).not.toBeNull();
+      expect(base).not.toBeNull();
+      expect(
+        contrastRatio(muted as NonNullable<typeof muted>, base as NonNullable<typeof base>),
+      ).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+});
+
 describe('buildShopThemeVariables', () => {
-  it('returns the expected CSS variables', () => {
+  it('returns the expected CSS variables with derived surface contrast', () => {
+    const popup = derivePopupBackground(shop.background);
+
     expect(buildShopThemeVariables(shop)).toEqual({
-      '--color-header-bg': '#f8f6f3',
-      '--color-header-border': '#3f3a35',
-      '--color-primary': '#5b544e',
-      '--color-accent': '#bd7228',
-      '--color-border': '#d9d3cd',
-      '--color-brand': '#5b544e',
+      '--color-header-bg': shop.headerBackground,
       '--color-on-header': BLACK,
+      '--color-background': shop.background,
+      '--color-foreground': WHITE,
+      '--color-muted-foreground': deriveMutedTextColor(shop.background),
+      '--color-popup': popup,
+      '--color-popup-foreground': deriveReadableTextColor(popup),
+      '--color-popup-muted-foreground': deriveMutedTextColor(popup),
+      '--color-card': shop.card,
+      '--color-card-foreground': deriveReadableTextColor(shop.card),
+      '--color-card-muted-foreground': deriveMutedTextColor(shop.card),
+      '--color-primary': shop.primary,
       '--color-on-primary': WHITE,
-      '--color-on-accent': BLACK,
+      '--color-highlight': shop.highlight,
+      '--color-on-highlight': BLACK,
+      '--color-border': shop.primary,
     });
   });
 });

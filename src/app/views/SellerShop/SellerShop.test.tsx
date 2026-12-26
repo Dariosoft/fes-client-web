@@ -1,12 +1,14 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useMemo, useState } from 'react';
-import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { Outlet, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithCart } from '../../../test/render-with-cart';
 import { getPublicShopBySlug } from '../../shared/api/account/get-public-shop-by-slug/get-public-shop-by-slug';
 import type { PublicShop } from '../../shared/api/account/types';
 import { getPublications } from '../../shared/api/catalog/get-publications/get-publications';
 import type { PublicationsResponse } from '../../shared/api/catalog/types';
+import { useCart } from '../../shared/components/Cart/hooks/use-cart/use-cart';
 import type { LayoutOutletContext, ShopChrome } from '../../shared/config/shop-chrome';
 import { ShopScope } from '../ShopScope/ShopScope';
 import { SellerShop } from './SellerShop';
@@ -24,10 +26,10 @@ const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
@@ -93,9 +95,15 @@ function ChromeHost() {
   );
 }
 
+function CartProbe() {
+  const { carts } = useCart();
+
+  return <p data-testid="cart-probe">{JSON.stringify(carts)}</p>;
+}
+
 function renderShop(initialEntry = '/shop/bazar-del-sur-b7k2m9') {
-  return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
+  return renderWithCart(
+    <>
       <Routes>
         <Route element={<ChromeHost />}>
           <Route path="/shop/:shopSlug" element={<ShopScope />}>
@@ -104,15 +112,37 @@ function renderShop(initialEntry = '/shop/bazar-del-sur-b7k2m9') {
           <Route path="/" element={<p>Catálogo global</p>} />
         </Route>
       </Routes>
-    </MemoryRouter>,
+      <CartProbe />
+    </>,
+    { initialEntries: [initialEntry] },
   );
 }
 
 describe('SellerShop', () => {
   beforeEach(() => {
+    localStorage.clear();
     getPublicShopMock.mockReset();
     getPublicationsMock.mockReset();
     getPublicationsMock.mockResolvedValue(catalogPage());
+  });
+
+  it('quick adds a shop product without network calls', async () => {
+    const user = userEvent.setup();
+    getPublicShopMock.mockResolvedValue(shop);
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    renderShop();
+
+    await screen.findByRole('heading', { name: 'Mesa ratona' });
+    await user.click(
+      screen.getByRole('button', { name: 'Agregar Mesa ratona al carrito' }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId('cart-probe')).toHaveTextContent(
+        '"sellerAccountId":"seller-1"',
+      ),
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('shows the shop loading state while keeping the default brand', () => {

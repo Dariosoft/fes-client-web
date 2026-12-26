@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { renderWithCart } from '../../../../test/render-with-cart';
 import type { PublicShop } from '../../api/account/types';
 import type { PublicationDetail } from '../../api/catalog/types';
 import { PublicationDetailContent } from './PublicationDetailContent';
@@ -26,18 +26,16 @@ const shop: PublicShop = {
   name: 'Bazar del Sur',
   description: 'Artículos para el hogar.',
   headerBackground: '#f8f6f3',
-  headerBorder: '#3f3a35',
+  background: '#3f3a35',
   primary: '#5b544e',
-  accent: '#bd7228',
-  componentBorder: '#d9d3cd',
+  highlight: '#bd7228',
+  card: '#d9d3cd',
   logo: null,
 };
 
 function renderContent(currentPublication = publication, currentShop: PublicShop | null = shop) {
-  return render(
-    <MemoryRouter>
-      <PublicationDetailContent publication={currentPublication} shop={currentShop} />
-    </MemoryRouter>,
+  return renderWithCart(
+    <PublicationDetailContent publication={currentPublication} shop={currentShop} />,
   );
 }
 
@@ -55,12 +53,7 @@ describe('PublicationDetailContent', () => {
     expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
     expect(screen.getByText('3 disponibles')).toBeInTheDocument();
     expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
-    expect(screen.getByText('Bazar del Sur')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' })).toHaveAttribute(
-      'href',
-      '/shop/bazar-del-sur-b7k2m9',
-    );
+    expect(screen.queryByRole('link', { name: /Ver tienda/ })).not.toBeInTheDocument();
   });
 
   it('does not render the shop description inside the detail', () => {
@@ -74,7 +67,7 @@ describe('PublicationDetailContent', () => {
 
     expect(screen.getByText('Este producto no tiene descripción.')).toBeInTheDocument();
     expect(screen.getByText('Disponible')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 2, name: 'Tienda' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Ver tienda/ })).not.toBeInTheDocument();
   });
 
   it('renders the category pill between the name and the price', () => {
@@ -97,7 +90,6 @@ describe('PublicationDetailContent', () => {
     expect(screen.getByRole('img', { name: 'Zapatillas urbanas' })).toBeInTheDocument();
     expect(screen.getByText('3 disponibles')).toBeInTheDocument();
     expect(screen.getByText('Suela de goma, talle 42, uso diario.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Tienda' })).toBeInTheDocument();
   });
 
   it('does not render the category pill when the publication has no category', () => {
@@ -105,5 +97,28 @@ describe('PublicationDetailContent', () => {
 
     expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
     expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
+  });
+
+  it('renders the add-to-cart panel between the stock line and the description', () => {
+    renderContent();
+
+    const stock = screen.getByText('3 disponibles');
+    const quantity = screen.getByLabelText('Cantidad');
+    const addButton = screen.getByRole('button', { name: 'Agregar al carrito' });
+    const description = screen.getByRole('heading', { level: 2, name: 'Descripción' });
+
+    expect(
+      stock.compareDocumentPosition(quantity) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      addButton.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('renders the out-of-stock state in the add-to-cart panel', () => {
+    renderContent({ ...publication, stock: 0 });
+
+    expect(screen.getByLabelText('Cantidad')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Agregar al carrito' })).toBeDisabled();
   });
 });

@@ -28,7 +28,7 @@ function ShopStatusError({ onRetry }: { onRetry: () => void }) {
       role="alert"
       className="rounded-2xl border-2 border-destructive bg-card px-6 py-12 text-center"
     >
-      <p className="font-display text-lg font-semibold text-foreground">{SELLER_SHOP_COPY.error}</p>
+      <p className="font-display text-lg font-semibold text-card-foreground">{SELLER_SHOP_COPY.error}</p>
       <button
         type="button"
         className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-primary px-5 font-bold text-on-primary transition-colors duration-200 ease-out hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
