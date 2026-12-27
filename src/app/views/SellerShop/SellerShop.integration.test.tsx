@@ -365,7 +365,7 @@ describe('SellerShop integration', () => {
     expect(screen.queryByText('Friendly E-Shop')).not.toBeInTheDocument();
     expect(document.title).toBe('Friendly E-Shop');
     expect(await screen.findByText('Artículos para el hogar.')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
     expect(screen.getByRole('search', { name: 'Buscar productos' })).toBeInTheDocument();
   });
 

@@ -163,7 +163,7 @@ describe('Layout', () => {
     expect(screen.getByText('Friendly E-Shop')).toBeInTheDocument();
     expect(screen.getByRole('search', { name: 'Buscar productos' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Página routeada' })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
   });
 
   it('replaces the default brand with the shop name from the outlet context', async () => {
@@ -189,7 +189,7 @@ describe('Layout', () => {
       'mesa',
     );
     expect(screen.getByRole('button', { name: 'Buscar' })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith('http://api.friendly-e-shop.test/accounts/session', {
       credentials: 'include',
@@ -350,7 +350,7 @@ describe('Layout', () => {
     );
 
     const accountTrigger = await screen.findByRole('button', {
-      name: 'Entrar con Google',
+      name: 'Entrar',
     });
 
     expect(accountTrigger.parentElement).toHaveClass(

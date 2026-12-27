@@ -1,7 +1,11 @@
 import { LayoutDashboard, LogIn, LogOut, Store } from 'lucide-react';
 import { useCallback, useState } from 'react';
-import { buildGoogleLoginUrl } from '../../../api/account/build-google-login-url/build-google-login-url';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { getPanelBaseUrl } from '../../../config/panel-base-url';
+import {
+  buildAuthPath,
+  capturePreviousUrl,
+} from '../../../lib/auth-return-url/auth-return-url';
 import { LeftOverlaySidebar } from '../../LeftOverlaySidebar/LeftOverlaySidebar';
 import { useAccountSession } from '../hooks/use-account-session/use-account-session';
 import { SESSION_STATUS } from '../constants';
@@ -11,6 +15,8 @@ import { SessionNotice } from './SessionNotice';
 import { SignedInActions } from './SignedInActions';
 
 export function AccountSession() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { status, account, notice, logout } = useAccountSession();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -24,7 +30,10 @@ export function AccountSession() {
   const isGuest = status === SESSION_STATUS.anonymous || status === SESSION_STATUS.unreachable;
 
   function handleLoginClick() {
-    window.location.assign(buildGoogleLoginUrl(window.location.href));
+    const previousUrl = capturePreviousUrl(location);
+
+    setIsSidebarOpen(false);
+    void navigate(buildAuthPath(previousUrl), { state: { previousUrl } });
   }
 
   async function handleLogoutClick() {
@@ -111,12 +120,12 @@ export function AccountSession() {
                 <h2 className="font-display text-base font-bold text-popup-foreground">Iniciar sesión</h2>
                 <button
                   type="button"
-                  aria-label="Entrar con Google"
+                  aria-label="Entrar"
                   className={ACCOUNT_SIDEBAR_ACTION_CLASS}
                   onClick={handleLoginClick}
                 >
                   <LogIn aria-hidden="true" className="size-5" />
-                  <span>Entrar con Google</span>
+                  <span>Entrar</span>
                 </button>
               </>
             ) : null}

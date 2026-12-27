@@ -1,12 +1,15 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { Auth } from './views/Auth/Auth';
 import { Layout } from './views/Layout/Layout';
 import { PublicationDetail } from './views/PublicationDetail/PublicationDetail';
+import { ResetPassword } from './views/ResetPassword/ResetPassword';
 import { SellerShop } from './views/SellerShop/SellerShop';
 import { ShopPublicationDetail } from './views/ShopPublicationDetail/ShopPublicationDetail';
 import { ShopScope } from './views/ShopScope/ShopScope';
 import { Storefront } from './views/Storefront/Storefront';
+import { VerifyEmail } from './views/VerifyEmail/VerifyEmail';
 
-export const router = createBrowserRouter([
+export const appRoutes: RouteObject[] = [
   {
     element: <Layout />,
     children: [
@@ -17,6 +20,18 @@ export const router = createBrowserRouter([
       {
         path: 'publication/:productRef',
         element: <PublicationDetail />,
+      },
+      {
+        path: 'auth',
+        element: <Auth />,
+      },
+      {
+        path: 'auth/verify-email',
+        element: <VerifyEmail />,
+      },
+      {
+        path: 'auth/reset-password',
+        element: <ResetPassword />,
       },
       {
         path: 'shop/:shopSlug',
@@ -34,4 +49,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(appRoutes);

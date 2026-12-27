@@ -15,3 +15,40 @@ export type PublicShop = {
   card: string;
   logo: string | null;
 };
+
+export type LoginRequest = {
+  email: string;
+  password: string;
+};
+
+export type RegisterRequest = {
+  name: string;
+  surname: string;
+  email: string;
+  password: string;
+  phone?: string;
+  return_to: string;
+};
+
+export type ForgotPasswordRequest = {
+  email: string;
+  return_to: string;
+};
+
+export type ResendVerificationRequest = {
+  email: string;
+  return_to: string;
+};
+
+export type VerifyEmailRequest = {
+  token: string;
+};
+
+export type ResetPasswordRequest = {
+  token: string;
+  password: string;
+};
+
+export type AuthReturnResponse = {
+  returnTo: string | null;
+};
