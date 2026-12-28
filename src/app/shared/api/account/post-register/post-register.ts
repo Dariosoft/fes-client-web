@@ -1,3 +1,4 @@
+import { buildAccountReturnTo } from '../account-return-to';
 import { ACCOUNT_PATHS } from '../constants';
 import {
   postAccountJson,
@@ -18,11 +19,11 @@ export type PostRegisterInput = {
 export async function postRegister(input: PostRegisterInput): Promise<void> {
   const phone = input.phone?.trim() ?? '';
   const request: RegisterRequest = {
-    name: input.name,
-    surname: input.surname,
+    firstName: input.name,
+    lastName: input.surname,
     email: input.email,
     password: input.password,
-    return_to: input.returnTo,
+    return_to: buildAccountReturnTo(input.returnTo),
   };
 
   if (phone !== '') {

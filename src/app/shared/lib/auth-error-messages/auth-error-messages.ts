@@ -46,6 +46,10 @@ export function resolveAuthErrorMessage(error: unknown): string {
     if (error.status === 404) {
       return AUTH_ERROR_MESSAGES.accountNotFound;
     }
+
+    if (error.status === 400 && error.backendMessage !== null) {
+      return error.backendMessage;
+    }
   }
 
   return AUTH_ERROR_MESSAGES.general;

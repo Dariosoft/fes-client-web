@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { redirectToUrl } from '../../shared/lib/auth-return-url/auth-return-url';
 import { ResetPassword } from './ResetPassword';
 
@@ -41,6 +41,10 @@ async function fillPasswords(
 }
 
 describe('ResetPassword', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -66,7 +70,14 @@ describe('ResetPassword', () => {
     );
     expect(fetchMock).toHaveBeenCalledWith(
       'http://api.friendly-e-shop.test/accounts/password/reset',
-      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-XSRF-TOKEN': 'test-csrf-token',
+        },
+      }),
     );
     expect(parsedRequestBody(fetchMock.mock.calls[0]?.[1]?.body)).toEqual({
       token: 'reset-token',

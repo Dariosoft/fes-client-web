@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ResendVerification } from './ResendVerification';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -15,6 +15,10 @@ function parsedRequestBody(body: BodyInit | null | undefined): unknown {
 }
 
 describe('ResendVerification', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -41,11 +45,18 @@ describe('ResendVerification', () => {
     );
     expect(fetchMock).toHaveBeenCalledWith(
       'http://api.friendly-e-shop.test/accounts/verify-email/resend',
-      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-XSRF-TOKEN': 'test-csrf-token',
+        },
+      }),
     );
     expect(parsedRequestBody(fetchMock.mock.calls[0]?.[1]?.body)).toEqual({
       email: 'ana@example.com',
-      return_to: '/shop/bazar-b7k2m9#top',
+      return_to: `${window.location.origin}/shop/bazar-b7k2m9#top`,
     });
   });
 
@@ -64,7 +75,7 @@ describe('ResendVerification', () => {
     await screen.findByRole('status');
     expect(parsedRequestBody(fetchMock.mock.calls[0]?.[1]?.body)).toEqual({
       email: 'unknown@example.com',
-      return_to: '/',
+      return_to: `${window.location.origin}/`,
     });
   });
 

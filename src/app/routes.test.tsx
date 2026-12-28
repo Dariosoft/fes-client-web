@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appRoutes } from './routes';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -37,6 +37,10 @@ function expectStorefrontChrome() {
 }
 
 describe('public auth routes', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();

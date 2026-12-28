@@ -30,7 +30,7 @@ describe('GoogleLoginButton', () => {
 
     expect(redirectToUrl).toHaveBeenCalledWith(
       `http://api.friendly-e-shop.test/accounts/login/google?return_to=${encodeURIComponent(
-        previousUrl,
+        `${window.location.origin}${previousUrl}`,
       )}`,
     );
   });

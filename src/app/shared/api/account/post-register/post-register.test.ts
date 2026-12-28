@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountApiError } from '../account-http';
 import { postRegister } from './post-register';
 
@@ -22,6 +22,10 @@ const validInput = {
 };
 
 describe('postRegister', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -42,16 +46,19 @@ describe('postRegister', () => {
       expect.objectContaining({
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-XSRF-TOKEN': 'test-csrf-token',
+        },
       }),
     );
     expect(parsedRequestBody(fetchMock.mock.calls[0]?.[1]?.body)).toEqual({
-      name: 'Ana',
-      surname: 'Pérez',
+      firstName: 'Ana',
+      lastName: 'Pérez',
       email: 'ana@example.com',
       password: 'secret12',
       phone: '+54 11 5555-0000',
-      return_to: '/shop/bazar-b7k2m9?page=2#ofertas',
+      return_to: `${window.location.origin}/shop/bazar-b7k2m9?page=2#ofertas`,
     });
   });
 
@@ -66,7 +73,9 @@ describe('postRegister', () => {
     >;
 
     expect(body).not.toHaveProperty('phone');
-    expect(body.return_to).toBe('/shop/bazar-b7k2m9?page=2#ofertas');
+    expect(body.return_to).toBe(
+      `${window.location.origin}/shop/bazar-b7k2m9?page=2#ofertas`,
+    );
   });
 
   it('propagates EMAIL_ALREADY_EXISTS', async () => {

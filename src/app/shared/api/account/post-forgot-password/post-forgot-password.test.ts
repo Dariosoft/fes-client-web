@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountApiError } from '../account-http';
 import { postForgotPassword } from './post-forgot-password';
 
@@ -14,6 +14,10 @@ function parsedRequestBody(body: BodyInit | null | undefined): unknown {
 }
 
 describe('postForgotPassword', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -34,12 +38,15 @@ describe('postForgotPassword', () => {
       expect.objectContaining({
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-XSRF-TOKEN': 'test-csrf-token',
+        },
       }),
     );
     expect(parsedRequestBody(fetchMock.mock.calls[0]?.[1]?.body)).toEqual({
       email: 'ana@example.com',
-      return_to: '/shop/bazar-b7k2m9',
+      return_to: `${window.location.origin}/shop/bazar-b7k2m9`,
     });
   });
 

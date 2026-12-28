@@ -1,7 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { postLogout } from './post-logout';
 
 describe('postLogout', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -17,6 +21,7 @@ describe('postLogout', () => {
 
     expect(fetchMock).toHaveBeenCalledWith('http://api.friendly-e-shop.test/accounts/logout', {
       method: 'POST',
+      headers: { 'X-XSRF-TOKEN': 'test-csrf-token' },
       credentials: 'include',
     });
   });

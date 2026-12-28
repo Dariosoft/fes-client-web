@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RegisterForm } from './RegisterForm';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -23,6 +23,10 @@ async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('RegisterForm', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -53,15 +57,22 @@ describe('RegisterForm', () => {
     );
     expect(fetchMock).toHaveBeenCalledWith(
       'http://api.friendly-e-shop.test/accounts/register',
-      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-XSRF-TOKEN': 'test-csrf-token',
+        },
+      }),
     );
     expect(parsedRequestBody(fetchMock.mock.calls[0]?.[1]?.body)).toEqual({
-      name: 'Ana',
-      surname: 'Pérez',
+      firstName: 'Ana',
+      lastName: 'Pérez',
       email: 'ana@example.com',
       password: 'secret12',
       phone: '+54 11 5555-0000',
-      return_to: previousUrl,
+      return_to: `${window.location.origin}${previousUrl}`,
     });
     expect(screen.getByText('ana@example.com')).toBeInTheDocument();
     expect(
@@ -165,6 +176,31 @@ describe('RegisterForm', () => {
 
     expect(onGoToLogin).toHaveBeenCalledTimes(1);
     expect(onGoToForgotPassword).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the backend validation error message', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      jsonResponse(
+        {
+          error: 'VALIDATION_ERROR',
+          message: 'El nombre debe tener entre 1 y 80 caracteres.',
+        },
+        400,
+      ),
+    );
+
+    render(
+      <RegisterForm previousUrl="/" onGoToLogin={vi.fn()} onGoToForgotPassword={vi.fn()} />,
+    );
+
+    await fillRequiredFields(user);
+    await user.click(screen.getByRole('button', { name: 'Crear mi cuenta' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'El nombre debe tener entre 1 y 80 caracteres.',
+    );
   });
 
   it('keeps the form data after a general error and allows retrying', async () => {

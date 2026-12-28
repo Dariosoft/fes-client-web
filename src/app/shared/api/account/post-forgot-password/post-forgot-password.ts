@@ -1,3 +1,4 @@
+import { buildAccountReturnTo } from '../account-return-to';
 import { ACCOUNT_PATHS } from '../constants';
 import {
   postAccountJson,
@@ -14,7 +15,7 @@ export type PostForgotPasswordInput = {
 export async function postForgotPassword(input: PostForgotPasswordInput): Promise<void> {
   const request: ForgotPasswordRequest = {
     email: input.email,
-    return_to: input.returnTo,
+    return_to: buildAccountReturnTo(input.returnTo),
   };
   const response = await postAccountJson(ACCOUNT_PATHS.forgotPassword, request);
 

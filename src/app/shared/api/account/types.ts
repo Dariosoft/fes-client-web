@@ -22,8 +22,8 @@ export type LoginRequest = {
 };
 
 export type RegisterRequest = {
-  name: string;
-  surname: string;
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
   phone?: string;

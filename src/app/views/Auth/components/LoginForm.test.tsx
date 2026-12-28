@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { redirectToUrl } from '../../../shared/lib/auth-return-url/auth-return-url';
 import { LoginForm } from './LoginForm';
 
@@ -25,6 +25,10 @@ function parsedRequestBody(body: BodyInit | null | undefined): unknown {
 }
 
 describe('LoginForm', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -47,7 +51,14 @@ describe('LoginForm', () => {
     await waitFor(() => expect(redirectToUrl).toHaveBeenCalledWith(previousUrl));
     expect(fetchMock).toHaveBeenCalledWith(
       'http://api.friendly-e-shop.test/accounts/login',
-      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-XSRF-TOKEN': 'test-csrf-token',
+        },
+      }),
     );
     const body = parsedRequestBody(fetchMock.mock.calls[0]?.[1]?.body);
 
@@ -109,7 +120,7 @@ describe('LoginForm', () => {
     );
     expect(parsedRequestBody(fetchMock.mock.calls[1]?.[1]?.body)).toEqual({
       email: 'ana@example.com',
-      return_to: previousUrl,
+      return_to: `${window.location.origin}${previousUrl}`,
     });
   });
 

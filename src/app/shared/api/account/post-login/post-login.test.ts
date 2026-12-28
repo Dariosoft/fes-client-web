@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountApiError } from '../account-http';
 import { postLogin } from './post-login';
 
@@ -14,6 +14,10 @@ function parsedRequestBody(body: BodyInit | null | undefined): unknown {
 }
 
 describe('postLogin', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -34,7 +38,10 @@ describe('postLogin', () => {
       expect.objectContaining({
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-XSRF-TOKEN': 'test-csrf-token',
+        },
       }),
     );
     const body = parsedRequestBody(fetchMock.mock.calls[0]?.[1]?.body);

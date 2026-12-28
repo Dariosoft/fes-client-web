@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ForgotPasswordForm } from './ForgotPasswordForm';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -15,6 +15,10 @@ function parsedRequestBody(body: BodyInit | null | undefined): unknown {
 }
 
 describe('ForgotPasswordForm', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -38,11 +42,18 @@ describe('ForgotPasswordForm', () => {
     );
     expect(fetchMock).toHaveBeenCalledWith(
       'http://api.friendly-e-shop.test/accounts/password/forgot',
-      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-XSRF-TOKEN': 'test-csrf-token',
+        },
+      }),
     );
     expect(parsedRequestBody(fetchMock.mock.calls[0]?.[1]?.body)).toEqual({
       email: 'ana@example.com',
-      return_to: previousUrl,
+      return_to: `${window.location.origin}${previousUrl}`,
     });
   });
 

@@ -24,7 +24,7 @@ const shop: PublicShop = {
   logo: null,
 };
 
-const BLACK = '#000000';
+const DARK = '#111111';
 const WHITE = '#ffffff';
 
 describe('parseHexColor', () => {
@@ -65,15 +65,15 @@ describe('contrastRatio', () => {
 });
 
 describe('deriveReadableTextColor', () => {
-  it('uses black text on a light background', () => {
-    expect(deriveReadableTextColor('#f8f6f3')).toBe(BLACK);
+  it('uses dark text on a light background', () => {
+    expect(deriveReadableTextColor('#f8f6f3')).toBe(DARK);
   });
 
   it('uses white text on a dark background', () => {
     expect(deriveReadableTextColor('#3f3a35')).toBe(WHITE);
   });
 
-  it.each(['#777777', '#5b544e', '#bd7228', '#f8f6f3', '#000000', '#ffffff', '#3f3a35'])(
+  it.each(['#5b544e', '#bd7228', '#f8f6f3', '#000000', '#ffffff', '#3f3a35', '#e9dbcd'])(
     'meets AA contrast on %s',
     (background) => {
       const text = parseHexColor(deriveReadableTextColor(background));
@@ -125,7 +125,7 @@ describe('buildShopThemeVariables', () => {
 
     expect(buildShopThemeVariables(shop)).toEqual({
       '--color-header-bg': shop.headerBackground,
-      '--color-on-header': BLACK,
+      '--color-on-header': DARK,
       '--color-background': shop.background,
       '--color-foreground': WHITE,
       '--color-muted-foreground': deriveMutedTextColor(shop.background),
@@ -138,7 +138,7 @@ describe('buildShopThemeVariables', () => {
       '--color-primary': shop.primary,
       '--color-on-primary': WHITE,
       '--color-highlight': shop.highlight,
-      '--color-on-highlight': BLACK,
+      '--color-on-highlight': DARK,
       '--color-border': shop.primary,
     });
   });

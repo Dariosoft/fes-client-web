@@ -18,12 +18,18 @@ export const ACCOUNT_PARAMS = {
   token: 'token',
 } as const;
 
+export const ACCOUNT_CSRF = {
+  cookieName: 'XSRF-TOKEN',
+  headerName: 'X-XSRF-TOKEN',
+} as const;
+
 export const ACCOUNT_ERROR_CODES = {
   invalidCredentials: 'INVALID_CREDENTIALS',
   emailNotVerified: 'EMAIL_NOT_VERIFIED',
   emailAlreadyExists: 'EMAIL_ALREADY_EXISTS',
   invalidToken: 'INVALID_TOKEN',
   expiredToken: 'EXPIRED_TOKEN',
+  validationError: 'VALIDATION_ERROR',
 } as const;
 
 export type AccountErrorCode =

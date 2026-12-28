@@ -1,13 +1,24 @@
 import { getApiBaseUrl } from '../../config/api-base-url';
-import { ACCOUNT_ERROR_CODES, ACCOUNT_PARAMS, type AccountErrorCode } from './constants';
+import {
+  ACCOUNT_CSRF,
+  ACCOUNT_ERROR_CODES,
+  ACCOUNT_PARAMS,
+  type AccountErrorCode,
+} from './constants';
+import { getCsrfToken } from './csrf-token/csrf-token';
 
 const KNOWN_ERROR_CODES: ReadonlySet<string> = new Set(Object.values(ACCOUNT_ERROR_CODES));
 
 export class AccountApiError extends Error {
   readonly status: number;
   readonly code: AccountErrorCode | null;
+  readonly backendMessage: string | null;
 
-  constructor(status: number, code: AccountErrorCode | null) {
+  constructor(
+    status: number,
+    code: AccountErrorCode | null,
+    backendMessage: string | null = null,
+  ) {
     super(
       code === null
         ? `Account request failed with status ${String(status)}`
@@ -16,6 +27,7 @@ export class AccountApiError extends Error {
     this.name = 'AccountApiError';
     this.status = status;
     this.code = code;
+    this.backendMessage = backendMessage;
   }
 }
 
@@ -55,27 +67,48 @@ function extractErrorCode(payload: unknown): AccountErrorCode | null {
 }
 
 export async function postAccountJson(path: string, body: unknown): Promise<Response> {
+  const csrfToken = await getCsrfToken();
+
   return fetch(`${getApiBaseUrl()}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      [ACCOUNT_CSRF.headerName]: csrfToken,
+    },
     credentials: 'include',
     body: JSON.stringify(body),
   });
 }
 
+function extractBackendMessage(payload: unknown): string | null {
+  if (!isRecord(payload)) {
+    return null;
+  }
+
+  const message = payload.message;
+  if (typeof message !== 'string') {
+    return null;
+  }
+
+  const trimmed = message.trim();
+  return trimmed === '' ? null : trimmed;
+}
+
 export async function throwAccountError(response: Response): Promise<never> {
   let code: AccountErrorCode | null = null;
+  let backendMessage: string | null = null;
 
   try {
     const payload: unknown = await response.json();
     code = extractErrorCode(payload);
+    backendMessage = extractBackendMessage(payload);
   } catch (error) {
     if (!(error instanceof SyntaxError)) {
       throw error;
     }
   }
 
-  throw new AccountApiError(response.status, code);
+  throw new AccountApiError(response.status, code, backendMessage);
 }
 
 export async function readAccountSuccessBody(

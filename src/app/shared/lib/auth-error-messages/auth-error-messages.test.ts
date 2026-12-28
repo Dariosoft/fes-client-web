@@ -27,6 +27,18 @@ describe('auth-error-messages', () => {
     );
   });
 
+  it('shows the backend validation message on 400', () => {
+    expect(
+      resolveAuthErrorMessage(
+        new AccountApiError(
+          400,
+          ACCOUNT_ERROR_CODES.validationError,
+          'El nombre debe tener entre 1 y 80 caracteres.',
+        ),
+      ),
+    ).toBe('El nombre debe tener entre 1 y 80 caracteres.');
+  });
+
   it('returns the general retryable message for 503 and other failures', () => {
     expect(resolveAuthErrorMessage(new AccountApiError(503, null))).toBe(
       'No pudimos completar la solicitud. Intentá de nuevo.',

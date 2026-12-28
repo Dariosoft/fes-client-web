@@ -4,4 +4,5 @@ import { afterEach } from 'vitest';
 
 afterEach(() => {
   cleanup();
+  document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/';
 });

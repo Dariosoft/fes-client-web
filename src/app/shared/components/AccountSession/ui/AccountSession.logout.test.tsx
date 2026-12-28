@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountSession } from './AccountSession';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -12,6 +12,10 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 describe('AccountSession login error and logout', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -79,6 +83,7 @@ describe('AccountSession login error and logout', () => {
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith('http://api.friendly-e-shop.test/accounts/logout', {
         method: 'POST',
+        headers: { 'X-XSRF-TOKEN': 'test-csrf-token' },
         credentials: 'include',
       });
     });

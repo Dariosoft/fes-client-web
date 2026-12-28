@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { redirectToUrl } from '../../shared/lib/auth-return-url/auth-return-url';
 import { VerifyEmail } from './VerifyEmail';
 
@@ -32,6 +32,10 @@ function renderVerifyEmail(initialEntry: string) {
 }
 
 describe('VerifyEmail', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -52,9 +56,18 @@ describe('VerifyEmail', () => {
     );
 
     expect(screen.getByRole('status')).toHaveTextContent('Verificando tu correo…');
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://api.friendly-e-shop.test/accounts/verify-email',
-      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        'http://api.friendly-e-shop.test/accounts/verify-email',
+        expect.objectContaining({
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-XSRF-TOKEN': 'test-csrf-token',
+          },
+        }),
+      ),
     );
     expect(parsedRequestBody(fetchMock.mock.calls[0]?.[1]?.body)).toEqual({
       token: 'token-123',
@@ -107,7 +120,7 @@ describe('VerifyEmail', () => {
     await screen.findByRole('status');
     expect(parsedRequestBody(fetchMock.mock.calls[0]?.[1]?.body)).toEqual({
       email: 'ana@example.com',
-      return_to: previousUrl,
+      return_to: `${window.location.origin}${previousUrl}`,
     });
   });
 
@@ -136,7 +149,7 @@ describe('VerifyEmail', () => {
     expect(await screen.findByRole('status')).toBeInTheDocument();
     expect(parsedRequestBody(fetchMock.mock.calls[1]?.[1]?.body)).toEqual({
       email: 'ana@example.com',
-      return_to: previousUrl,
+      return_to: `${window.location.origin}${previousUrl}`,
     });
   });
 

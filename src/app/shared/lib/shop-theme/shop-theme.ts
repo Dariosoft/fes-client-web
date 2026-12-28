@@ -3,9 +3,9 @@ import type { PublicShop } from '../../api/account/types';
 export type Rgb = { r: number; g: number; b: number };
 
 const HEX_COLOR_PATTERN = /^#([0-9a-fA-F]{6})$/;
-const BLACK = '#000000';
+const DARK_TEXT = '#111111';
 const WHITE = '#ffffff';
-const BLACK_RGB: Rgb = { r: 0, g: 0, b: 0 };
+const DARK_TEXT_RGB: Rgb = { r: 17, g: 17, b: 17 };
 const WHITE_RGB: Rgb = { r: 255, g: 255, b: 255 };
 const MINIMUM_READABLE_CONTRAST = 4.5;
 const POPUP_LIGHTEN_AMOUNT = 0.35;
@@ -54,11 +54,11 @@ export function contrastRatio(a: Rgb, b: Rgb): number {
 }
 
 export function deriveReadableTextColor(background: string): string {
-  const backgroundRgb = parseHexColor(background) ?? BLACK_RGB;
-  const blackContrast = contrastRatio(backgroundRgb, BLACK_RGB);
+  const backgroundRgb = parseHexColor(background) ?? DARK_TEXT_RGB;
+  const darkContrast = contrastRatio(backgroundRgb, DARK_TEXT_RGB);
   const whiteContrast = contrastRatio(backgroundRgb, WHITE_RGB);
 
-  return blackContrast >= whiteContrast ? BLACK : WHITE;
+  return darkContrast >= whiteContrast ? DARK_TEXT : WHITE;
 }
 
 function rgbToHex({ r, g, b }: Rgb): string {
@@ -68,8 +68,8 @@ function rgbToHex({ r, g, b }: Rgb): string {
 }
 
 function mixColors(colorA: string, colorB: string, amount: number): string {
-  const rgbA = parseHexColor(colorA) ?? BLACK_RGB;
-  const rgbB = parseHexColor(colorB) ?? BLACK_RGB;
+  const rgbA = parseHexColor(colorA) ?? DARK_TEXT_RGB;
+  const rgbB = parseHexColor(colorB) ?? DARK_TEXT_RGB;
 
   return rgbToHex({
     r: rgbA.r + (rgbB.r - rgbA.r) * amount,
@@ -80,14 +80,14 @@ function mixColors(colorA: string, colorB: string, amount: number): string {
 
 export function derivePopupBackground(background: string): string {
   const lighter = mixColors(background, WHITE, POPUP_LIGHTEN_AMOUNT);
-  const baseRgb = parseHexColor(background) ?? BLACK_RGB;
-  const lighterRgb = parseHexColor(lighter) ?? BLACK_RGB;
+  const baseRgb = parseHexColor(background) ?? DARK_TEXT_RGB;
+  const lighterRgb = parseHexColor(lighter) ?? DARK_TEXT_RGB;
 
   if (contrastRatio(baseRgb, lighterRgb) >= POPUP_DIFFERENCE_MIN_RATIO) {
     return lighter;
   }
 
-  return mixColors(background, BLACK, POPUP_FALLBACK_DARKEN_AMOUNT);
+  return mixColors(background, DARK_TEXT, POPUP_FALLBACK_DARKEN_AMOUNT);
 }
 
 export function deriveMutedTextColor(
@@ -95,12 +95,12 @@ export function deriveMutedTextColor(
   foreground = deriveReadableTextColor(background),
 ): string {
   let result = foreground;
-  const backgroundRgb = parseHexColor(background) ?? BLACK_RGB;
+  const backgroundRgb = parseHexColor(background) ?? DARK_TEXT_RGB;
   const steps = 20;
 
   for (let step = 1; step <= steps; step += 1) {
     const candidate = mixColors(foreground, background, step / steps);
-    const candidateRgb = parseHexColor(candidate) ?? BLACK_RGB;
+    const candidateRgb = parseHexColor(candidate) ?? DARK_TEXT_RGB;
 
     if (contrastRatio(candidateRgb, backgroundRgb) < MINIMUM_READABLE_CONTRAST) {
       break;

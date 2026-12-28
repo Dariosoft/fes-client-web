@@ -71,6 +71,7 @@ async function expectReturnTheme(): Promise<void> {
 
 describe('account flow return to a themed shop', () => {
   beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/';
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
       const url = toUrl(input);

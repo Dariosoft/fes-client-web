@@ -209,9 +209,9 @@ describe('Layout', () => {
     const root = rootElement(container);
 
     expect(root.style.getPropertyValue('--color-header-bg')).toBe('#ffffff');
-    expect(root.style.getPropertyValue('--color-on-header')).toBe('#000000');
+    expect(root.style.getPropertyValue('--color-on-header')).toBe('#111111');
     expect(root.style.getPropertyValue('--color-background')).toBe('#abcdef');
-    expect(root.style.getPropertyValue('--color-foreground')).toBe('#000000');
+    expect(root.style.getPropertyValue('--color-foreground')).toBe('#111111');
     expect(root.style.getPropertyValue('--color-popup')).not.toBe('');
     expect(root.style.getPropertyValue('--color-popup-foreground')).not.toBe('');
     expect(root.style.getPropertyValue('--color-card')).toBe('#fedcba');
