@@ -144,6 +144,27 @@ describe('LoginForm', () => {
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled();
   });
 
+  it('toggles password visibility', async () => {
+    const user = userEvent.setup();
+
+    render(<LoginForm previousUrl="/" onForgotPassword={vi.fn()} />);
+
+    const password = screen.getByLabelText('Contraseña');
+
+    expect(password).toHaveAttribute('type', 'password');
+
+    await user.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
+
+    expect(password).toHaveAttribute('type', 'text');
+    expect(
+      screen.getByRole('button', { name: 'Ocultar contraseña' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Ocultar contraseña' }));
+
+    expect(password).toHaveAttribute('type', 'password');
+  });
+
   it('calls onForgotPassword from the recovery action', async () => {
     const user = userEvent.setup();
     const onForgotPassword = vi.fn();

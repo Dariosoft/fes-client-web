@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { hasAccountErrorCode } from '../../../shared/api/account/account-http';
 import { ACCOUNT_ERROR_CODES } from '../../../shared/api/account/constants';
 import { postLogin } from '../../../shared/api/account/post-login/post-login';
@@ -17,7 +18,12 @@ export type LoginFormProps = {
 const FIELD_CLASS =
   'min-h-11 w-full rounded-xl border-2 border-border bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
+const PASSWORD_FIELD_CLASS = `${FIELD_CLASS} pr-11`;
+
 const LABEL_CLASS = 'text-sm font-semibold text-card-foreground';
+
+const TOGGLE_BUTTON_CLASS =
+  'absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-muted-foreground transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 const PRIMARY_BUTTON_CLASS =
   'inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-primary px-4 text-sm font-bold text-on-primary transition-colors duration-200 ease-out hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none';
@@ -30,6 +36,7 @@ export function LoginForm({ previousUrl, onForgotPassword }: LoginFormProps) {
   const passwordId = useId();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [needsVerification, setNeedsVerification] = useState(false);
@@ -101,16 +108,32 @@ export function LoginForm({ previousUrl, onForgotPassword }: LoginFormProps) {
           <label htmlFor={passwordId} className={LABEL_CLASS}>
             Contraseña
           </label>
-          <input
-            id={passwordId}
-            name="password"
-            type="password"
-            value={password}
-            onChange={(event) => handlePasswordChange(event.target.value)}
-            autoComplete="current-password"
-            required
-            className={FIELD_CLASS}
-          />
+          <div className="relative">
+            <input
+              id={passwordId}
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(event) => handlePasswordChange(event.target.value)}
+              autoComplete="current-password"
+              required
+              className={PASSWORD_FIELD_CLASS}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              aria-pressed={showPassword}
+              aria-controls={passwordId}
+              onClick={() => setShowPassword((visible) => !visible)}
+              className={TOGGLE_BUTTON_CLASS}
+            >
+              {showPassword ? (
+                <EyeOff aria-hidden="true" className="size-5" />
+              ) : (
+                <Eye aria-hidden="true" className="size-5" />
+              )}
+            </button>
+          </div>
         </div>
 
         <button

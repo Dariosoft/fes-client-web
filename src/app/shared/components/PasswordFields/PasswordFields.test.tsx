@@ -82,6 +82,38 @@ describe('PasswordFields', () => {
     expect(onConfirmationChange).toHaveBeenCalledWith('secret12y');
   });
 
+  it('toggles password and confirmation visibility independently', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <PasswordFields
+        password="secret12"
+        confirmation="secret12"
+        onPasswordChange={vi.fn()}
+        onConfirmationChange={vi.fn()}
+      />,
+    );
+
+    const password = screen.getByLabelText('Contraseña');
+    const confirmation = screen.getByLabelText('Confirmar contraseña');
+
+    await user.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
+
+    expect(password).toHaveAttribute('type', 'text');
+    expect(confirmation).toHaveAttribute('type', 'password');
+    expect(
+      screen.getByRole('button', { name: 'Ocultar contraseña' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(
+      screen.getByRole('button', { name: 'Mostrar confirmación de contraseña' }),
+    );
+    expect(confirmation).toHaveAttribute('type', 'text');
+
+    await user.click(screen.getByRole('button', { name: 'Ocultar contraseña' }));
+    expect(password).toHaveAttribute('type', 'password');
+  });
+
   it('shows accessible errors and blocks an invalid submission', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
