@@ -191,9 +191,7 @@ describe('ShopPublicationDetail', () => {
       await screen.findByRole('heading', { level: 1, name: 'Zapatillas urbanas' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/\$\s45\.999,50/)).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' }),
-    ).toHaveAttribute('href', '/shop/bazar-del-sur-b7k2m9');
+    expect(screen.queryByRole('link', { name: /Ver tienda/ })).not.toBeInTheDocument();
     expect(screen.queryByText('Artículos para el hogar.')).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/Categoría/)).not.toBeInTheDocument();
   });
@@ -219,9 +217,7 @@ describe('ShopPublicationDetail', () => {
       'rounded-full',
       'bg-card',
     );
-    expect(
-      screen.getByRole('link', { name: 'Ver tienda Bazar del Sur' }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Ver tienda/ })).not.toBeInTheDocument();
   });
 
   it('does not render the category pill when the publication has no category', async () => {

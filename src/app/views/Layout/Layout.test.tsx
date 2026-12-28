@@ -163,7 +163,7 @@ describe('Layout', () => {
     expect(screen.getByText('Friendly E-Shop')).toBeInTheDocument();
     expect(screen.getByRole('search', { name: 'Buscar productos' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Página routeada' })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
   });
 
   it('replaces the default brand with the shop name from the outlet context', async () => {
@@ -189,7 +189,7 @@ describe('Layout', () => {
       'mesa',
     );
     expect(screen.getByRole('button', { name: 'Buscar' })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith('http://api.friendly-e-shop.test/accounts/session', {
       credentials: 'include',
@@ -209,9 +209,9 @@ describe('Layout', () => {
     const root = rootElement(container);
 
     expect(root.style.getPropertyValue('--color-header-bg')).toBe('#ffffff');
-    expect(root.style.getPropertyValue('--color-on-header')).toBe('#000000');
+    expect(root.style.getPropertyValue('--color-on-header')).toBe('#111111');
     expect(root.style.getPropertyValue('--color-background')).toBe('#abcdef');
-    expect(root.style.getPropertyValue('--color-foreground')).toBe('#000000');
+    expect(root.style.getPropertyValue('--color-foreground')).toBe('#111111');
     expect(root.style.getPropertyValue('--color-popup')).not.toBe('');
     expect(root.style.getPropertyValue('--color-popup-foreground')).not.toBe('');
     expect(root.style.getPropertyValue('--color-card')).toBe('#fedcba');
@@ -224,6 +224,36 @@ describe('Layout', () => {
     expect(root.style.getPropertyValue('--color-header-border')).toBe('');
     expect(root.style.getPropertyValue('--color-accent')).toBe('');
     expect(root.style.getPropertyValue('--color-brand')).toBe('');
+  });
+
+  it('keeps the seller shop theme on the auth page when navigation state carries it', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    const { container } = renderWithCart(
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="auth" element={<h1>Tu cuenta</h1>} />
+        </Route>
+      </Routes>,
+      {
+        initialEntries: [
+          {
+            pathname: '/auth',
+            state: { shopChrome: { shop: themeShop, themeEnabled: true } },
+          },
+        ],
+        withCartProvider: false,
+      },
+    );
+
+    expect(await screen.findByText('Tu cuenta')).toBeInTheDocument();
+    const root = rootElement(container);
+    expect(root.style.getPropertyValue('--color-header-bg')).toBe('#ffffff');
+    expect(root.style.getPropertyValue('--color-background')).toBe('#abcdef');
+    expect(root.style.getPropertyValue('--color-primary')).toBe('#000000');
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   });
 
   it('uses a preloaded shop theme on the first render before child effects run', async () => {
@@ -350,7 +380,7 @@ describe('Layout', () => {
     );
 
     const accountTrigger = await screen.findByRole('button', {
-      name: 'Entrar con Google',
+      name: 'Entrar',
     });
 
     expect(accountTrigger.parentElement).toHaveClass(

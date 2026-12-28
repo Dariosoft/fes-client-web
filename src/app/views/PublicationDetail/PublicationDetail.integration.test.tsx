@@ -197,7 +197,7 @@ describe('PublicationDetail integration', () => {
       await screen.findByRole('heading', { level: 1, name: 'Mesa ratona' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Friendly E-Shop')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Entrar con Google' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
 
     const backLink = screen.getByRole('link', { name: 'Volver al catálogo' });
 

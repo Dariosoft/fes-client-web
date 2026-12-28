@@ -3,7 +3,6 @@ import { useEffect } from 'react';
 import { Link, Navigate, useLocation, useOutletContext, useParams } from 'react-router-dom';
 import { PublicationDetailContent } from '../../shared/components/PublicationDetailContent/PublicationDetailContent';
 import { PublicationDetailStatus } from '../../shared/components/PublicationDetailContent/PublicationDetailStatus/PublicationDetailStatus';
-import { PublicationShop } from '../../shared/components/PublicationDetailContent/PublicationShop/PublicationShop';
 import { PUBLICATION_DETAIL_COPY } from '../../shared/components/PublicationDetailContent/constants';
 import type { ShopOutletContext } from '../../shared/config/shop-chrome';
 import {
@@ -84,7 +83,6 @@ export function ShopPublicationDetail() {
               </span>
             </span>
           </Link>
-          {state.status === 'success' && !isMismatch ? <PublicationShop shop={shop} /> : null}
         </div>
 
         {state.status === 'loading' ? <PublicationDetailStatus status="loading" /> : null}

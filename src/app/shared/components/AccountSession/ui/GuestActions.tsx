@@ -9,7 +9,7 @@ export function GuestActions({ onOpen }: GuestActionsProps) {
   return (
     <button
       type="button"
-      aria-label="Entrar con Google"
+      aria-label="Entrar"
       className={`${ACCOUNT_HEADER_ACTION_CLASS} sm:col-start-1 sm:row-start-1`}
       onClick={onOpen}
     >
