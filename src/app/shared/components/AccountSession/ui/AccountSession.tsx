@@ -3,6 +3,10 @@ import { useCallback, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getPanelBaseUrl } from '../../../config/panel-base-url';
 import {
+  AUTH_SHOP_CHROME_STATE_KEY,
+  type ShopChrome,
+} from '../../../config/shop-chrome';
+import {
   buildAuthPath,
   capturePreviousUrl,
 } from '../../../lib/auth-return-url/auth-return-url';
@@ -14,7 +18,11 @@ import { GuestActions } from './GuestActions';
 import { SessionNotice } from './SessionNotice';
 import { SignedInActions } from './SignedInActions';
 
-export function AccountSession() {
+export type AccountSessionProps = {
+  shopChrome?: ShopChrome | null;
+};
+
+export function AccountSession({ shopChrome = null }: AccountSessionProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { status, account, notice, logout } = useAccountSession();
@@ -31,9 +39,13 @@ export function AccountSession() {
 
   function handleLoginClick() {
     const previousUrl = capturePreviousUrl(location);
+    const state =
+      shopChrome !== null && shopChrome.shop !== null
+        ? { previousUrl, [AUTH_SHOP_CHROME_STATE_KEY]: shopChrome }
+        : { previousUrl };
 
     setIsSidebarOpen(false);
-    void navigate(buildAuthPath(previousUrl), { state: { previousUrl } });
+    void navigate(buildAuthPath(previousUrl), { state });
   }
 
   async function handleLogoutClick() {

@@ -29,11 +29,11 @@ function renderRoute(initialEntry: string) {
   };
 }
 
-function expectStorefrontChrome() {
-  expect(screen.getByText('Friendly E-Shop')).toBeInTheDocument();
+function expectAuthScreenWithoutStorefrontChrome() {
+  expect(screen.queryByText('Friendly E-Shop')).not.toBeInTheDocument();
   expect(
-    screen.getByRole('searchbox', { name: 'Buscar productos por nombre' }),
-  ).toBeInTheDocument();
+    screen.queryByRole('searchbox', { name: 'Buscar productos por nombre' }),
+  ).not.toBeInTheDocument();
 }
 
 describe('public auth routes', () => {
@@ -64,7 +64,7 @@ describe('public auth routes', () => {
 
     const { memoryRouter } = renderRoute('/auth');
 
-    expectStorefrontChrome();
+    expectAuthScreenWithoutStorefrontChrome();
     expect(screen.getByRole('heading', { name: 'Tu cuenta' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument();
 
@@ -72,7 +72,7 @@ describe('public auth routes', () => {
       await memoryRouter.navigate('/auth/verify-email?token=token-123');
     });
 
-    expectStorefrontChrome();
+    expectAuthScreenWithoutStorefrontChrome();
     expect(
       screen.getByRole('heading', { name: 'Verificación de correo' }),
     ).toBeInTheDocument();
@@ -84,7 +84,7 @@ describe('public auth routes', () => {
       await memoryRouter.navigate('/auth/reset-password?token=token-123');
     });
 
-    expectStorefrontChrome();
+    expectAuthScreenWithoutStorefrontChrome();
     expect(
       screen.getByRole('heading', { name: 'Restablecer contraseña' }),
     ).toBeInTheDocument();

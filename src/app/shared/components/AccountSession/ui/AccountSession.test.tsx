@@ -15,18 +15,40 @@ function jsonResponse(body: unknown, status = 200): Response {
 function AccountLocationProbe() {
   const location = useLocation();
   const previousFromQuery = new URLSearchParams(location.search).get('previous_url') ?? '';
-  const state = location.state as { previousUrl?: unknown } | null;
+  const state = location.state as
+    | {
+        previousUrl?: unknown;
+        shopChrome?: { shop?: { name?: unknown } | null } | null;
+      }
+    | null;
   const previousFromState =
     state !== null && typeof state?.previousUrl === 'string' ? state.previousUrl : '';
+  const shopName =
+    typeof state?.shopChrome?.shop?.name === 'string' ? state.shopChrome.shop.name : '';
 
   return (
     <>
       <p data-testid="account-location">{location.pathname}</p>
       <p data-testid="account-previous-query">{previousFromQuery}</p>
       <p data-testid="account-previous-state">{previousFromState}</p>
+      <p data-testid="account-shop-state">{shopName}</p>
     </>
   );
 }
+
+const shop = {
+  sellerAccountId: 'seller-1',
+  slug: 'bazar-del-sur',
+  publicId: 'b7k2m9',
+  name: 'Bazar del Sur',
+  description: null,
+  headerBackground: '#f8f6f3',
+  background: '#e9dbcd',
+  primary: '#5b544e',
+  highlight: '#bd7228',
+  card: '#f5f5f5',
+  logo: null,
+};
 
 describe('AccountSession', () => {
   afterEach(() => {
@@ -189,6 +211,33 @@ describe('AccountSession', () => {
     );
     expect(screen.getByTestId('account-previous-query')).toHaveTextContent(currentUrl);
     expect(screen.getByTestId('account-previous-state')).toHaveTextContent(currentUrl);
+  });
+
+  it('forwards the active shop theme to the auth page', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+    const user = userEvent.setup();
+    const currentUrl = '/shop/bazar-del-sur-b7k2m9?page=2';
+
+    renderWithCart(
+      <>
+        <AccountSession shopChrome={{ shop, themeEnabled: true }} />
+        <AccountLocationProbe />
+      </>,
+      { initialEntries: [currentUrl] },
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Entrar' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Cuenta' })).getByRole('button', {
+        name: 'Entrar',
+      }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId('account-location')).toHaveTextContent('/auth'),
+    );
+    expect(screen.getByTestId('account-shop-state')).toHaveTextContent('Bazar del Sur');
   });
 
   it('requests session with credentials against the shared API base', async () => {

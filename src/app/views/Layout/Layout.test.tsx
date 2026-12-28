@@ -226,6 +226,36 @@ describe('Layout', () => {
     expect(root.style.getPropertyValue('--color-brand')).toBe('');
   });
 
+  it('keeps the seller shop theme on the auth page when navigation state carries it', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+
+    const { container } = renderWithCart(
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="auth" element={<h1>Tu cuenta</h1>} />
+        </Route>
+      </Routes>,
+      {
+        initialEntries: [
+          {
+            pathname: '/auth',
+            state: { shopChrome: { shop: themeShop, themeEnabled: true } },
+          },
+        ],
+        withCartProvider: false,
+      },
+    );
+
+    expect(await screen.findByText('Tu cuenta')).toBeInTheDocument();
+    const root = rootElement(container);
+    expect(root.style.getPropertyValue('--color-header-bg')).toBe('#ffffff');
+    expect(root.style.getPropertyValue('--color-background')).toBe('#abcdef');
+    expect(root.style.getPropertyValue('--color-primary')).toBe('#000000');
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+  });
+
   it('uses a preloaded shop theme on the first render before child effects run', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
