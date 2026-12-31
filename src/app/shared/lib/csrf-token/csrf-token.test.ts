@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { postAccountJson } from '../account-http';
-import { ACCOUNT_CSRF, ACCOUNT_PATHS } from '../constants';
-import { getCsrfToken } from './csrf-token';
+import { postAccountJson } from '../../api/account/account-http';
+import { ACCOUNT_PATHS } from '../../api/account/constants';
+import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME, getCsrfToken } from './csrf-token';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -32,7 +32,7 @@ describe('getCsrfToken', () => {
   });
 
   it('reads the existing XSRF-TOKEN cookie without requesting the session', async () => {
-    document.cookie = `${ACCOUNT_CSRF.cookieName}=cookie-token; path=/`;
+    document.cookie = `${CSRF_COOKIE_NAME}=cookie-token; path=/`;
     const fetchMock = vi.spyOn(globalThis, 'fetch');
 
     await expect(getCsrfToken()).resolves.toBe('cookie-token');
@@ -41,7 +41,7 @@ describe('getCsrfToken', () => {
 
   it('parses multiple cookies, values with equals signs and encoded values', async () => {
     document.cookie = 'fes_session=abc; path=/';
-    document.cookie = `${ACCOUNT_CSRF.cookieName}=token%3Dwith%2Fvalue%2Bplus=raw; path=/`;
+    document.cookie = `${CSRF_COOKIE_NAME}=token%3Dwith%2Fvalue%2Bplus=raw; path=/`;
     document.cookie = 'other=value=with=equals; path=/';
 
     await expect(getCsrfToken()).resolves.toBe('token=with/value+plus=raw');
@@ -50,7 +50,7 @@ describe('getCsrfToken', () => {
   it('requests the session with credentials when the cookie is missing', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
-      document.cookie = `${ACCOUNT_CSRF.cookieName}=from-session; path=/`;
+      document.cookie = `${CSRF_COOKIE_NAME}=from-session; path=/`;
 
       return Promise.resolve(jsonResponse({ authenticated: false }));
     });
@@ -74,7 +74,7 @@ describe('getCsrfToken', () => {
     const secondToken = getCsrfToken();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    document.cookie = `${ACCOUNT_CSRF.cookieName}=shared-token; path=/`;
+    document.cookie = `${CSRF_COOKIE_NAME}=shared-token; path=/`;
     resolveFetch(jsonResponse({ authenticated: false }));
 
     await expect(Promise.all([firstToken, secondToken])).resolves.toEqual([
@@ -102,7 +102,7 @@ describe('getCsrfToken', () => {
 
   it('sends the token in the X-XSRF-TOKEN header for account POST requests', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
-    document.cookie = `${ACCOUNT_CSRF.cookieName}=header-token; path=/`;
+    document.cookie = `${CSRF_COOKIE_NAME}=header-token; path=/`;
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response(null, { status: 204 }));
@@ -116,7 +116,7 @@ describe('getCsrfToken', () => {
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          [ACCOUNT_CSRF.headerName]: 'header-token',
+          [CSRF_HEADER_NAME]: 'header-token',
         },
       }),
     );

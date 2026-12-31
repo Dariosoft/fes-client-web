@@ -148,12 +148,13 @@ describe('CartSidebar', () => {
         screen.getByRole('group', { name: 'Cantidad de Zapatillas urbanas' }),
       ).getByText('2'),
     ).toBeInTheDocument();
-    const continueButton = screen.getByRole('button', { name: 'Continuar la compra' });
+    const continueButton = screen.getByRole('link', { name: 'Continuar la compra' });
     const scrollArea = sidebarPanel(container).querySelector('.overflow-y-auto');
     const totalLabel = screen.getByText('Total en ARS');
     const footer = continueButton.parentElement;
 
     expect(continueButton).toBeInTheDocument();
+    expect(continueButton).toHaveAttribute('href', '/checkout/seller-1');
     expect(totalLabel).toBeInTheDocument();
     expect(footer?.contains(totalLabel)).toBe(true);
     expect(scrollArea?.contains(continueButton)).toBe(false);

@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildAuthPath,
+  buildAuthRedirectPath,
   buildForgotPasswordPath,
   capturePreviousUrl,
   DEFAULT_AUTH_RETURN_URL,
+  readAuthReturnTarget,
   readPreviousUrl,
+  readReturnTo,
   resolveAuthReturnUrl,
 } from './auth-return-url';
 
@@ -89,6 +92,45 @@ describe('auth-return-url', () => {
     ).toBe('/shop/bazar-b7k2m9?page=2#ofertas');
     expect(resolveAuthReturnUrl({ returnTo: '%E0%A4%A' })).toBe('%E0%A4%A');
     expect(resolveAuthReturnUrl({ returnTo: '   ' })).toBe('/');
+  });
+
+  it('builds the guarded auth redirect path with encoded return_to', () => {
+    const returnTo = '/checkout/seller-1?tab=summary';
+    const path = buildAuthRedirectPath(returnTo);
+    const params = new URLSearchParams(path.split('?')[1]);
+
+    expect(path.startsWith('/auth?')).toBe(true);
+    expect(params.get('return_to')).toBe(returnTo);
+    expect(buildAuthRedirectPath('/compras')).toBe('/auth?return_to=%2Fcompras');
+    expect(buildAuthRedirectPath('/pedidos/order-1')).toBe(
+      '/auth?return_to=%2Fpedidos%2Forder-1',
+    );
+    expect(buildAuthRedirectPath(null)).toBe('/auth');
+    expect(buildAuthRedirectPath('')).toBe('/auth');
+  });
+
+  it('reads return_to from state or query and resolves it before previous_url', () => {
+    expect(readReturnTo({ returnTo: '/compras' }, '')).toBe('/compras');
+    expect(readReturnTo({ return_to: '/pedidos/1' }, '')).toBe('/pedidos/1');
+    expect(readReturnTo(null, '?return_to=%2Fcheckout%2Fseller-1')).toBe(
+      '/checkout/seller-1',
+    );
+    expect(readReturnTo(null, '?return_to=')).toBeNull();
+    expect(readReturnTo({ other: true }, '')).toBeNull();
+    expect(readAuthReturnTarget(null, '?return_to=%2Fcompras&previous_url=%2Fshop')).toBe(
+      '/compras',
+    );
+    expect(
+      readAuthReturnTarget(
+        { previousUrl: '/shop/previous' },
+        '?return_to=%2Fpedidos%2F1',
+      ),
+    ).toBe('/pedidos/1');
+    expect(readAuthReturnTarget({ previousUrl: '/shop/previous' }, '')).toBe(
+      '/shop/previous',
+    );
+    expect(readAuthReturnTarget(null, '?previous_url=%2Fshop%2Fa')).toBe('/shop/a');
+    expect(readAuthReturnTarget(null, '')).toBeNull();
   });
 
   it('does not persist tokens or passwords in browser storage', () => {

@@ -10,17 +10,13 @@ export const ACCOUNT_PATHS = {
   resendVerification: '/accounts/verify-email/resend',
   publicShop: '/accounts/shops',
   publicShopByAccount: '/accounts/shops/by-account',
+  addresses: '/accounts/addresses',
 } as const;
 
 export const ACCOUNT_PARAMS = {
   loginError: 'login_error',
   returnTo: 'return_to',
   token: 'token',
-} as const;
-
-export const ACCOUNT_CSRF = {
-  cookieName: 'XSRF-TOKEN',
-  headerName: 'X-XSRF-TOKEN',
 } as const;
 
 export const ACCOUNT_ERROR_CODES = {

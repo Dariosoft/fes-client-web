@@ -66,6 +66,20 @@ describe('AccountSession', () => {
     expect(screen.queryByRole('button', { name: 'Salir' })).not.toBeInTheDocument();
   });
 
+  it('hides Compras realizadas for guests', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ authenticated: false }));
+    const user = userEvent.setup();
+
+    renderWithCart(<AccountSession />);
+
+    await user.click(await screen.findByRole('button', { name: 'Entrar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Cuenta' });
+
+    expect(within(dialog).queryByRole('link', { name: 'Compras realizadas' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByText('Compras')).not.toBeInTheDocument();
+  });
+
   it('opens the sidebar with navigation links and the login option at the bottom', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
     vi.stubEnv('VITE_PANEL_BASE_URL', 'https://panel.friendly-e-shop.test/');
@@ -159,6 +173,42 @@ describe('AccountSession', () => {
     expect(panelLink).toHaveAttribute('rel', 'noopener noreferrer');
     expect(within(dialog).getByRole('separator')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
+
+    const purchasesLink = within(dialog).getByRole('link', { name: 'Compras realizadas' });
+
+    expect(purchasesLink).toHaveAttribute('href', '/compras');
+    expect(within(dialog).getByText('Compras')).toBeInTheDocument();
+  });
+
+  it('navigates to /compras and closes the sidebar from Compras realizadas', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'http://api.friendly-e-shop.test');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      jsonResponse({
+        authenticated: true,
+        id: 'acc-1',
+        email: 'ana@example.com',
+        name: 'Ana',
+      }),
+    );
+    const user = userEvent.setup();
+
+    renderWithCart(
+      <>
+        <AccountSession />
+        <AccountLocationProbe />
+      </>,
+      { initialEntries: ['/shop/bazar-del-sur-b7k2m9'], withCartProvider: false },
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Salir' }));
+    const dialog = screen.getByRole('dialog', { name: 'Cuenta' });
+
+    await user.click(within(dialog).getByRole('link', { name: 'Compras realizadas' }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('account-location')).toHaveTextContent('/compras'),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('keeps the page usable and shows the notice at the bottom of the sidebar when session is unreachable', async () => {

@@ -1,12 +1,15 @@
 import { getApiBaseUrl } from '../../../config/api-base-url';
-import { ACCOUNT_CSRF, ACCOUNT_PATHS } from '../constants';
-import { getCsrfToken } from '../csrf-token/csrf-token';
+import {
+  CSRF_HEADER_NAME,
+  getCsrfToken,
+} from '../../../lib/csrf-token/csrf-token';
+import { ACCOUNT_PATHS } from '../constants';
 
 export async function postLogout(): Promise<void> {
   const csrfToken = await getCsrfToken();
   const response = await fetch(`${getApiBaseUrl()}${ACCOUNT_PATHS.logout}`, {
     method: 'POST',
-    headers: { [ACCOUNT_CSRF.headerName]: csrfToken },
+    headers: { [CSRF_HEADER_NAME]: csrfToken },
     credentials: 'include',
   });
 

@@ -1,6 +1,6 @@
-import { LayoutDashboard, LogIn, LogOut, Store } from 'lucide-react';
+import { LayoutDashboard, LogIn, LogOut, ShoppingBag, Store } from 'lucide-react';
 import { useCallback, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getPanelBaseUrl } from '../../../config/panel-base-url';
 import {
   AUTH_SHOP_CHROME_STATE_KEY,
@@ -96,6 +96,21 @@ export function AccountSession({ shopChrome = null }: AccountSessionProps) {
               <LayoutDashboard aria-hidden="true" className="size-5" />
               <span>Abrir mi tienda</span>
             </a>
+            {isAuthenticated ? (
+              <>
+                <p className="px-3 pt-3 pb-1 font-display text-xs font-semibold tracking-wide text-popup-muted-foreground uppercase">
+                  Compras
+                </p>
+                <Link
+                  to="/compras"
+                  className={ACCOUNT_SIDEBAR_NAV_CLASS}
+                  onClick={closeSidebar}
+                >
+                  <ShoppingBag aria-hidden="true" className="size-5" />
+                  <span>Compras realizadas</span>
+                </Link>
+              </>
+            ) : null}
           </nav>
 
           <div className="flex flex-col gap-4">

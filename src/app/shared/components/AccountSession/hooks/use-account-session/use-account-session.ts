@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getSession } from '../../../../api/account/get-session/get-session';
 import { postLogout } from '../../../../api/account/post-logout/post-logout';
 import type { AccountSessionResponse } from '../../../../api/account/types';
@@ -18,6 +18,7 @@ export type AccountSessionState = {
   status: SessionStatus;
   account: AuthenticatedAccount | null;
   notice: SessionNotice | null;
+  refresh: () => void;
   logout: () => Promise<void>;
 };
 
@@ -25,6 +26,10 @@ export function useAccountSession(): AccountSessionState {
   const [status, setStatus] = useState<SessionStatus>(SESSION_STATUS.loading);
   const [account, setAccount] = useState<AuthenticatedAccount | null>(null);
   const [notice, setNotice] = useState<SessionNotice | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refresh = useCallback(() => {
+    setRefreshKey((current) => current + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,7 +72,7 @@ export function useAccountSession(): AccountSessionState {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshKey]);
 
   async function logout(): Promise<void> {
     await postLogout();
@@ -76,5 +81,5 @@ export function useAccountSession(): AccountSessionState {
     setNotice(null);
   }
 
-  return { status, account, notice, logout };
+  return { status, account, notice, refresh, logout };
 }

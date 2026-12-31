@@ -1,7 +1,11 @@
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { RequireAuth } from './shared/components/RequireAuth/RequireAuth';
 import { Auth } from './views/Auth/Auth';
+import { Checkout } from './views/Checkout/Checkout';
 import { Layout } from './views/Layout/Layout';
+import { OrderDetail } from './views/OrderDetail/OrderDetail';
 import { PublicationDetail } from './views/PublicationDetail/PublicationDetail';
+import { Purchases } from './views/Purchases/Purchases';
 import { ResetPassword } from './views/ResetPassword/ResetPassword';
 import { SellerShop } from './views/SellerShop/SellerShop';
 import { ShopPublicationDetail } from './views/ShopPublicationDetail/ShopPublicationDetail';
@@ -46,6 +50,30 @@ export const appRoutes: RouteObject[] = [
             element: <ShopPublicationDetail />,
           },
         ],
+      },
+      {
+        path: 'checkout/:sellerAccountId',
+        element: (
+          <RequireAuth>
+            <Checkout />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'compras',
+        element: (
+          <RequireAuth>
+            <Purchases />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'pedidos/:orderId',
+        element: (
+          <RequireAuth>
+            <OrderDetail />
+          </RequireAuth>
+        ),
       },
     ],
   },

@@ -4,7 +4,7 @@ import {
   AUTH_MODE_FORGOT_VALUE,
   AUTH_MODE_QUERY_PARAM,
   DEFAULT_AUTH_RETURN_URL,
-  readPreviousUrl,
+  readAuthReturnTarget,
   redirectToUrl,
   resolveAuthReturnUrl,
 } from '../../shared/lib/auth-return-url/auth-return-url';
@@ -37,7 +37,7 @@ function readInitialMode(search: string): AuthMode {
 export function Auth() {
   const location = useLocation();
   const previousUrl = useMemo(
-    () => readPreviousUrl(location.state, location.search) ?? DEFAULT_AUTH_RETURN_URL,
+    () => readAuthReturnTarget(location.state, location.search) ?? DEFAULT_AUTH_RETURN_URL,
     [location.state, location.search],
   );
   const [mode, setMode] = useState<AuthMode>(() => readInitialMode(location.search));

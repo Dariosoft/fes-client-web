@@ -1,11 +1,13 @@
 import { getApiBaseUrl } from '../../config/api-base-url';
 import {
-  ACCOUNT_CSRF,
+  CSRF_HEADER_NAME,
+  getCsrfToken,
+} from '../../lib/csrf-token/csrf-token';
+import {
   ACCOUNT_ERROR_CODES,
   ACCOUNT_PARAMS,
   type AccountErrorCode,
 } from './constants';
-import { getCsrfToken } from './csrf-token/csrf-token';
 
 const KNOWN_ERROR_CODES: ReadonlySet<string> = new Set(Object.values(ACCOUNT_ERROR_CODES));
 
@@ -73,7 +75,7 @@ export async function postAccountJson(path: string, body: unknown): Promise<Resp
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      [ACCOUNT_CSRF.headerName]: csrfToken,
+      [CSRF_HEADER_NAME]: csrfToken,
     },
     credentials: 'include',
     body: JSON.stringify(body),
