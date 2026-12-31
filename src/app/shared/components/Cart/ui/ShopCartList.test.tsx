@@ -95,7 +95,7 @@ describe('ShopCartList', () => {
 
     expect(screen.getByText('Tu carrito de esta tienda está vacío')).toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Continuar la compra' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Continuar la compra' })).not.toBeInTheDocument();
   });
 
   it('renders the shop items', () => {
@@ -116,7 +116,7 @@ describe('ShopCartList', () => {
     const list = screen.getByRole('list');
 
     expect(list).toHaveClass('divide-y', 'divide-separator/60');
-    expect(screen.queryByRole('button', { name: 'Continuar la compra' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Continuar la compra' })).not.toBeInTheDocument();
 
     const item = screen.getByText('Zapatillas urbanas').closest('li');
 

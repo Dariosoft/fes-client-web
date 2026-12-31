@@ -1,5 +1,7 @@
 export const AUTH_PREVIOUS_URL_STATE_KEY = 'previousUrl';
 export const AUTH_PREVIOUS_URL_QUERY_PARAM = 'previous_url';
+export const AUTH_RETURN_TO_STATE_KEY = 'returnTo';
+export const AUTH_RETURN_TO_QUERY_PARAM = 'return_to';
 export const AUTH_MODE_QUERY_PARAM = 'mode';
 export const AUTH_MODE_FORGOT_VALUE = 'forgot';
 export const DEFAULT_AUTH_RETURN_URL = '/';
@@ -22,6 +24,17 @@ function readPreviousUrlFromState(state: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null;
 }
 
+function readReturnToFromState(state: unknown): string | null {
+  if (typeof state !== 'object' || state === null) {
+    return null;
+  }
+
+  const record = state as Record<string, unknown>;
+  const value = record[AUTH_RETURN_TO_STATE_KEY] ?? record[AUTH_RETURN_TO_QUERY_PARAM];
+
+  return typeof value === 'string' && value !== '' ? value : null;
+}
+
 export function readPreviousUrl(
   state: unknown,
   search: string = window.location.search,
@@ -35,6 +48,40 @@ export function readPreviousUrl(
   const fromQuery = new URLSearchParams(search).get(AUTH_PREVIOUS_URL_QUERY_PARAM);
 
   return fromQuery === null || fromQuery === '' ? null : fromQuery;
+}
+
+export function readReturnTo(
+  state: unknown,
+  search: string = window.location.search,
+): string | null {
+  const fromState = readReturnToFromState(state);
+
+  if (fromState !== null) {
+    return fromState;
+  }
+
+  const fromQuery = new URLSearchParams(search).get(AUTH_RETURN_TO_QUERY_PARAM);
+
+  return fromQuery === null || fromQuery === '' ? null : fromQuery;
+}
+
+export function readAuthReturnTarget(
+  state: unknown,
+  search: string = window.location.search,
+): string | null {
+  return readReturnTo(state, search) ?? readPreviousUrl(state, search);
+}
+
+export function buildAuthRedirectPath(returnTo: string | null): string {
+  if (returnTo === null || returnTo === '') {
+    return '/auth';
+  }
+
+  const params = new URLSearchParams();
+
+  params.set(AUTH_RETURN_TO_QUERY_PARAM, returnTo);
+
+  return `/auth?${params.toString()}`;
 }
 
 export function buildAuthPath(previousUrl: string | null): string {

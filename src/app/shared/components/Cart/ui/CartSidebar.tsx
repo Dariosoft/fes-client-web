@@ -88,7 +88,10 @@ export function CartSidebar() {
   const footer = showContinueFooter ? (
     <div className="flex min-w-0 flex-col gap-3">
       <CartTotals totals={getCartTotalsByCurrency(activeCart)} />
-      <ShopCartContinueButton />
+      <ShopCartContinueButton
+        sellerAccountId={activeCart.sellerAccountId}
+        onClick={closeCart}
+      />
     </div>
   ) : null;
 

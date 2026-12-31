@@ -1,4 +1,4 @@
-import type { PublicShop } from './types';
+import type { Address, PublicShop } from './types';
 
 const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
@@ -6,7 +6,7 @@ function isHexColor(value: unknown): value is string {
   return typeof value === 'string' && HEX_COLOR_PATTERN.test(value);
 }
 
-function isNonEmptyString(value: unknown): value is string {
+export function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value !== '';
 }
 
@@ -58,4 +58,26 @@ export function toPublicShop(value: unknown): PublicShop | null {
   };
 
   return isPublicShop(shop) ? shop : null;
+}
+
+function isAddressLabel(value: unknown): value is string | null {
+  return value === null || typeof value === 'string';
+}
+
+export function isAddress(value: unknown): value is Address {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Record<string, unknown>;
+
+  return (
+    isNonEmptyString(record.id) &&
+    isAddressLabel(record.label) &&
+    isNonEmptyString(record.street) &&
+    isNonEmptyString(record.number) &&
+    isNonEmptyString(record.locality) &&
+    isNonEmptyString(record.postalCode) &&
+    isNonEmptyString(record.province)
+  );
 }

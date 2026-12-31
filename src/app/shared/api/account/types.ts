@@ -52,3 +52,22 @@ export type ResetPasswordRequest = {
 export type AuthReturnResponse = {
   returnTo: string | null;
 };
+
+export type Address = {
+  id: string;
+  label: string | null;
+  street: string;
+  number: string;
+  locality: string;
+  postalCode: string;
+  province: string;
+};
+
+export type CreateAddressRequest = {
+  label?: string;
+  street: string;
+  number: string;
+  locality: string;
+  postalCode: string;
+  province: string;
+};

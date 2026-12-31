@@ -487,18 +487,22 @@ describe('Shopping cart integration', () => {
     expect(within(sidebar).getByText('Tu carrito está vacío')).toBeInTheDocument();
   });
 
-  it('keeps Continuar la compra inert without navigation or fetch', async () => {
+  it('navigates to the shop checkout from Continuar la compra without creating an order', async () => {
     const user = userEvent.setup();
     renderApp('/shop/bazar-del-sur-b7k2m9?cart=open', storageFor([buildCart()]));
 
     await screen.findByRole('heading', { name: 'Mesa ratona' });
     const dialog = screen.getByRole('dialog', { name: 'Reserva en Bazar del Sur' });
-    const locationBefore = screen.getByTestId('location').textContent;
     const requestCountBefore = requestedUrls.length;
 
-    await user.click(within(dialog).getByRole('button', { name: 'Continuar la compra' }));
+    const continueLink = within(dialog).getByRole('link', { name: 'Continuar la compra' });
 
-    expect(screen.getByTestId('location').textContent).toBe(locationBefore);
+    expect(continueLink).toHaveAttribute('href', '/checkout/seller-1');
+
+    await user.click(continueLink);
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/checkout/seller-1');
     expect(requestedUrls.length).toBe(requestCountBefore);
+    expect(requestedUrls.some((url) => url.pathname.startsWith('/orders'))).toBe(false);
   });
 });

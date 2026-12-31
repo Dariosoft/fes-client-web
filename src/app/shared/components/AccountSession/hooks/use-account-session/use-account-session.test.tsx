@@ -55,6 +55,25 @@ describe('useAccountSession', () => {
     expect(result.current.notice).toBe('session-unreachable');
   });
 
+  it('refreshes a session without resetting to loading', async () => {
+    getSessionMock.mockRejectedValueOnce(new Error('network down'));
+    getSessionMock.mockResolvedValueOnce({
+      authenticated: true,
+      id: 'acc-1',
+      email: 'ana@example.com',
+      name: 'Ana',
+    });
+    const { result } = renderHook(() => useAccountSession());
+
+    await waitFor(() => expect(result.current.status).toBe('unreachable'));
+
+    act(() => result.current.refresh());
+
+    expect(result.current.status).toBe('unreachable');
+    await waitFor(() => expect(result.current.status).toBe('authenticated'));
+    expect(result.current.notice).toBeNull();
+  });
+
   it('clears the authenticated account after logout', async () => {
     getSessionMock.mockResolvedValue({
       authenticated: true,
